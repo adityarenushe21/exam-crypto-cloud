@@ -184,6 +184,34 @@ class Server(unittest.TestCase):
         self.assertEqual(len(self.events_where(action="LIST_PAPERS")), 1)      # the user's own view
         self.assertEqual(len(self.events_where(action="AUTO_REFRESH")), 1)     # still in the signed log
 
+    def test_architecture_page_facts_for_every_role(self):
+        for u in ("off1", "auth1", "aud1"):
+            j = self.c.get("/api/v1/system/architecture", headers=self.token(u)).get_json()
+            self.assertEqual((j["storage"]["backend"], j["chain"]["mode"]), ("Local disk", "mock"))
+            self.assertEqual(j["algorithms"]["signature"], "ML-DSA-65 (FIPS 204)")
+            self.assertIn("signer_key_id", j["keys"])
+            self.assertNotIn("passphrase", json.dumps(j).lower())
+        self.assertEqual(self.c.get("/api/v1/system/architecture").status_code, 401)
+
+    def test_demo_quick_login_only_in_demo_mode(self):
+        self.assertEqual(self.c.get("/api/v1/_demo/accounts").status_code, 404)
+        self.assertEqual(self.c.post("/api/v1/_demo/quick-login", json={"username": "off1"}).status_code, 404)
+        app, ctx = build(service=self.service, keystore=self.ks, data_dir=self.tmp, watcher=False, demo_mode=True)
+        c = app.test_client()
+        names = [a["username"] for a in c.get("/api/v1/_demo/accounts").get_json()["accounts"]]
+        self.assertIn("off1", names)
+        r = c.post("/api/v1/_demo/quick-login", json={"username": "off1"}).get_json()
+        self.assertEqual(r["role"], "release_officer")
+        self.assertEqual(c.get("/api/v1/auth/me", headers={"Authorization": "Bearer " + r["token"]}).status_code, 200)
+        self.assertEqual(len(self.events_where(action="DEMO_QUICK_LOGIN", result="SUCCESS")), 1)
+        # MFA accounts and restricted accounts are still protected
+        ctx.auth.users.enable_totp("admin2")
+        self.assertNotIn("admin2", [a["username"] for a in c.get("/api/v1/_demo/accounts").get_json()["accounts"]])
+        self.assertEqual(c.post("/api/v1/_demo/quick-login", json={"username": "admin2"}).get_json()["reason_code"], "MFA_REQUIRED")
+        ctx.auth.restrictions.restrict("auth1", "admin1", "test", self.clock())
+        self.assertEqual(c.post("/api/v1/_demo/quick-login", json={"username": "auth1"}).get_json()["reason_code"], "ACCOUNT_RESTRICTED")
+        self.assertEqual(c.post("/api/v1/_demo/quick-login", json={"username": "nobody"}).status_code, 401)
+
     # -------------------------------------------------------------- login
     def test_login_success_and_me(self):
         r = self.login("aud1").get_json()

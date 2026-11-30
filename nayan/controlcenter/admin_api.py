@@ -58,6 +58,21 @@ def make_blueprint(ctx) -> Blueprint:
         return reply({"username": actor["actor_id"], "role": actor["role"],
                       **{k: v for k, v in ctx.auth.users.public(actor["actor_id"]).items() if k in ("mfa_enabled",)}})
 
+    @bp.get("/api/v1/_demo/accounts")
+    def demo_accounts():
+        """DEMO MODE ONLY: the demo accounts the login page offers as one-click buttons."""
+        if not getattr(ctx, "demo_mode", False):
+            raise ExamCryptoError("NOT_FOUND", "no such route")
+        return reply({"accounts": [{"username": u["username"], "role": u["role"]}
+                                   for u in ctx.auth.users.list_public()
+                                   if u["active"] and not u.get("mfa_enabled")]})
+
+    @bp.post("/api/v1/_demo/quick-login")
+    def demo_quick_login():
+        if not getattr(ctx, "demo_mode", False):
+            raise ExamCryptoError("NOT_FOUND", "no such route")
+        return reply(ctx.auth.demo_login(body().get("username", ""), request_id=g.get("request_id")))
+
     # ------------------------------------------------------------- dashboard
     @bp.get("/api/v1/dashboard/papers")
     def papers():
@@ -164,6 +179,37 @@ def make_blueprint(ctx) -> Blueprint:
         return reply({"history": list(reversed(ctx.auth.restrictions.history()))})
 
     # ---------------------------------------------------------------- system
+    @bp.get("/api/v1/system/architecture")
+    def architecture():
+        """Live facts for the 'How it works' page: where things really are and what they use.
+        Public facts only (key ids, algorithms, counts) - no secrets. Any logged-in role."""
+        ctx.auth.authenticate(request)
+        svc = ctx.service
+        storage = svc.storage.describe() if hasattr(svc.storage, "describe") else {"backend": type(svc.storage).__name__}
+        try:
+            chain = svc.blockchain.info() if hasattr(svc.blockchain, "info") else {"mode": svc.blockchain.MODE}
+            chain["reachable"] = True
+        except ExamCryptoError as exc:
+            chain = {"mode": getattr(svc.blockchain, "MODE", "unknown"), "reachable": False, "reason_code": exc.reason_code}
+        events = svc.events.read(limit=0)
+        ks = svc.keystore
+        return reply({
+            "storage": storage,
+            "chain": chain,
+            "keys": {**ks.key_ids(), "protection": ks.protection, "location": "server key folder (never in storage or on-chain)"},
+            "algorithms": {"kem": "ML-KEM-768 (FIPS 203)", "kdf": "HKDF-SHA-256", "aead": "AES-256-GCM",
+                           "hash": "SHA3-256", "signature": "ML-DSA-65 (FIPS 204)",
+                           "audit": "hash chain + ML-DSA-65 per event, Merkle batches anchored on-chain"},
+            "audit": {"events": len(events), "last_seq": events[-1]["seq"] if events else 0,
+                      "last_hash": events[-1].get("event_hash") if events else None,
+                      "denied_or_failed": sum(e.get("result") != "SUCCESS" for e in events)},
+            "ai": ctx.watcher_status(),
+            "alerts": {"open": sum(a.get("status") != "CLOSED" for a in ctx.alerts.load().values())},
+            "release_requires_chain": svc.require_chain_release,
+            "demo_mode": bool(getattr(ctx, "demo_mode", False)),
+            "host": getattr(ctx, "host_info", {}),
+        })
+
     @bp.get("/api/v1/system/health")
     def health():
         need(READ_ROLES)

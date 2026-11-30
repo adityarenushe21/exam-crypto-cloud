@@ -386,6 +386,79 @@ class DemoMode(ApiBase):
         self.assertIn("DEMO_TAMPER_CIPHERTEXT", acts)
 
 
+    def test_new_custodians_route_and_votes_listed(self):
+        pid = self.sealed_id()
+        self.clock.now = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+        r = self.client.post(f"/api/v1/_demo/custodians/{pid}/approve", headers=self.auth("tok-officer")).get_json()
+        self.assertEqual((r["approved"], r["chain_mode"], len(r["votes"])), (True, "mock", 3))
+        self.assertEqual(self.client.post("/api/v1/_demo/custodians/bad.id/approve",
+                                          headers=self.auth("tok-officer")).status_code, 400)
+
+    def test_tampered_paper_still_shows_its_signed_details(self):
+        pid = self.sealed_id()
+        self.client.post(f"/api/v1/_demo/tamper/{pid}", headers=self.auth("tok-admin"))
+        st = self.service.status(paper_id=pid, actor={"actor_id": "a", "role": "admin"})
+        self.assertEqual((st["integrity_status"], st["release_status"], st["exam_id"]),
+                         ("mismatch", "BLOCKED", "CS301-ENDSEM"))
+        self.assertTrue(st["blockchain"]["found"])
+
+
+class Inspect(ApiBase):
+    """Security view: every release check evaluated live, without decrypting."""
+
+    def get(self, pid, tok="tok-officer", **hdr):
+        return self.client.get(f"/api/v1/papers/{pid}/inspect", headers={**self.auth(tok), **hdr})
+
+    def test_checks_follow_the_release_rules(self):
+        pid = self.sealed_id()
+        j = self.get(pid).get_json()
+        st = {c["id"]: c["status"] for c in j["checks"]}
+        self.assertEqual(st, {"signer": "pass", "signature": "pass", "integrity": "pass", "time": "fail",
+                              "chain_record": "pass", "custodians": "fail", "decrypt": "pending"})
+        self.assertFalse(j["ready_to_release"])
+        self.assertGreater(j["ciphertext"]["entropy_bits_per_byte"], 6.0 if len(PDF) > 200 else 4.0)
+        self.assertEqual(j["storage"]["backend"], "Local disk")
+        self.assertEqual([c["algorithm"] for c in j["crypto"]],
+                         ["ML-KEM-768", "HKDF-SHA-256", "AES-256-GCM", "SHA3-256", "ML-DSA-65"])
+        self.exam_time_and_approve(pid)
+        j = self.get(pid).get_json()
+        self.assertTrue(j["ready_to_release"])
+
+    def test_inspect_never_reveals_plaintext_and_is_audited(self):
+        pid = self.sealed_id()
+        r = self.get(pid)
+        self.assertNotIn(MARKER, r.data)
+        self.assertNotIn(MARKER.hex().encode(), r.data)
+        self.get(pid, **{"X-Auto-Refresh": "1"})
+        acts = [e.get("action") for e in self.events.read(limit=50)]
+        self.assertIn("INSPECT", acts)
+        self.assertIn("AUTO_REFRESH", acts)
+
+    def test_tampering_shows_as_a_failed_integrity_check(self):
+        pid = self.sealed_id()
+        key = f"papers/{pid}/v1/ciphertext.bin"
+        data = bytearray(self.storage.get(key)); data[3] ^= 1
+        self.storage.demo_overwrite(key, bytes(data))
+        st = {c["id"]: c["status"] for c in self.get(pid).get_json()["checks"]}
+        self.assertEqual((st["integrity"], st["signature"]), ("fail", "pass"))
+
+    def test_roles_and_bad_ids(self):
+        pid = self.sealed_id()
+        self.assertEqual(self.client.get(f"/api/v1/papers/{pid}/inspect").status_code, 401)
+        self.assertEqual(self.get("bad.id").status_code, 400)
+        self.assertEqual(self.get("pap_0000000000000000").status_code, 404)
+
+    def test_ciphertext_download_admin_auditor_only(self):
+        pid = self.sealed_id()
+        for tok in ("tok-officer", "tok-authority"):
+            self.assertEqual(self.client.get(f"/api/v1/papers/{pid}/ciphertext", headers=self.auth(tok)).status_code, 403)
+        r = self.client.get(f"/api/v1/papers/{pid}/ciphertext", headers=self.auth("tok-admin"))
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.data, self.storage.get(f"papers/{pid}/v1/ciphertext.bin"))
+        self.assertNotIn(MARKER, r.data)
+        self.assertIn("CIPHERTEXT_DOWNLOAD", [e.get("action") for e in self.events.read(limit=50)])
+
+
 class AuditAnchoring(ApiBase):
     def test_anchor_events_contiguous_batches(self):
         self.sealed_id()

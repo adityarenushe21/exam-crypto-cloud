@@ -639,3 +639,28 @@ New evaluation (synthetic, seed 1 train / seed 2 test): combined precision 0.755
 Tests (sandbox): aditya 111, ansh 31, nayan 33 - all PASS. Browser walkthrough of the full demo
   (seal, early clicks, approve, release, open/download, tampering, alerts): 14/14, exactly 2 alerts
   (EARLY_RELEASE_PROBING, INTEGRITY_FAILURE), no false alarms, no JS errors.
+
+----------------------------------------------------------------------
+[2026-12-01 early morning Asia/Kolkata] — One-command start + dashboard redesign + security view
+Why: on AWS the demo looked like "upload, timer, download" - none of the cryptography, blockchain
+  or AWS was visible, and starting it took many commands.
+New:
+- start.sh (Linux/macOS/EC2) and start.ps1 (Windows): venv + packages, keys, demo accounts, AI model,
+  optional --real-chain (Hardhat node + contracts + gateway with demo custodians), optional --s3 BUCKET
+  (EC2 IAM role), --reset, --bg (tmux), --stop. Demo passphrase kept in .examvault/ (git-ignored).
+- Dashboard rebuilt: "How it works" live pipeline (EC2 instance/region via instance metadata, S3 bucket +
+  encryption, chain network/block/contract, key ids, AI) + plain-English audit feed; paper cards with
+  countdown and stage tracker; per-paper Security view (six release checks evaluated live, stored bytes
+  + entropy, storage location, algorithms with real values, on-chain record, custodian votes); release
+  replays the checks and shows encrypted vs decrypted bytes; one-click demo sign-in (demo mode only).
+- API: GET /papers/{id}/inspect, GET /papers/{id}/ciphertext (admin/auditor), GET /system/architecture,
+  demo: /_demo/accounts, /_demo/quick-login, /_demo/custodians/{id}/approve (mock OR real chain).
+- Gateway: richer /health; POST /dev/custodians/{id}/{v}/approve (local Hardhat only, opt-in).
+- Storage: describe() (S3 reads SSE back with HeadObject), demo_overwrite() (tamper demo on S3 too).
+- Tampered papers keep showing their signed exam id / time / chain record.
+- Browser no longer sends requests after sign-out (one had shown up as an unauthenticated request).
+Tests (sandbox): aditya 121, ansh 31, nayan 35 PASS; gateway unit 12 PASS (run with a test-only
+  hash shim because npm was unreachable in the sandbox); browser walkthrough 25/25 (new
+  nayan/scripts/browser_check.py); start.sh tested from a fresh copy (simulated chain).
+NOT run yet: start.sh --real-chain and --s3 (no npm / AWS access in the sandbox), start.ps1 (no
+  Windows). First real runs: on the EC2 server.

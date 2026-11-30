@@ -20,6 +20,11 @@ from werkzeug.exceptions import HTTPException
 from .constants import MAX_UPLOAD_BYTES
 from .errors import ExamCryptoError
 from .events import build_event
+from .pipeline import _ID_RE
+
+
+def pipeline_id_ok(paper_id) -> bool:
+    return isinstance(paper_id, str) and bool(_ID_RE.match(paper_id))
 
 # reason_code -> HTTP status
 HTTP_STATUS = {
@@ -34,6 +39,7 @@ HTTP_STATUS = {
     "NOT_A_PDF": 415,
     "FILE_TOO_LARGE": 413,
     "PAPER_NOT_FOUND": 404,
+    "NOT_FOUND": 404,
     "DUPLICATE_VERSION": 409,
     "RELEASE_TIME_NOT_REACHED": 423,
     "MANIFEST_MALFORMED": 422,
@@ -201,64 +207,94 @@ def create_app(service, tokens: dict | None = None, audit_public=None, demo_mode
         return jsonify({**out, "signatures_checked": audit_public is not None,
                         "request_id": g.request_id})
 
-    demo_chain = demo_mode and getattr(service.blockchain, "MODE", "") == "mock"
-    demo_storage = demo_mode and hasattr(service.storage, "root")          # LocalStorage only
+    demo_chain = demo_mode and hasattr(service.blockchain, "demo_approve")
+    demo_storage = demo_mode and hasattr(service.storage, "demo_overwrite")
+
+    def chain_has_demo_custodians() -> bool:
+        if not demo_chain:
+            return False
+        try:
+            return bool(service.blockchain.info().get("demo_custodians"))
+        except ExamCryptoError:
+            return False
 
     if demo_mode:
         @app.get("/api/v1/_demo/status")
         def demo_status():
             """Tells the dashboard which demo-only buttons it may show."""
             actor_or_401()
-            return jsonify({"demo_mode": True, "custodian_approve": demo_chain,
-                            "simulate_tampering": demo_storage, "request_id": g.request_id})
+            return jsonify({"demo_mode": True, "custodian_approve": chain_has_demo_custodians(),
+                            "simulate_tampering": demo_storage, "quick_login": True,
+                            "request_id": g.request_id})
 
     if demo_chain:
-        @app.post("/api/v1/_demo/mock-chain/<paper_id>/approve")
-        def demo_approve(paper_id):
-            """DEMO ONLY (EXAM_DEMO_MODE=1 + mock chain): plays the custodians' role.
+        def _demo_approve(paper_id):
+            """DEMO ONLY (EXAM_DEMO_MODE=1): plays the custodians' role - on the mock chain, or on
+            the real local Hardhat chain through the gateway's dev custodian accounts.
             Needs a logged-in user; recorded in the signed audit log."""
             actor = actor_or_401()
+            if not pipeline_id_ok(paper_id):
+                raise ExamCryptoError("INVALID_INPUT", "bad paper_id")
             version = int_arg("version") or max(service.storage.versions(paper_id) or [1])
-            results = []
-            for c in range(service.blockchain.threshold):
-                try:
-                    results.append(service.blockchain.approve_release(paper_id, version, c))
-                except ValueError as exc:
-                    results.append({"error": str(exc)})
-            errors = sorted({r["error"] for r in results if "error" in r})
+            res = service.blockchain.demo_approve(paper_id, version)
+            errors = res.get("errors") or []
             service.events.emit(build_event("ADMIN_ACTION", actor=actor, request_id=g.request_id,
                                             action="DEMO_CUSTODIAN_APPROVE", paper_id=paper_id,
                                             paper_version=version))
-            out = {"mock_custodian_votes": results, "approved": not errors, "errors": errors,
-                   "request_id": g.request_id}
+            out = {"votes": res.get("votes", []), "mock_custodian_votes": res.get("votes", []),
+                   "approved": not errors, "errors": errors,
+                   "chain_mode": getattr(service.blockchain, "MODE", "unknown"), "request_id": g.request_id}
             if errors:
                 out.update(status="FAILED", reason_code="CHAIN_APPROVAL_REFUSED", message="; ".join(errors))
             return jsonify(out), 200 if not errors else 409
 
+        app.add_url_rule("/api/v1/_demo/custodians/<paper_id>/approve", "demo_approve",
+                         _demo_approve, methods=["POST"])
+        app.add_url_rule("/api/v1/_demo/mock-chain/<paper_id>/approve", "demo_approve_legacy",
+                         _demo_approve, methods=["POST"])
+
     if demo_storage:
         @app.post("/api/v1/_demo/tamper/<paper_id>")
         def demo_tamper(paper_id):
-            """DEMO ONLY (EXAM_DEMO_MODE=1 + local storage, admin only): flips one byte of the
+            """DEMO ONLY (EXAM_DEMO_MODE=1, admin only): flips one byte of the
             stored ciphertext to show what an insider with disk access would cause. The next
             release attempt is refused (digest mismatch) and the AI raises INTEGRITY_FAILURE.
             Deliberately bypasses write-once storage, which is why it exists only in demo mode."""
             actor = actor_or_401()
             if actor.get("role") != "admin":
                 raise ExamCryptoError("ROLE_NOT_ALLOWED", "only an admin can run the tampering demo")
+            if not pipeline_id_ok(paper_id):
+                raise ExamCryptoError("INVALID_INPUT", "bad paper_id")
             versions = service.storage.versions(paper_id)
             if not versions:
                 raise ExamCryptoError("PAPER_NOT_FOUND", f"{paper_id} not found")
             version = max(versions)
-            path = service.storage._path(f"papers/{paper_id}/v{version}/ciphertext.bin")
-            data = bytearray(path.read_bytes())
+            key = f"papers/{paper_id}/v{version}/ciphertext.bin"
+            data = bytearray(service.storage.get(key))
             data[len(data) // 2] ^= 0x01
-            path.write_bytes(bytes(data))
+            service.storage.demo_overwrite(key, bytes(data))
             service.events.emit(build_event("ADMIN_ACTION", actor=actor, request_id=g.request_id,
                                             action="DEMO_TAMPER_CIPHERTEXT", paper_id=paper_id,
                                             paper_version=version))
             return jsonify({"tampered": True, "paper_id": paper_id, "paper_version": version,
                             "next_step": "log in as officer1 and click Release: it must be refused",
                             "request_id": g.request_id})
+
+    @app.get("/api/v1/papers/<paper_id>/inspect")
+    def inspect(paper_id):
+        out = service.inspect(paper_id=paper_id, actor=actor_or_401(), version=int_arg("version"),
+                              request_id=g.request_id,
+                              auto_refresh=request.headers.get("X-Auto-Refresh") == "1")
+        return jsonify({**out, "request_id": g.request_id})
+
+    @app.get("/api/v1/papers/<paper_id>/ciphertext")
+    def stolen_ciphertext(paper_id):
+        """What an attacker who copies the storage gets (admin/auditor): encrypted bytes only."""
+        version, data = service.stolen_ciphertext(paper_id=paper_id, actor=actor_or_401(),
+                                                  request_id=g.request_id)
+        return Response(data, mimetype="application/octet-stream", headers={
+            "Content-Disposition": f'attachment; filename="{paper_id}_v{version}_ciphertext.bin"',
+            "X-Request-ID": g.request_id})
 
     @app.get("/api/v1/events")
     def events():

@@ -56,6 +56,18 @@ class LocalStorage:
         return sorted(int(p.name[1:]) for p in folder.iterdir()
                       if p.is_dir() and re.fullmatch(r"v[0-9]{1,6}", p.name))
 
+    def demo_overwrite(self, key: str, data: bytes) -> None:
+        """DEMO ONLY: what an insider with disk access could do - bypasses write-once."""
+        self._path(key).write_bytes(data)
+
+    def describe(self, key: str | None = None) -> dict:
+        """Where things are stored, for the dashboard's security view."""
+        out = {"backend": "Local disk", "kind": "local", "root": str(self.root.resolve()),
+               "server_side_encryption": None}
+        if key:
+            out["location"] = str(self._path(key).resolve())
+        return out
+
     def list_papers(self) -> list[str]:
         folder = self.root / "papers"
         if not folder.is_dir():
@@ -134,6 +146,39 @@ class S3Storage:
             if self._code(exc) in ("404", "NoSuchKey", "NotFound"):
                 return False
             raise ExamCryptoError(STORAGE_UNAVAILABLE, "S3 head failed") from exc
+
+    def demo_overwrite(self, key: str, data: bytes) -> None:
+        """DEMO ONLY: what an insider with write access to the bucket could do - a plain PutObject
+        without the If-None-Match condition. (A bucket with S3 Object Lock would refuse this.)"""
+        args = {"Bucket": self.bucket, "Key": self._full(key), "Body": data, "ContentType": "application/octet-stream"}
+        if self.kms_key_id:
+            args.update(ServerSideEncryption="aws:kms", SSEKMSKeyId=self.kms_key_id)
+        else:
+            args.update(ServerSideEncryption="AES256")
+        self.client.put_object(**args)
+
+    def describe(self, key: str | None = None) -> dict:
+        """Bucket/key and the encryption AWS reports for the object (read back with HeadObject,
+        so the dashboard shows what S3 actually did, not just what we asked for)."""
+        out = {"backend": "Amazon S3", "kind": "s3", "bucket": self.bucket, "prefix": self.prefix,
+               "region": getattr(getattr(self.client, "meta", None), "region_name", None),
+               "server_side_encryption": f"aws:kms ({self.kms_key_id})" if self.kms_key_id else "AES256 (SSE-S3)",
+               "write_once": "If-None-Match: * (conditional put)"}
+        if key:
+            full = self._full(key)
+            out["location"] = f"s3://{self.bucket}/{full}"
+            try:
+                h = self.client.head_object(Bucket=self.bucket, Key=full)
+                sse = h.get("ServerSideEncryption")
+                if sse:
+                    kms = h.get("SSEKMSKeyId")
+                    out["server_side_encryption"] = f"{sse} ({kms})" if kms else sse
+                    out["verified_by_aws"] = True
+                if h.get("LastModified") is not None:
+                    out["last_modified_utc"] = str(h["LastModified"])
+            except Exception:                         # view only; never fail the page
+                out["verified_by_aws"] = False
+        return out
 
     def versions(self, paper_id: str) -> list[int]:
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", paper_id):

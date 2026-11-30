@@ -25,15 +25,24 @@ async function main() {
   const vault = (await ethers.getContractAt("ExamVault", d.ExamVault)).connect(controller);
   const anchor = (await ethers.getContractAt("AuditAnchor", d.AuditAnchor)).connect(anchorer);
 
+  // Demo custodians: ONLY on the local Hardhat chain, where the custodian accounts are
+  // Hardhat's unlocked dev accounts. On any other network this stays off.
+  const local = ["localhost", "hardhat"].includes(hre.network.name);
+  const devCustodians = local && process.env.GATEWAY_DEV_CUSTODIANS === "1"
+    ? await Promise.all(d.gateway.custodians.map(async (a) => vault.connect(await ethers.getSigner(a))))
+    : null;
   const handle = createHandler({
-    vault, anchor,
-    cfg: { orgId: d.gateway.orgId, custodians: d.gateway.custodians,
+    vault, anchor, devCustodians,
+    cfg: { orgId: d.gateway.orgId, orgName: d.gateway.orgName, custodians: d.gateway.custodians,
            threshold: d.gateway.threshold, freezeThreshold: d.gateway.freezeThreshold },
+    info: { network: hre.network.name, chainId: d.chainId, provider: ethers.provider,
+            contracts: { OrgRegistry: d.OrgRegistry, ExamVault: d.ExamVault, AuditAnchor: d.AuditAnchor } },
   });
   const port = Number(process.env.GATEWAY_PORT || 8546);
   createServer(handle).listen(port, "127.0.0.1", () => {
     console.log(`chain gateway on http://127.0.0.1:${port}  network=${hre.network.name}`);
     console.log(`ExamVault ${d.ExamVault}  AuditAnchor ${d.AuditAnchor}  org ${d.gateway.orgName}`);
+    if (devCustodians) console.log("DEV custodians ON (local chain only): the demo dashboard can approve releases");
   });
   await new Promise(() => {}); // keep running until Ctrl+C
 }

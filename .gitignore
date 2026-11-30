@@ -35,3 +35,6 @@ typechain-types/
 Thumbs.db
 .DS_Store
 benchmark_results.json
+
+# ---- one-command start (passphrase for demo restarts, logs) ----
+.examvault/

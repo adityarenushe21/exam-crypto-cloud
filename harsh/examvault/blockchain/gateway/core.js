@@ -95,12 +95,44 @@ async function txHash(tx) {
   return (rc && rc.hash) || (tx && tx.hash) || null;
 }
 
-/** Returns async handle(method, path, body) -> {code, body}. */
-function createHandler({ vault, anchor, cfg }) {
+/** Returns async handle(method, path, body) -> {code, body}.
+ *  Optional: info = {network, chainId, contracts, provider} for /health;
+ *  devCustodians = [vault connected as custodian 1..n] - LOCAL DEV CHAIN ONLY (Hardhat's
+ *  unlocked accounts), lets the demo dashboard play the custodians. Never set on a real network. */
+function createHandler({ vault, anchor, cfg, info = {}, devCustodians = null }) {
   async function route(method, path, body) {
     if (method === "GET" && path === "/health") {
+      let blockNumber = null;
+      try { if (info.provider) blockNumber = Number(await info.provider.getBlockNumber()); } catch { /* view only */ }
       return { code: 200, body: { status: "OK", service: "chain-gateway", org_id: cfg.orgId,
-        threshold: cfg.threshold, custodians: cfg.custodians.length } };
+        org_name: cfg.orgName || null, threshold: cfg.threshold, custodians: cfg.custodians.length,
+        custodian_addresses: cfg.custodians, network: info.network || null, chain_id: info.chainId || null,
+        contracts: info.contracts || null, block_number: blockNumber,
+        demo_custodians: Array.isArray(devCustodians) && devCustodians.length > 0 } };
+    }
+
+    let d = path.match(/^\/dev\/custodians\/([A-Za-z0-9_-]{1,64})\/([0-9]{1,6})\/approve$/);
+    if (method === "POST" && d && Array.isArray(devCustodians) && devCustodians.length) {
+      const id = chainPaperId(d[1], Number(d[2]));
+      const votes = [];
+      for (const [i, cv] of devCustodians.slice(0, cfg.threshold).entries()) {
+        const who = cfg.custodians[i] || `custodian-${i + 1}`;
+        try {
+          votes.push({ custodian: who, tx_id: await txHash(await cv.approveRelease(id)) });
+        } catch (err) {
+          votes.push({ custodian: who, error: revertName(err) || "chain call failed" });
+        }
+      }
+      let p;
+      try { p = await vault.getPaper(id); } catch (err) {
+        throw new HttpError(revertName(err) === "PaperUnknown" ? 404 : 502, revertName(err) || "chain call failed");
+      }
+      const approvals = Number(await vault.releaseApprovals(id, p.round));
+      const errors = [...new Set(votes.filter((v) => v.error).map((v) => v.error))].sort();
+      const status = STATUS[Number(p.status)] || "UNKNOWN";
+      // AlreadyVoted/BadState after a successful release is not a failure for the demo.
+      const fine = status === "RELEASED" ? [] : errors;
+      return { code: 200, body: { chain_paper_id: id, votes, errors: fine, status, approvals, threshold: Number(p.threshold) } };
     }
 
     if (method === "POST" && path === "/papers/seal") {

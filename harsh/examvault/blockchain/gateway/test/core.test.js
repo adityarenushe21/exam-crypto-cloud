@@ -156,3 +156,28 @@ test("HTTP layer: JSON in/out, invalid JSON -> 400", async () => {
     server.close();
   }
 });
+
+test("dev custodians (local chain demo): refused before time, 3 votes release after time; off by default", async () => {
+  let now = 1_800_000_000;
+  const vault = new FakeVault(() => now);
+  const devCustodians = CUSTODIANS.map((addr) => ({
+    approveRelease: async (id) => { vault.approve(id, addr); const hash = "0x" + "11".repeat(32); return { hash, wait: async () => ({ hash }) }; },
+  }));
+  const handle = core.createHandler({ vault, anchor: new FakeAnchor(), cfg, devCustodians });
+  const record = { paper_id: "pap_dev01", paper_version: 1, hash_algorithm: "SHA3-256",
+    ciphertext_digest_bytes32: digest, release_at_unix: now + 60, signer_key_id: "00".repeat(16) };
+  await handle("POST", "/papers/seal", record);
+  assert.equal((await handle("GET", "/health")).body.demo_custodians, true);
+  let r = await handle("POST", "/dev/custodians/pap_dev01/1/approve", {});
+  assert.equal(r.code, 200);
+  assert.deepEqual([r.body.status, r.body.approvals, r.body.errors], ["SEALED", 0, ["TooEarly"]]);
+  now += 61;
+  r = await handle("POST", "/dev/custodians/pap_dev01/1/approve", {});
+  assert.deepEqual([r.body.status, r.body.approvals, r.body.errors], ["RELEASED", 3, []]);
+  assert.equal(r.body.votes.length, 3);
+  assert.ok(r.body.votes.every((v) => v.tx_id));
+  assert.equal((await handle("POST", "/dev/custodians/pap_unknown/1/approve", {})).code, 404);
+  const plain = core.createHandler({ vault, anchor: new FakeAnchor(), cfg });
+  assert.equal((await plain("POST", "/dev/custodians/pap_dev01/1/approve", {})).code, 404);
+  assert.equal((await plain("GET", "/health")).body.demo_custodians, false);
+});

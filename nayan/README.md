@@ -20,6 +20,7 @@
 ## Run it (Windows PowerShell, venv active)
 
 ```powershell
+# Easiest: from the repository folder run  .\start.ps1   (or ./start.sh)  - it does all of this.
 cd aditya;  python -m examcrypto init-keys;  cd ..      # once (keys live in aditya\keys)
 cd nayan
 python -m controlcenter demo-users                      # once: 4 demo accounts, passwords printed ONCE
@@ -60,7 +61,7 @@ Plus every examcrypto route (`/api/v1/papers…`, `/api/v1/events…`), now behi
 
 ## Tests
 
-**32 unit and API tests.** Run them with `python -m unittest discover -s tests`. They cover:
+**35 unit and API tests.** Run them with `python -m unittest discover -s tests`. They cover:
 - the password hash and policy
 - TOTP against the **RFC 6238 / RFC 4226 test vectors**, including replay protection
 - lockout and lock expiry
@@ -78,13 +79,30 @@ Plus every examcrypto route (`/api/v1/papers…`, `/api/v1/events…`), now behi
 restricted user keeps working, MFA can be skipped, TOTP replay is allowed, sessions never expire,
 any password is accepted, there is no CSP, an auditor can act.
 
-**Browser check** (`scripts/browser_check.py`, headless Chromium): 16/16 passed in the Linux test sandbox,
-covering all four roles plus phone width. It found and fixed a real bug: the Exam-ID field's
-pattern was invalid in modern browsers. Screenshots are in `docs/screenshots/`.
+**Browser check** (`scripts/browser_check.py`, headless Chromium): 25/25 passed in the Linux test
+sandbox. It plays the whole demo: seal, early release refused, custodians refused before and
+accepted after the release time, release with the PDF checked, tampering refused, exactly two AI
+alerts, audit verification, phone width, no JavaScript errors. Its first version found and fixed a
+real bug: the Exam-ID field's pattern was invalid in modern browsers. Screenshots are in
+`docs/screenshots/`.
+
+## Dashboard pages
+
+- **How it works** (all roles): live pipeline with real values - EC2 instance/region, S3 bucket and
+  encryption, chain network/block/contract, key ids, AI status - and, for admins and auditors, a
+  plain-English feed of the signed audit log and the latest AI alerts.
+- **Papers**: cards with a live countdown and a 4-stage tracker (sealed → on chain → custodians →
+  released); sealing with a generated sample paper and +2 min / +5 min release buttons.
+- **Security view** (per paper): the six release checks evaluated live, the stored bytes and their
+  entropy, storage location, the algorithms with this paper's values, the on-chain record and
+  custodian votes; Release replays the checks step by step and shows encrypted vs decrypted bytes.
+- **AI alerts**, **Audit log** (human-readable, verify + anchor), **Access**, **System**.
+- Demo mode only: one-click sign-in per role, *Approve as custodians*, *Simulate tampering*.
 
 ## Known limits (say these in the viva)
 
 - **Sessions live in memory**, so restarting the server logs everyone out.
+- **Demo mode** offers one-click sign-in (lockout, restrictions and MFA still apply) - never enable it in production.
 - The users file holds the **TOTP secrets**, so the `keys` folder must stay private.
 - It runs on **Flask's development server, on localhost only.** A real deployment needs HTTPS
   and a production WSGI server.

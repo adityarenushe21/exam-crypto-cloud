@@ -5,6 +5,12 @@ resource has been created. Nothing here has run against real AWS yet.**
 
 Do this only when you are ready, because it uses a real AWS account.
 
+> **Running on an EC2 instance?** Use an **IAM role** instead of the access keys below: no
+> credentials are stored on the server. The short click-by-click version is in the root
+> [README, section 14.5](../../README.md#145-aws-ec2-server--s3-storage); then start with
+> `./start.sh --s3 <bucket>`. The dashboard's security view shows each object's `s3://` location
+> and the encryption S3 reports for it.
+
 ## 0. Cost and safety (read first)
 
 - S3 charges for stored GB, requests and data transfer out. A few test PDFs cost very little,

@@ -145,6 +145,24 @@ class MockBlockchain:
             self._save(state)
             return {"approvals": len(p["approvals"]), "status": p["status"]}
 
+    def demo_approve(self, paper_id: str, paper_version: int) -> dict:
+        """DEMO: the first `threshold` custodians vote (same interface as the gateway)."""
+        results = []
+        for c in range(self.threshold):
+            try:
+                results.append({"custodian": f"mock-custodian-{c + 1}", **self.approve_release(paper_id, paper_version, c)})
+            except ValueError as exc:
+                results.append({"custodian": f"mock-custodian-{c + 1}", "error": str(exc)})
+        errors = sorted({r["error"] for r in results if "error" in r})
+        return {"votes": results, "errors": errors, "approved": not errors}
+
+    def info(self) -> dict:
+        state = self._load()
+        return {"mode": self.MODE, "network": "simulated chain (file, same rules as the contract)",
+                "papers_registered": len(state["papers"]), "anchored_events_up_to_seq": state["audit"]["last_seq"],
+                "audit_batches": len(state["audit"]["batches"]), "custodians": self.custodians,
+                "threshold": self.threshold, "demo_custodians": True}
+
     def set_status(self, paper_id: str, paper_version: int, status: str,
                    superseded_by: str | None = None) -> None:
         """Emulates an executed custodian proposal (Freeze / Unfreeze / Revoke / MarkCompromised)."""
@@ -219,6 +237,22 @@ class GatewayBlockchain:
         if code != 200:
             return {"status": "FAILED", **body}
         return {"status": "ANCHORED", **body}
+
+    def demo_approve(self, paper_id: str, paper_version: int) -> dict:
+        """DEMO: asks the gateway to sign approveRelease with the local Hardhat custodian
+        accounts (only available when the gateway was started with dev custodians)."""
+        code, body = self._call("POST", f"/dev/custodians/{paper_id}/{int(paper_version)}/approve", {})
+        if code == 404 and body.get("error") == "no such route":
+            raise ExamCryptoError(CHAIN_UNAVAILABLE, "gateway has no dev custodians (real network?)")
+        return {"votes": body.get("votes", []), "errors": body.get("errors", []) if code == 200 else
+                [body.get("error", f"HTTP {code}")], "approved": code == 200 and not body.get("errors"),
+                "status": body.get("status"), "approvals": body.get("approvals")}
+
+    def info(self) -> dict:
+        code, body = self._call("GET", "/health")
+        if code != 200:
+            raise ExamCryptoError(CHAIN_UNAVAILABLE, f"gateway returned HTTP {code}")
+        return {"mode": self.MODE, **body}
 
     def anchored_seq(self) -> int:
         code, body = self._call("GET", "/audit/last-seq")

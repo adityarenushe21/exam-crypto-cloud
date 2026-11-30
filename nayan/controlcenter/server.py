@@ -9,6 +9,7 @@ Paths (all git-ignored), relative to DATA_DIR (default: <repo>/aditya):
     keys/                 crypto keys + users.json + pseudonym_salt.bin
     local_storage/        papers, events/events.jsonl, access/restrictions.jsonl, alerts/alerts.jsonl
 """
+import functools
 import threading
 import time
 from pathlib import Path
@@ -68,10 +69,37 @@ class WatcherThread:
             self._stop.wait(self.interval)
 
 
+@functools.lru_cache(maxsize=1)
+def host_info() -> dict:
+    """Where the server runs. On AWS EC2 the instance metadata service (IMDSv2, link-local,
+    0.5 s timeout) tells us the instance id, type and region; elsewhere we just say 'local'."""
+    import platform
+    import urllib.request
+    out = {"platform": f"{platform.system()} {platform.release()}", "python": platform.python_version(),
+           "cloud": "local machine"}
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        tok = opener.open(urllib.request.Request("http://169.254.169.254/latest/api/token", method="PUT",
+                          headers={"X-aws-ec2-metadata-token-ttl-seconds": "60"}), timeout=0.5).read().decode()
+        get = lambda p: opener.open(urllib.request.Request("http://169.254.169.254/latest/meta-data/" + p,
+                                    headers={"X-aws-ec2-metadata-token": tok}), timeout=0.5).read().decode()
+        out.update(cloud="AWS EC2", instance_id=get("instance-id"), instance_type=get("instance-type"),
+                   region=get("placement/region"), availability_zone=get("placement/availability-zone"))
+        try:
+            out["iam_role"] = get("iam/security-credentials/").strip().splitlines()[0]
+        except Exception:
+            out["iam_role"] = None
+    except Exception:
+        pass
+    return out
+
+
 class Context:
-    def __init__(self, service, auth, alerts, audit_public, watcher=None):
+    def __init__(self, service, auth, alerts, audit_public, watcher=None, demo_mode=False):
         self.service, self.auth, self.alerts, self.audit_public = service, auth, alerts, audit_public
         self.watcher = watcher
+        self.demo_mode = demo_mode
+        self.host_info = host_info()
 
     def watcher_status(self):
         return dict(self.watcher.status) if self.watcher else {"running": False, "model": "disabled"}
@@ -112,7 +140,7 @@ def build(*, service, keystore, data_dir: Path, ansh_dir: Path | None = None, cl
 
     audit_public = keystore.audit_public()
     app = create_app(service, authenticator=auth.authenticate, audit_public=audit_public, demo_mode=demo_mode)
-    ctx = Context(service, auth, alerts, audit_public, wt)
+    ctx = Context(service, auth, alerts, audit_public, wt, demo_mode=demo_mode)
     app.register_blueprint(make_blueprint(ctx))
 
     @app.get("/")

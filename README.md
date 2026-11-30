@@ -18,19 +18,21 @@ log, and an **administrator dashboard** is where alerts are reviewed and access 
 
 📄 **Full project report:** [docs/REPORT.md](docs/REPORT.md) · ▶️ **How to run:** [section 14](#14-how-to-run)
 
-![Admin overview](nayan/docs/screenshots/05_admin_overview.png)
+![How it works: live view](nayan/docs/screenshots/05_admin_overview.png)
 
-**Quick start** (Windows PowerShell; full guide in [section 14](#14-how-to-run)):
+**Quick start: one command** (full guide in [section 14](#14-how-to-run)):
 
-```powershell
-git clone https://github.com/adityarenushe21/exam-crypto-cloud.git; cd exam-crypto-cloud
-py -3.14 -m venv .venv; .\.venv\Scripts\Activate.ps1
-python -m pip install -r aditya\requirements.txt -r ansh\requirements.txt
-python run_all_tests.py                                   # all suites should say PASS
-cd aditya; python -m examcrypto init-keys; cd ..\nayan     # once: choose a key passphrase
-python -m controlcenter demo-users                        # once: note the 4 demo logins
-$env:EXAM_DEMO_MODE = "1"; python -m controlcenter serve  # open http://127.0.0.1:8000
+```bash
+git clone https://github.com/adityarenushe21/exam-crypto-cloud.git && cd exam-crypto-cloud
+./start.sh                  # Linux / macOS / AWS EC2      (Windows PowerShell: .\start.ps1)
 ```
+
+Open **http://127.0.0.1:8000** and use the one-click demo sign-in buttons. The script creates the
+Python environment, the post-quantum keys, the demo accounts and the AI model on first run.
+Options: `--real-chain` (a real Ethereum node with the smart contracts), `--s3 BUCKET` (Amazon S3),
+`--reset` (clean demo), `--bg` (keep running in the background on a server).
+
+![Security view of one paper](nayan/docs/screenshots/04_officer_released.png)
 
 ---
 
@@ -92,10 +94,10 @@ passed the release time, so a wrong server clock alone cannot open a paper:
 
 | Folder | Module | What it does | Team member | Tests |
 |---|---|---|---|---|
-| [`aditya/`](aditya/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 111 Python |
-| [`harsh/examvault/`](harsh/examvault/README.md) | **Blockchain integrity** | Smart contracts `OrgRegistry`, `ExamVault` (k-of-n custodian release, freeze or revoke), `AuditAnchor` (Merkle batches, risk flags); chain gateway; ChronoSeal JS crypto library | Harsh | 27 Hardhat, 11 gateway, 7 crypto |
+| [`aditya/`](aditya/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 121 Python |
+| [`harsh/examvault/`](harsh/examvault/README.md) | **Blockchain integrity** | Smart contracts `OrgRegistry`, `ExamVault` (k-of-n custodian release, freeze or revoke), `AuditAnchor` (Merkle batches, risk flags); chain gateway; ChronoSeal JS crypto library | Harsh | 27 Hardhat, 12 gateway, 7 crypto |
 | [`ansh/`](ansh/README.md) | **threatdetect** | Turns audit events into features, scores them with rules + Isolation Forest + Random Forest, and explains each alert. Stores alerts append-only and flags HIGH alerts on-chain under a pseudonym | Ansh | 31 Python |
-| [`nayan/`](nayan/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 33 Python + 16 browser checks |
+| [`nayan/`](nayan/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 35 Python + 25 browser checks |
 
 ```mermaid
 flowchart TB
@@ -348,11 +350,12 @@ the digital workflow. It does not claim to stop leaks outside it.
 exam-crypto-cloud/
 ├── README.md                     ← you are here (architecture)
 ├── docs/REPORT.md                ← full capstone report
+├── start.sh / start.ps1          ← one command: setup + (real chain) + server + dashboard
 ├── run_all_tests.py              ← runs every suite, prints PASS/FAIL table
 ├── aditya/                       examcrypto: crypto, storage, release service, API, audit events
 │   ├── examcrypto/               kem, kdf, aead, hashing, signatures, manifest, pipeline, service,
 │   │                             storage, blockchain, events, keystore, authz, api, cli
-│   ├── tests/                    111 tests      scripts/benchmark.py
+│   ├── tests/                    121 tests      scripts/benchmark.py
 │   └── docs/                     API_CONTRACT.md, AWS_S3_SETUP.md
 ├── harsh/examvault/
 │   ├── blockchain/contracts/     OrgRegistry.sol, ExamVault.sol, AuditAnchor.sol
@@ -384,7 +387,15 @@ exam-crypto-cloud/
 `GET /system/health`.
 
 **Chain gateway** (Node, `:8546`): `POST /papers/seal`, `GET /papers/{id}/{v}`, `POST /audit/anchor`,
-`GET /audit/last-seq`, `POST /risk/flag`.
+`GET /audit/last-seq`, `POST /risk/flag`, `GET /health` (network, block number, contract addresses);
+`POST /dev/custodians/{id}/{v}/approve` exists **only** on a local Hardhat chain with
+`GATEWAY_DEV_CUSTODIANS=1` (demo: plays the custodians with Hardhat's dev accounts).
+
+**Security view and demo routes:** `GET /papers/{id}/inspect` evaluates every release check live
+without decrypting, `GET /papers/{id}/ciphertext` returns the raw encrypted file (admin, auditor:
+"what a thief would get"), `GET /system/architecture` lists where things run (EC2 instance, S3
+bucket, chain, key ids). With `EXAM_DEMO_MODE=1` only: `/_demo/accounts`, `/_demo/quick-login`,
+`/_demo/custodians/{id}/approve`, `/_demo/tamper/{id}`.
 
 ## 12. Technology stack
 
@@ -405,12 +416,12 @@ The changes from the plan were deliberate. Each one is explained in the report, 
 
 | Suite | Count | What it covers |
 |---|---|---|
-| aditya | 107 | pipeline, insider attacks, CLI, API and HTTP codes, chain rules, audit chain, S3 (fake client), gateway client, key protection |
-| ansh | 27 | features, rules, model, scoring, explanations, watcher, alert store, chain flags |
-| nayan | 32 | passwords, TOTP, lockout, sessions, restrictions, admin API, end-to-end with examcrypto |
+| aditya | 121 | pipeline, insider attacks, CLI, API and HTTP codes, chain rules, audit chain, S3 (fake client), gateway client, key protection, security view |
+| ansh | 31 | features, rules, model, scoring, escalation, explanations, watcher, alert store, chain flags, night-time fairness |
+| nayan | 35 | passwords, TOTP, lockout, sessions, restrictions, admin API, demo sign-in, end-to-end with examcrypto |
 | harsh Hardhat | 27 | contracts (19) + gateway against real contracts (8) |
-| harsh gateway unit / crypto | 11 / 7 | gateway logic / ChronoSeal |
-| Browser | 16 checks | all 4 roles in real Chromium, phone width, no JS errors |
+| harsh gateway unit / crypto | 12 / 7 | gateway logic incl. demo custodians / ChronoSeal |
+| Browser | 25 checks | the whole demo in real Chromium (`nayan/scripts/browser_check.py`): seal, early release, custodians, release, tampering, AI alerts, audit, phone width, no JS errors |
 | Mutation | 14 bugs | deliberate security bugs in controlcenter, all caught |
 
 Run everything with `python run_all_tests.py`. Performance: `python aditya/scripts/benchmark.py`
@@ -418,113 +429,143 @@ Run everything with `python run_all_tests.py`. Performance: `python aditya/scrip
 
 ## 14. How to run
 
-Commands are for **Windows PowerShell**. Linux/macOS equivalents are at the end of this section.
-Unless a step says otherwise, run each command from the repository folder (`exam-crypto-cloud`)
-with the virtual environment active.
-
 ### 14.0 Prerequisites
 
 | Need | Version | For |
 |---|---|---|
-| Python | 3.13 or newer (tested on 3.13 and 3.14) | everything in `aditya/`, `ansh/`, `nayan/` |
+| Python | 3.12 or newer (tested on 3.12, 3.13 and 3.14) | everything |
 | Git | any | cloning and updates |
-| Node.js LTS | 22 or 24 | only for Harsh's blockchain parts (14.3, 14.4) |
-| AWS account | — | only for S3 storage (14.5) |
+| Node.js | 18 or newer (LTS) | only for `--real-chain` and Harsh's test suites |
+| AWS account | — | only for running on EC2 and S3 storage (14.5) |
 
-### 14.1 Set up once
+### 14.1 Start everything with one command
 
-```powershell
-git clone https://github.com/adityarenushe21/exam-crypto-cloud.git
-cd exam-crypto-cloud
-py -3.14 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r aditya\requirements.txt -r ansh\requirements.txt
+**Linux / macOS / AWS EC2:**
+
+```bash
+./start.sh                          # simulated blockchain, local disk
+./start.sh --real-chain             # + real Ethereum node (Hardhat), contracts, gateway
+./start.sh --real-chain --s3 my-exam-bucket --reset --bg    # the full AWS demo, in the background
+./start.sh --stop                   # stop a --bg run
 ```
 
-To get updates later: `git pull`. If PowerShell blocks `Activate.ps1`, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+**Windows PowerShell:** `.\start.ps1`, `.\start.ps1 -RealChain`, `.\start.ps1 -Reset`
+(if PowerShell blocks scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once).
+
+What the script does, in order (every step is skipped when already done):
+
+1. creates `.venv` and installs the Python packages;
+2. creates the ML-KEM-768 / ML-DSA-65 keys and the four demo accounts. For the demo, the key
+   passphrase is generated and kept in `.examvault/passphrase` (git-ignored), so restarts need no
+   typing. **In production the passphrase is typed at start and never stored;**
+3. with `--real-chain`: installs the Node packages, starts a Hardhat Ethereum node, deploys
+   `OrgRegistry`, `ExamVault` and `AuditAnchor`, and starts the gateway with demo custodians;
+4. with `--s3 BUCKET`: checks that the server can reach the bucket with its IAM role;
+5. starts the server, the dashboard and the AI watcher on `http://127.0.0.1:8000` (this machine only).
+
+Logs are in `.examvault/logs/`.
 
 ### 14.2 Run all tests
 
-```powershell
-python run_all_tests.py
+```bash
+python run_all_tests.py             # aditya 121, ansh 31, nayan 35 - all PASS
+python run_all_tests.py --hardhat   # + Harsh's suites (after npm install, see below)
 ```
 
-**Expected:** `PASS` for aditya (107), ansh (27) and nayan (32).
+For Harsh's suites: `cd harsh/examvault/packages/crypto && npm install && cd ../../blockchain && npm install`.
+**Expected:** crypto 7, gateway 12, Hardhat 27 (19 contract + 8 gateway).
 
-To include Harsh's suites, install Node.js first, then:
+Browser walkthrough (needs `pip install playwright` and `playwright install chromium`): start a fresh
+demo with `./start.sh --reset`, then `python nayan/scripts/browser_check.py http://127.0.0.1:8000`
+(25 checks, about 2 minutes).
 
-```powershell
-cd harsh\examvault\packages\crypto; npm install; cd ..\..\blockchain; npm install; cd ..\..\..
-python run_all_tests.py --hardhat
+### 14.3 Presenting the demo (about 5 minutes)
+
+Open **http://127.0.0.1:8000**. Tip: use two browser tabs (each tab has its own sign-in), one for
+the administrator and one for the role you are playing.
+
+1. **How it works** (admin1): the live pipeline - where the server runs (AWS EC2 instance, region),
+   where papers are stored (S3 bucket and its encryption), the blockchain (network, block number,
+   contract address) and the key ids. Every value is read from the running system.
+2. **Seal** (authority1 → Papers): *Generate sample paper*, Exam ID, release time **+2 min**,
+   *Encrypt & seal*. The receipt shows the SHA3-256 fingerprint and the blockchain transaction.
+3. **Security view** (click it on the paper): the six release checks evaluated live, the first bytes
+   of the stored file (random-looking, about 8 bits of entropy per byte), where it is stored, the
+   five algorithms with this paper's real values, and the on-chain record.
+4. **Try to open it early** (officer1): click *Release* a few times. The checks run one by one and
+   stop at "Release time reached" - *Too early*. *Approve as custodians* is refused too: the
+   contract only accepts approvals after the release time (`TooEarly`).
+5. **Release** (after the countdown): *Approve as custodians (demo)* - three custodian votes appear
+   (with transaction ids on the real chain); *Release* - all checks turn green, the encrypted bytes
+   and the decrypted `%PDF-` bytes are shown side by side, and the PDF opens.
+6. **Tampering** (admin1): seal a second paper, *Simulate tampering* (one byte of the stored file is
+   changed, as an insider could), approve it, and try to release it as officer1: the fingerprint
+   check fails - **TAMPERING DETECTED**. Admins and auditors can also download the raw encrypted file
+   to show it is unreadable.
+7. **AI alerts and audit** (admin1): *AI alerts* shows `EARLY_RELEASE_PROBING` and
+   `INTEGRITY_FAILURE` with plain-English reasons; *Restrict account* locks officer1 out at once.
+   *How it works* shows the story as a live feed; *Audit log → Verify* checks every hash link and
+   ML-DSA signature; *Anchor* puts the log's Merkle root on the blockchain.
+
+The demo buttons and one-click sign-in exist only in demo mode (`EXAM_DEMO_MODE=1`, set by the start
+scripts). Automatic page refreshes are logged but not scored by the AI.
+
+### 14.4 Real blockchain
+
+`./start.sh --real-chain` replaces the simulated chain with a Hardhat Ethereum node on the same
+machine: papers are registered by real `ExamVault.sealPaper` transactions, custodian approvals are
+real `approveRelease` transactions signed by five separate custodian accounts, audit batches are
+anchored with `AuditAnchor.anchorBatch`, and HIGH AI alerts are recorded with `flagRisk`. The
+security view and the environment bar show the network, block number and contract address.
+
+A Hardhat node keeps its chain only while it runs. After a restart, use `--reset` (or seal new
+papers): papers sealed earlier are not on the new chain and cannot be released (fail closed).
+
+Manual alternative (5 terminals), and the freeze demo: `npx hardhat node`; `npx hardhat run
+scripts/setup-local.js --network localhost`; `npx hardhat run gateway/server.js --network localhost`;
+`EXAM_CHAIN=gateway python -m controlcenter serve --flag-on-chain` (from `nayan`);
+`PAPER_ID=pap_... npx hardhat run scripts/custodian-approve.js --network localhost` or
+`scripts/custodian-freeze.js` (dashboard shows `BLOCKED`).
+
+### 14.5 AWS: EC2 server + S3 storage
+
+**On the EC2 server** (Ubuntu 24.04, `t3.small` is enough):
+
+```bash
+sudo apt update && sudo apt install -y python3-venv nodejs npm tmux git
+git clone https://github.com/adityarenushe21/exam-crypto-cloud.git && cd exam-crypto-cloud
+./start.sh --real-chain --reset --bg
 ```
 
-**Expected:** crypto 7, gateway 11, and Hardhat 27 passing (19 contract + 8 gateway).
+**From your laptop**, open an SSH tunnel and keep that window open (the server listens only on the
+EC2 machine itself; nothing is exposed to the internet):
 
-### 14.3 Demo with the mock blockchain (fastest)
-
-```powershell
-cd aditya; python -m examcrypto init-keys; cd ..           # once - remember the passphrase
-cd nayan; python -m controlcenter demo-users               # once - write the 4 passwords down
-$env:EXAM_DEMO_MODE = "1"
-python -m controlcenter serve                              # asks for the key passphrase
+```bash
+ssh -i examvault-key.pem -N -L 8000:127.0.0.1:8000 ubuntu@<EC2-public-IP>
 ```
 
-Open **http://127.0.0.1:8000**:
+Then open http://localhost:8000. The environment bar shows **AWS EC2 · instance type · region**,
+read from the EC2 instance metadata service.
 
-1. Log in as **authority1**, go to Papers, and seal a PDF with a release time 2 minutes away.
-2. Log in as **officer1** and click **Release** on that paper, a few times. Each click is refused
-   with a plain-English reason (*Too early - the exam has not started yet*). Repeated early clicks are
-   exactly what the AI watches for.
-3. Wait until the release time has passed. **Release** is now refused with *Waiting for custodians*.
-   Click **Approve as custodians (demo)** on the same row: the mock blockchain records 3 of 5
-   custodian approvals. (Clicking it before the release time is refused, as the real contract would.)
-4. Click **Release** again. A green **Paper released** card appears with **Open PDF in a new tab**
-   and **Download** links. The PDF is decrypted only at this moment.
-5. Optional tampering demo: log in as **admin1**, seal a second paper, and click **Simulate tampering
-   (demo)** on it. This flips one byte of the stored ciphertext, as an insider with disk access might.
-   Approve it as custodians after its release time, then try to release it as officer1: it is
-   refused with **TAMPERING DETECTED**.
-6. Log in as **admin1** and open **Alerts**: the AI shows `EARLY_RELEASE_PROBING` for the repeated
-   early clicks (and `INTEGRITY_FAILURE` if you did step 5), each with plain-English reasons. Click
-   **Restrict account**, and officer1 is locked out immediately. Under **Audit log**, click
-   *Verify* and *Anchor*.
+**S3 storage with an IAM role** (no access keys on the server):
 
-The Papers page refreshes itself every few seconds. These automatic refreshes are logged but never
-scored by the AI, so leaving the dashboard open does not create false alarms. The demo buttons exist
-only with `EXAM_DEMO_MODE=1` and the mock chain; they are not available in production.
+1. **S3 → Create bucket**: a unique name such as `examvault-<yourname>-papers`, the same region as
+   the EC2 instance, *Block all public access* ON, *Bucket Versioning* ON, default encryption
+   *SSE-S3* (or SSE-KMS with a key you create).
+2. **IAM → Roles → Create role**: trusted entity *AWS service → EC2*. Add an inline policy that
+   allows only `s3:GetObject`, `s3:PutObject` on `arn:aws:s3:::<bucket>/*` and `s3:ListBucket` on
+   `arn:aws:s3:::<bucket>` (plus `kms:Encrypt`, `kms:Decrypt`, `kms:GenerateDataKey` on the key if you
+   use SSE-KMS). Name it `examvault-ec2-role`.
+3. **EC2 → your instance → Actions → Security → Modify IAM role**: choose `examvault-ec2-role`.
+4. On the server: `./start.sh --stop; ./start.sh --real-chain --s3 <bucket> --reset --bg`
+   (add `--kms <key-arn>` for SSE-KMS).
 
-### 14.4 Full system on a real local blockchain (5 terminals)
+The security view then shows `s3://<bucket>/papers/<id>/v1/ciphertext.bin` and the encryption that
+**S3 itself reports** for the object (read back with `HeadObject`). Only ciphertext ever reaches S3;
+AWS encryption is an extra layer. More detail and a least-privilege policy:
+[aditya/docs/AWS_S3_SETUP.md](aditya/docs/AWS_S3_SETUP.md).
 
-Do 14.1 and the `npm install` step of 14.2 first.
-
-| Terminal | Folder | Command (leave running unless noted) |
-|---|---|---|
-| 1 | `harsh\examvault\blockchain` | `npx hardhat node` |
-| 2 | `harsh\examvault\blockchain` | `npx hardhat run scripts/setup-local.js --network localhost`, then `npx hardhat run gateway/server.js --network localhost` |
-| 3 | `nayan` (venv active) | `$env:EXAM_CHAIN = "gateway"; python -m controlcenter serve --flag-on-chain` |
-| 4 | browser | http://127.0.0.1:8000: seal as authority1; release as officer1 is refused |
-| 5 | `harsh\examvault\blockchain` | `$env:PAPER_ID = "pap_..."; npx hardhat run scripts/custodian-approve.js --network localhost` (runs once, then exits) |
-
-**What you should see:**
-- The paper shows `ANCHORED` with a real `0x…` transaction.
-- After the custodians approve, it shows `RELEASED 3/3`, and the officer can release it.
-- **HIGH** AI alerts appear in terminal 2 as `AuditAnchor#flagRisk` transactions.
-- **Freeze demo:** run `scripts/custodian-freeze.js` with the same `PAPER_ID`. The dashboard shows
-  `BLOCKED`, and release is refused.
-
-Restarting `npx hardhat node` wipes the chain. After a restart, run `setup-local.js` again and seal
-new papers.
-
-### 14.5 AWS S3 storage
-
-Follow [aditya/docs/AWS_S3_SETUP.md](aditya/docs/AWS_S3_SETUP.md): create a private bucket and an
-app user, and set a billing alert first. Then start the server with:
-
-```powershell
-$env:EXAM_STORAGE = "s3"; $env:EXAM_S3_BUCKET = "<bucket>"; $env:AWS_PROFILE = "examcrypto"; $env:AWS_REGION = "ap-south-1"
-python -m controlcenter serve
-```
+**Updating the server later:** `cd ~/exam-crypto-cloud && git pull && ./start.sh --stop && ./start.sh --real-chain --bg`.
 
 ### 14.6 Command-line tools (no browser)
 
@@ -557,18 +598,21 @@ python -m controlcenter list-users
 | `EXAM_STORAGE` | `local` / `s3` | `local` | Where ciphertext and manifests are stored |
 | `EXAM_S3_BUCKET`, `EXAM_S3_PREFIX`, `EXAM_S3_KMS_KEY_ID` | text | — | S3 settings (KMS key optional) |
 | `CONTROLCENTER_DATA_DIR` | folder | `aditya` | Where `keys/` and `local_storage/` live |
-| `EXAM_DEMO_MODE` | `1` | off | Enables demo-only routes such as mock approvals; **never in production** |
+| `EXAM_DEMO_MODE` | `1` | off | Demo-only routes: one-click sign-in, custodian and tampering buttons; **never in production** |
+| `GATEWAY_DEV_CUSTODIANS` | `1` | off | Gateway: lets the demo play the custodians on a **local Hardhat chain only** |
 
 `python -m controlcenter serve` options: `--port 8000`, `--no-watcher` (no AI thread),
 `--flag-on-chain` (send HIGH alerts to the chain).
 
-### 14.8 Linux / macOS
+### 14.8 Manual start (without the scripts)
 
-Use the same commands, with these differences:
-- Create and activate the environment with `python3 -m venv .venv` and `source .venv/bin/activate`.
-- Use `/` in paths.
-- Set variables with `export EXAM_DEMO_MODE=1` instead of `$env:...`.
-- Call the demo route with `curl -X POST`.
+```bash
+python3 -m venv .venv && source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
+pip install -r aditya/requirements.txt -r ansh/requirements.txt
+cd aditya && python -m examcrypto init-keys && cd ../nayan    # once: choose a passphrase (12+ characters)
+python -m controlcenter demo-users                            # once: note the 4 passwords
+EXAM_DEMO_MODE=1 python -m controlcenter serve                # PowerShell: $env:EXAM_DEMO_MODE = "1"
+```
 
 ### 14.9 Troubleshooting
 
@@ -576,26 +620,32 @@ Use the same commands, with these differences:
 |---|---|
 | `No module named examcrypto` / `controlcenter` | Run the command from the module's folder (`aditya`, `nayan`, `ansh`) with the venv active |
 | Wrong passphrase / key error | Use the passphrase from `init-keys`; if it is lost, delete `aditya\keys` and run `init-keys` again (old papers can no longer be opened) |
-| `CHAIN_UNAVAILABLE` (503) | Terminals 1 and 2 of 14.4 must be running; or unset `EXAM_CHAIN` to use the mock chain |
-| `CHAIN_UNKNOWN_PAPER` after restarting Hardhat | The chain was wiped: run `setup-local.js` again and seal a new paper |
-| Port 8000 in use | `python -m controlcenter serve --port 8010` |
-| Demo users lost | Delete `aditya\keys\users.json` and run `demo-users` again |
+| `wrong key passphrase` from `start.sh` | Type the passphrase you chose at `init-keys`; it is then saved for restarts |
+| `CHAIN_UNAVAILABLE` (503) | The chain gateway is not running: restart with `--real-chain`, or without it for the simulated chain |
+| A paper shows *Not on chain* | It was sealed before the Hardhat node restarted: use `--reset` or seal a new paper |
+| `cannot use the S3 bucket` | IAM role attached to the instance? Bucket name and region right? See 14.5 |
+| Port 8000 in use | `./start.sh --port 8010` (and tunnel 8010) |
+| Browser shows nothing over SSH | The tunnel command must run on your **laptop**, not on the server, and stay open |
 
 ## 15. Honest status and limitations
 
 | Verified | Where |
 |---|---|
 | examcrypto tests (105 at the time), Harsh's 26 Hardhat tests, gateway, real local-chain seal + anchoring + correct refusals | Aditya's Windows PC (Python 3.14.7, Node 24) |
-| All current Python suites (111 + 31 + 33), gateway unit tests, ChronoSeal, 16-step browser walkthrough, benchmark | a Linux test environment |
-| Custodian approve → release on the real chain; 27th Hardhat test (risk flag) | **not yet**: pending on Aditya's PC |
-| Real AWS S3 | **not yet**: tested against a fake S3 client only ([setup guide](aditya/docs/AWS_S3_SETUP.md)) |
+| All Python suites (111 + 31 + 33 at the time), the whole demo in a browser | AWS EC2 t3.small, Ubuntu 24.04, Python 3.12 (Aditya's deployment) |
+| All current Python suites (121 + 31 + 35), gateway unit tests (12), ChronoSeal, 25-check browser walkthrough, `start.sh`, benchmark | a Linux test environment |
+| `start.sh --real-chain` (Hardhat node + gateway with demo custodians) and `start.ps1` | written and unit-tested (gateway logic); **first full run pending on EC2 / Windows** |
+| Real AWS S3 with the EC2 IAM role | **not yet**: tested against a fake S3 client only ([setup in 14.5](#145-aws-ec2-server--s3-storage)) |
 | AI accuracy | **synthetic** data only ([evaluation](ansh/reports/evaluation.md)), not real-world accuracy |
 
 Main limitations:
 - Both key pairs live in one local folder (a real system would use an HSM or KMS).
 - Release time comes from the server clock plus the chain's block time.
 - One exam centre on-chain.
-- Flask development server; HTTPS must be added in front for deployment.
+- Flask development server; HTTPS must be added in front for deployment (the demo is reached
+  through an SSH tunnel, so nothing is exposed to the internet).
+- Demo mode stores the key passphrase in `.examvault/passphrase` for convenience and offers
+  one-click sign-in. Both are for demonstrations only.
 
 ## 16. Team
 

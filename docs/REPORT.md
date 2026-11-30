@@ -36,8 +36,8 @@ swaps or copies the paper. This project builds an integrated workflow in which p
 6. managed through an **administrator dashboard** with MFA, lockout, session control and
    human-reviewed access restrictions.
 
-The system was implemented as four modules: Python, Solidity and Node.js, with 220 automated tests,
-16 browser checks and 14 mutation tests. The core release flow ran on a real local Ethereum chain:
+The system was implemented as four modules: Python, Solidity and Node.js, with 233 automated tests,
+a 25-check browser walkthrough and 14 mutation tests. The core release flow ran on a real local Ethereum chain:
 sealing a paper cost 280,418 gas, and the contract refused early and unapproved release attempts.
 Encrypting and signing a 1 MB paper takes about 7 ms (sandbox measurement). On labelled synthetic
 data, the combined detector caught all 36 attack episodes (event-level recall 0.94, precision 0.75,
@@ -278,8 +278,15 @@ after 30 minutes idle or 8 hours in total, and are revoked on logout or restrict
 **Human in the loop.** For a HIGH alert, `TEMPORARY_RESTRICT` is *recommended*. An administrator
 applies it from the alert in one click. Closing an alert requires a written note.
 
-**Dashboard.** The dashboard has role-specific views for the four roles: overview, papers with chain
-status, upload and release, alerts with explanations, users and restrictions, and system health. It
+**Dashboard.** The dashboard has role-specific views for the four roles. *How it works* is a live
+view of the running system: where the server runs (EC2 instance and region, from the instance
+metadata service), where ciphertext is stored (S3 bucket and the encryption S3 reports), the chain
+(network, block number, contract address), the key ids, and a plain-English feed of the signed audit
+log. Each paper has a *Security view* that evaluates the six release checks live without decrypting,
+shows the first bytes and entropy of the stored file, the five algorithms with that paper's real
+values, and the on-chain record; on release the checks are replayed one by one, and the encrypted
+and decrypted bytes are shown side by side. Further views cover upload and release, alerts with
+explanations, the audit log, users and restrictions, and system health. It
 is built in vanilla JavaScript with a strict Content-Security-Policy (no inline script) and
 `textContent`-only rendering, so there is no HTML injection surface. It works at phone width.
 
@@ -327,14 +334,14 @@ Why each part:
 
 | Suite | Tests | Result | Where |
 |---|---|---|---|
-| aditya (examcrypto) | 111 | PASS | sandbox (Python 3.13); 105 earlier version also on Aditya's PC (Python 3.14.7); full suite on AWS EC2 (Python 3.12) |
+| aditya (examcrypto) | 121 | PASS | sandbox (Python 3.13); earlier versions also on Aditya's PC (105, Python 3.14.7) and on AWS EC2 (111, Python 3.12) |
 | ansh (threatdetect) | 31 | PASS | sandbox |
-| nayan (controlcenter) | 33 | PASS | sandbox |
+| nayan (controlcenter) | 35 | PASS | sandbox |
 | harsh Hardhat (contracts + gateway on real contracts) | 19 + 7 | PASS (26) | Aditya's PC (Node 24) |
 | harsh Hardhat risk-flag test | +1 | **pending** | to run on Aditya's PC |
-| harsh gateway unit | 11 | PASS | sandbox (10 earlier also on Aditya's PC) |
+| harsh gateway unit | 12 | PASS | sandbox (10 earlier also on Aditya's PC) |
 | harsh ChronoSeal | 7 | PASS | sandbox and Aditya's PC |
-| **Total** | **220** (incl. the pending one) | | |
+| **Total** | **233** (incl. the pending one) | | |
 
 The tests cover:
 
@@ -356,8 +363,10 @@ in the password, MFA, lockout, session, restriction and admin-API code. The test
 with an existing session") survived at first. We added a defence-in-depth test, and it is now caught.
 
 **Browser walkthrough.** `nayan/scripts/browser_check.py` drives real Chromium (Playwright) through
-16 steps: all four roles, upload, a denied release, alert review, restriction, and phone width, with
-no JavaScript errors. It found 5 real bugs, which were fixed:
+the whole demo with 25 checks: sealing, early release (refused), custodian approval refused before
+and accepted after the release time, release with the decrypted PDF checked, simulated tampering
+(refused), exactly two AI alerts, audit verification, phone width and no JavaScript errors. The first
+version (16 steps) found 5 real bugs, which were fixed:
 
 - an invalid input pattern under the `v` regex flag;
 - a stray "null" node;
@@ -556,10 +565,11 @@ verification steps (full release on the chain, real S3, real-world AI data) are 
 ## Appendix A: Reproducing the results
 
 ```powershell
+./start.sh                                           # whole system, one command (.\start.ps1 on Windows)
 python run_all_tests.py                              # all suites
 python aditya\scripts\benchmark.py                   # performance table (add --quick for a fast run)
 python -m threatdetect evaluate                      # AI evaluation (from ansh/)
 # browser walkthrough: see the header of nayan\scripts\browser_check.py (needs Playwright + a fresh demo server)
 ```
 
-The real-chain steps are in the [README, section 14.4](../README.md#144-full-system-on-a-real-local-blockchain-5-terminals).
+The real-chain steps are in the [README, section 14.4](../README.md#144-real-blockchain).

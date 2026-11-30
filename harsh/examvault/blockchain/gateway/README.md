@@ -20,7 +20,8 @@ for Merkle trees). It adds no new npm packages.
 
 | Method | Path | Body / result |
 |---|---|---|
-| GET | `/health` | org id, threshold, custodian count |
+| GET | `/health` | org id, threshold, custodians, network, chain id, block number, contract addresses, `demo_custodians` |
+| POST | `/dev/custodians/{paper_id}/{version}/approve` | **local Hardhat chain only**, when started with `GATEWAY_DEV_CUSTODIANS=1`: the first 3 custodian accounts call `approveRelease` (used by the dashboard's demo button; each vote's tx id is returned). Absent (404) otherwise |
 | POST | `/papers/seal` | examcrypto record → `{tx_id, chain_paper_id, manifest_root}`; 409 PaperExists, 400 BadParam, 403 NotController |
 | GET | `/papers/{paper_id}/{version}` | `{found, status, release_at_unix, master_hash, approvals, threshold, ...}`; 404 if unknown |
 | POST | `/audit/anchor` | `{first_seq, last_seq, event_hashes[], critical}` → `{tx_id, batch_index, root}`; 409 BadRange with `expected_first_seq` |

@@ -114,7 +114,7 @@ class FakeS3:
         self._maybe_down()
         if Key not in self.objects:
             raise FakeClientError("404")
-        return {}
+        return {"ServerSideEncryption": "aws:kms", "SSEKMSKeyId": "arn:aws:kms:ap-south-1:1:key/abc"}
 
     def list_objects_v2(self, Bucket, Prefix, Delimiter, ContinuationToken=None):
         self._maybe_down()
@@ -163,6 +163,23 @@ class S3Adapter(unittest.TestCase):
     def test_illegal_keys_rejected(self):
         with self.assertRaises(ValueError):
             self.s3.put("../../etc/passwd", b"x")
+        with self.assertRaises(ValueError):
+            self.s3.demo_overwrite("../../etc/passwd", b"x")
+
+    def test_describe_reads_encryption_back_from_s3(self):
+        self.s3.put("papers/pap_x/v1/ciphertext.bin", b"ct")
+        d = self.s3.describe("papers/pap_x/v1/ciphertext.bin")
+        self.assertEqual(d["location"], "s3://exam-bucket/dev/papers/pap_x/v1/ciphertext.bin")
+        self.assertEqual((d["server_side_encryption"], d["verified_by_aws"]),
+                         ("aws:kms (arn:aws:kms:ap-south-1:1:key/abc)", True))
+        self.assertEqual(self.s3.describe()["backend"], "Amazon S3")
+
+    def test_demo_overwrite_is_an_unconditional_encrypted_put(self):
+        self.s3.put("papers/pap_x/v1/ciphertext.bin", b"ct")
+        self.s3.demo_overwrite("papers/pap_x/v1/ciphertext.bin", b"cX")
+        self.assertEqual(self.s3.get("papers/pap_x/v1/ciphertext.bin"), b"cX")
+        self.assertNotIn("IfNoneMatch", self.fake.calls[-1])
+        self.assertEqual(self.fake.calls[-1]["ServerSideEncryption"], "aws:kms")
 
     def test_full_pipeline_on_fake_s3(self):
         from datetime import datetime, timezone
@@ -215,11 +232,21 @@ class FakeGateway(BaseHTTPRequestHandler):
             return self._send(200, {"tx_id": "0xabc", "chain_paper_id": "0x" + "11" * 32})
         if self.path == "/audit/anchor":
             return self._send(200, {"tx_id": "0xdef", "batch_index": 0, "root": "0x" + "22" * 32})
-        self._send(404, {"error": "no route"})
+        if self.path.startswith("/dev/custodians/") and self.path.endswith("/approve"):
+            key = "/".join(self.path.split("/")[3:5])
+            if key not in self.papers:
+                return self._send(404, {"error": "PaperUnknown"})
+            self.papers[key].update(status="RELEASED", approvals=3)
+            return self._send(200, {"votes": [{"custodian": f"0x{i}", "tx_id": f"0x{i}{i}"} for i in range(3)],
+                                    "errors": [], "status": "RELEASED", "approvals": 3})
+        self._send(404, {"error": "no such route"})
 
     def do_GET(self):
         if self.path == "/audit/last-seq":
             return self._send(200, {"last_seq": 0})
+        if self.path == "/health":
+            return self._send(200, {"status": "OK", "network": "localhost", "chain_id": 31337,
+                                    "block_number": 12, "demo_custodians": True})
         key = self.path.removeprefix("/papers/")
         if key in self.papers:
             return self._send(200, self.papers[key])
@@ -250,6 +277,17 @@ class GatewayClient(unittest.TestCase):
         self.assertFalse(self.chain.get_status("pap_unknown", 1)["found"])
         self.assertEqual(self.chain.anchor_events(1, 1, ["0x" + "cc" * 32])["status"], "ANCHORED")
         self.assertEqual(self.chain.anchored_seq(), 0)
+
+    def test_info_and_demo_custodians(self):
+        rec = {"paper_id": "pap_gw2", "paper_version": 1, "hash_algorithm": "SHA3-256",
+               "ciphertext_digest_bytes32": "0x" + "aa" * 32, "release_at_unix": 1796115600, "signer_key_id": "00" * 16}
+        self.chain.anchor_paper(rec)
+        info = self.chain.info()
+        self.assertEqual((info["mode"], info["block_number"], info["demo_custodians"]), ("gateway", 12, True))
+        r = self.chain.demo_approve("pap_gw2", 1)
+        self.assertEqual((r["approved"], r["status"], len(r["votes"])), (True, "RELEASED", 3))
+        self.assertEqual(self.chain.get_status("pap_gw2", 1)["status"], "RELEASED")
+        self.assertFalse(self.chain.demo_approve("pap_missing", 1)["approved"])
 
     def test_gateway_down(self):
         down = GatewayBlockchain("http://127.0.0.1:9", timeout=2)

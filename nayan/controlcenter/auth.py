@@ -74,6 +74,28 @@ class AuthService:
         return {"token": token, "username": username, "role": u["role"],
                 "expires_at_utc": format_utc(expires), "mfa_enabled": bool(u["totp_secret"])}
 
+    def demo_login(self, username: str, request_id=None) -> dict:
+        """DEMO MODE ONLY (EXAM_DEMO_MODE=1): one-click sign-in as a demo account so a presenter
+        can switch roles quickly. Lockout, disabled accounts, restrictions and MFA still apply
+        (an account with MFA must use the normal login). Logged as action DEMO_QUICK_LOGIN."""
+        now = self.clock()
+        username = (username or "").strip().lower()
+        u = self.users.get(username) if USERNAME_RE.match(username) else None
+        if not u or not u["active"]:
+            raise ExamCryptoError("LOGIN_FAILED", "no such demo account")
+        if self.users.locked_until(username, now):
+            raise ExamCryptoError("ACCOUNT_LOCKED", "account is locked")
+        r = self.restrictions.is_restricted(username, now)
+        if r:
+            self._event("AUTH", username, u["role"], "ACCOUNT_RESTRICTED", request_id, action="DEMO_QUICK_LOGIN")
+            raise ExamCryptoError("ACCOUNT_RESTRICTED", f"account restricted until {r['until_utc'] or 'an administrator lifts it'}")
+        if u["totp_secret"]:
+            raise ExamCryptoError("MFA_REQUIRED", "this account uses MFA - sign in with password and code")
+        token, expires = self.sessions.create(username, u["role"], now)
+        self._event("AUTH", username, u["role"], None, request_id, action="DEMO_QUICK_LOGIN")
+        return {"token": token, "username": username, "role": u["role"],
+                "expires_at_utc": format_utc(expires), "mfa_enabled": False}
+
     def logout(self, token: str, actor: dict, request_id=None) -> None:
         self.sessions.revoke(token)
         self._event("AUTH", actor["actor_id"], actor["role"], None, request_id, action="LOGOUT")
