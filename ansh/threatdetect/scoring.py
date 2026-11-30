@@ -19,6 +19,9 @@ from .features import FeatureExtractor
 from .schema import ACTIONS, ALERT_SCHEMA_VERSION, fmt_ts, parse_ts
 
 HIGH, MEDIUM = 70, 40
+# Named attack patterns (rule score >= 65). A NEW one of these never merges into an alert
+# that already names a different one: two different attacks are two alerts.
+MAJOR = {name for name, score, *_ in rules.RULES if score >= 65}
 IF_WEIGHT = 65
 SUPPRESS_WINDOW = timedelta(minutes=10)
 
@@ -29,16 +32,32 @@ def severity(score: int) -> str:
 
 class Scorer:
     """Streaming scorer: feed events in order, get an alert dict for MEDIUM/HIGH ones.
-    Repeated alerts for the same actor+severity within 10 minutes are folded into the
-    first alert's suppressed_count (alert fatigue control)."""
+    One alert per actor per incident: further alerts for the same actor within 10 minutes
+    of the last one are folded into it (suppressed_count, alert fatigue control), unless
+    they name a DIFFERENT attack pattern (MAJOR rules), which opens a new alert. If the new
+    event is MORE serious (higher score or a new reason, e.g. EARLY_RELEASE_PROBING after a
+    weak "unusual behaviour" alert), the open alert is ESCALATED in place: its score,
+    severity, reasons and explanation are upgraded, and the change is recorded in the
+    alert's history. A real escalation is therefore never hidden inside a weaker alert."""
 
     def __init__(self, model=None, store=None):
         self.model = model
         self.store = store           # optional AlertStore: suppression updates are persisted
         self.fx = FeatureExtractor()
-        self._recent = {}            # (actor, severity) -> (alert, ts)
+        self._recent = {}            # actor -> (open alert, ts of its last related event)
+        self.newly_high = []         # alerts that became HIGH by escalation (for on-chain flags)
 
-    def score_event(self, e: dict) -> dict:
+    @staticmethod
+    def scored(e: dict) -> bool:
+        """Events the detector deliberately ignores (they stay in the signed audit log):
+        a dashboard's automatic refreshes, and demo-only helper actions (the simulated
+        custodians / tampering buttons), which are not behaviour of the logged-in user."""
+        action = e.get("action") or ""
+        return action != "AUTO_REFRESH" and not action.startswith("DEMO_")
+
+    def score_event(self, e: dict) -> dict | None:
+        if not self.scored(e):
+            return None
         x = self.fx.update(e)
         rule_score, reasons = rules.evaluate(x)
         rf_p = float(self.model.attack_proba([x])[0]) if self.model else 0.0
@@ -54,18 +73,36 @@ class Scorer:
 
     def process(self, e: dict) -> dict | None:
         s = self.score_event(e)
-        if s["severity"] == "LOW":
+        if s is None or s["severity"] == "LOW":
             return None
         ts = parse_ts(e["timestamp_utc"])
-        key = (FeatureExtractor.actor_key(e), s["severity"])
+        key = FeatureExtractor.actor_key(e)
         prev = self._recent.get(key)
         if prev and ts - prev[1] <= SUPPRESS_WINDOW:
-            prev[0]["suppressed_count"] += 1
-            prev[0]["last_event_seq"] = e.get("seq")
-            self._recent[key] = (prev[0], ts)
+            prev_major = set(prev[0]["reason_codes"]) & MAJOR
+            if prev_major and (set(s["reason_codes"]) & MAJOR) - prev_major:
+                prev = None                                    # a different attack: new alert
+        if prev and ts - prev[1] <= SUPPRESS_WINDOW:
+            a = prev[0]
+            fields = {"suppressed_count": a["suppressed_count"] + 1, "last_event_seq": e.get("seq")}
+            new_reasons = [r for r in s["reason_codes"] if r not in a["reason_codes"]]
+            if s["risk_score"] > a["risk_score"] or new_reasons:
+                was_high = a["severity"] == "HIGH"
+                risk = max(a["risk_score"], s["risk_score"])
+                stronger = s["risk_score"] >= a["risk_score"]
+                reasons = (s["reason_codes"] + [r for r in a["reason_codes"] if r not in s["reason_codes"]]) \
+                    if stronger else (a["reason_codes"] + new_reasons)
+                fields.update(risk_score=risk, severity=severity(risk), reason_codes=reasons,
+                              recommended_action=ACTIONS[severity(risk)], escalated_at_seq=e.get("seq"))
+                if stronger:
+                    fields.update(components=s["components"],
+                                  top_features=self.model.top_features(s["x"]) if self.model else [])
+                if not was_high and fields["severity"] == "HIGH":
+                    self.newly_high.append(a)
+            a.update(fields)
+            self._recent[key] = (a, ts)
             if self.store is not None:
-                self.store.update(prev[0]["alert_id"], suppressed_count=prev[0]["suppressed_count"],
-                                  last_event_seq=e.get("seq"))
+                self.store.escalate(a["alert_id"], **fields)
             return None
         alert = {
             "schema_version": ALERT_SCHEMA_VERSION,

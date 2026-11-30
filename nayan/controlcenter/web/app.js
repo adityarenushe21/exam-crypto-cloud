@@ -5,7 +5,7 @@
  * for this tab. The backend re-checks every role; hiding a button here is NOT security. */
 
 const API = "/api/v1";
-const state = { token: sessionStorage.getItem("cc_token") || "", user: null, timer: null };
+const state = { token: sessionStorage.getItem("cc_token") || "", user: null, timer: null, demo: null, lastRelease: null };
 
 // ------------------------------------------------------------------ helpers
 function h(tag, props, ...kids) {
@@ -28,7 +28,7 @@ function banner(msg, kind = "err") {
   const b = document.getElementById("banner");
   if (!msg) { b.hidden = true; return; }
   b.className = "banner " + kind; b.textContent = msg; b.hidden = false;
-  if (kind === "ok") setTimeout(() => { b.hidden = true; }, 4000);
+  if (kind === "ok") setTimeout(() => { if (b.textContent === msg) b.hidden = true; }, 9000);
 }
 const local = (utc) => utc ? new Date(utc).toLocaleString() : "—";
 const short = (s, n = 12) => (s && s.length > n ? s.slice(0, n) + "…" : s || "—");
@@ -46,6 +46,7 @@ const badge = (v) => h("span", { class: "badge " + (BADGE[v] || "") }, v ?? "—
 async function api(path, opts = {}) {
   const headers = Object.assign({}, opts.headers || {});
   if (state.token) headers.Authorization = "Bearer " + state.token;
+  if (opts.auto) headers["X-Auto-Refresh"] = "1";      // timed refresh: audited, not scored by the AI
   let body = opts.body;
   if (body && !(body instanceof FormData)) { headers["Content-Type"] = "application/json"; body = JSON.stringify(body); }
   const res = await fetch(API + path, { method: opts.method || "GET", headers, body });
@@ -85,11 +86,14 @@ async function route() {
   let key = current();
   if (!pages.find(([k]) => k === key)) { location.hash = "#/" + pages[0][0]; return; }
   renderNav();
+  if (state.demo === null) {
+    try { state.demo = await api("/_demo/status"); } catch (_) { state.demo = {}; }
+  }
   const page = PAGES[key];
   try { await page.render(); } catch (e) { banner(e.message); }
   if (page.refresh) state.timer = setInterval(() => {
     const busy = document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
-    if (!busy && current() === key) page.render().catch(() => {});
+    if (!busy && current() === key) page.render(true).catch(() => {});
   }, 10000);
 }
 
@@ -123,14 +127,14 @@ function renderLogin(needMfa = false, keep = {}) {
 
 async function logout(expired) {
   if (!expired && state.token) { try { await api("/auth/logout", { method: "POST" }); } catch (_) {} }
-  state.token = ""; state.user = null; sessionStorage.removeItem("cc_token");
+  state.token = ""; state.user = null; state.demo = null; state.lastRelease = null; sessionStorage.removeItem("cc_token");
   clearInterval(state.timer); route();
   if (expired) banner("Your session expired - please log in again.");
 }
 
 // ----------------------------------------------------------------- overview
-async function renderOverview() {
-  const o = await api("/dashboard/overview");
+async function renderOverview(auto = false) {
+  const o = await api("/dashboard/overview", { auto });
   const a = await api("/alerts?status=NEW");
   const stat = (label, value, detail, kind) => h("div", { class: "card stat" },
     h("div", { class: "label" }, label), h("div", { class: "value" }, value, " ", kind ? badge(kind) : null), h("div", { class: "detail" }, detail));
@@ -148,23 +152,65 @@ async function renderOverview() {
 }
 
 // ------------------------------------------------------------------- papers
-async function renderPapers() {
-  const { papers } = await api("/dashboard/papers");
+/* Plain-English text for every release refusal, so a demo audience understands it. */
+const WHY = {
+  RELEASE_TIME_NOT_REACHED: "Too early - the exam has not started yet. The paper stays encrypted until its release time.",
+  CHAIN_NOT_RELEASED: "Waiting for custodians - the release time has passed, but 3 of 5 custodians have not approved on the blockchain yet.",
+  CHAIN_PAPER_BLOCKED: "Blocked - this paper was frozen or revoked on the blockchain.",
+  CIPHERTEXT_DIGEST_MISMATCH: "TAMPERING DETECTED - the stored encrypted file no longer matches its signed fingerprint (SHA3-256). Release blocked and the AI has been alerted.",
+  SIGNATURE_INVALID: "TAMPERING DETECTED - the paper's signed manifest is not valid. Release blocked.",
+  UNTRUSTED_SIGNER: "TAMPERING DETECTED - the manifest was signed by an unknown key. Release blocked.",
+  DECRYPTION_AUTHENTICATION_FAILED: "TAMPERING DETECTED - decryption failed its integrity check. Release blocked.",
+  CHAIN_RECORD_MISMATCH: "TAMPERING DETECTED - the blockchain record does not match this paper. Release blocked.",
+  ROLE_NOT_ALLOWED: "Not allowed - only a release officer can release papers.",
+  ACCOUNT_RESTRICTED: "Your account is restricted by an administrator.",
+};
+
+async function renderPapers(auto = false) {
+  const { papers } = await api("/dashboard/papers", { auto });
   const role = state.user.role;
+  const demo = state.demo || {};
+  const actions = (p) => {
+    const btns = [];
+    if (role === "release_officer")
+      btns.push(h("button", { class: p.release_status === "RELEASABLE" ? "primary" : "", onclick: (ev) => releasePaper(p, ev.target) }, "Release"));
+    const chainDone = p.blockchain && p.blockchain.status === "RELEASED";
+    if (demo.custodian_approve && !chainDone && role !== "auditor")
+      btns.push(h("button", { onclick: (ev) => demoApprove(p, ev.target), title: "Demo only: plays the 3 custodians approving on the blockchain" }, "Approve as custodians (demo)"));
+    if (demo.simulate_tampering && role === "admin")
+      btns.push(h("button", { class: "danger", onclick: (ev) => demoTamper(p, ev.target), title: "Demo only: corrupts one byte of the stored encrypted file" }, "Simulate tampering (demo)"));
+    return h("td", { class: "actions" }, ...btns);
+  };
   const rows = papers.slice().reverse().map((p) => h("tr", {},
     h("td", { class: "mono" }, p.paper_id, p.versions && p.versions.length > 1 ? ` (v${p.paper_version} of ${p.versions.length})` : ""),
     h("td", {}, p.exam_id || "—"),
     h("td", {}, local(p.release_at_utc)),
     h("td", {}, badge(p.release_status), p.chain_reason_code ? h("div", { class: "muted mono" }, p.chain_reason_code) : null),
     h("td", {}, badge(p.signature_status), " ", badge(p.integrity_status)),
-    h("td", {}, p.blockchain && p.blockchain.found ? [badge(p.blockchain.status), h("div", { class: "muted" }, `${p.blockchain.approvals}/${p.blockchain.threshold} custodians`)] : badge(p.blockchain && p.blockchain.status === "UNAVAILABLE" ? "ERROR" : "NOT ON CHAIN")),
-    h("td", {}, role === "release_officer" ? h("button", { class: p.release_status === "RELEASABLE" ? "primary" : "", onclick: () => releasePaper(p) }, "Release") : null)));
+    h("td", {}, p.blockchain && p.blockchain.found ? [badge(p.blockchain.status), h("div", { class: "muted" }, `${p.blockchain.approvals}/${p.blockchain.threshold} custodians`)] : badge(p.blockchain && p.blockchain.reachable === false ? "ERROR" : "NOT ON CHAIN")),
+    actions(p)));
   show(h("h1", {}, "Papers"),
-    h("p", { class: "muted sub" }, "A paper can be released only after its release time AND after 3 of 5 custodians approve on the blockchain."),
+    h("p", { class: "muted sub" }, "A paper can be released only after its release time AND after 3 of 5 custodians approve on the blockchain. This page refreshes every 10 seconds and after every action."),
+    state.lastRelease ? releasedCard(state.lastRelease) : null,
+    demo.demo_mode ? h("div", { class: "card demo" }, h("b", {}, "Demo mode: "),
+      "custodian approval and tampering are simulated with the buttons in the table. ",
+      role === "release_officer" ? "Try Release before the release time, after it, and after approval." :
+      role === "admin" ? "Use Simulate tampering, then log in as the release officer and click Release." :
+      "Seal a paper with a release time a few minutes ahead.") : null,
     role === "exam_authority" ? uploadForm() : null,
     papers.length ? h("div", { class: "table-wrap" }, h("table", {},
-      h("thead", {}, h("tr", {}, ...["Paper", "Exam", "Release time", "Release", "Signature / integrity", "Blockchain", ""].map((t) => h("th", {}, t)))),
+      h("thead", {}, h("tr", {}, ...["Paper", "Exam", "Release time", "Release", "Signature / integrity", "Blockchain", "Actions"].map((t) => h("th", {}, t)))),
       h("tbody", {}, rows))) : h("div", { class: "card empty" }, "No papers yet."));
+}
+
+function releasedCard(r) {
+  return h("div", { class: "card released" },
+    h("h2", {}, "\u2705 Paper released: " + r.paper_id),
+    h("p", {}, "The encrypted paper was verified (ML-DSA signature valid, SHA3-256 fingerprint matches, 3 of 5 custodians approved on the blockchain) and then decrypted. This is the original PDF uploaded by the exam authority."),
+    h("div", { class: "toolbar" },
+      h("a", { class: "button primary", href: r.url, target: "_blank", rel: "noopener" }, "Open PDF in a new tab"),
+      h("a", { class: "button", href: r.url, download: r.name }, "Download " + r.name),
+      h("button", { onclick: () => { state.lastRelease = null; renderPapers(true); } }, "Hide")));
 }
 
 function uploadForm() {
@@ -179,33 +225,86 @@ function uploadForm() {
         fd.append("release_at_utc", new Date(when.value).toISOString().replace(/\.\d{3}Z$/, "Z"));
         try {
           const r = await api("/papers", { method: "POST", body: fd });
-          banner(`Sealed ${r.paper_id} - blockchain: ${r.blockchain_status}`, "ok"); renderPapers();
+          banner(`Sealed ${r.paper_id} - encrypted, signed and registered on the blockchain (${r.blockchain_status}). It opens at ${local(new Date(when.value).toISOString())}.`, "ok");
+          await renderPapers(true);
         } catch (e) { banner(e.message); }
       } },
       h("label", {}, "PDF", file), h("label", {}, "Exam ID", exam), h("label", {}, "Release time (your local time)", when),
       h("button", { class: "primary", type: "submit" }, "Encrypt & seal")));
 }
 
-async function releasePaper(p) {
-  try {
-    const res = await api(`/papers/${encodeURIComponent(p.paper_id)}/release`, { method: "POST", raw: true });
-    const blob = await res.blob();
-    const a = h("a", { href: URL.createObjectURL(blob), download: `${p.paper_id}_v${p.paper_version}.pdf` });
-    document.body.append(a); a.click(); a.remove();
-    banner(`Released ${p.paper_id} - download started.`, "ok");
-  } catch (e) { banner(`${e.code || "Refused"}: ${e.message}`); }
+async function busy(btn, fn) {
+  const label = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Working\u2026"; }
+  try { await fn(); } finally { if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = label; } }
+}
+
+async function releasePaper(p, btn) {
+  await busy(btn, async () => {
+    try {
+      const res = await api(`/papers/${encodeURIComponent(p.paper_id)}/release`, { method: "POST", raw: true });
+      const blob = new Blob([await res.blob()], { type: "application/pdf" });
+      if (state.lastRelease) URL.revokeObjectURL(state.lastRelease.url);
+      state.lastRelease = { paper_id: p.paper_id, url: URL.createObjectURL(blob), name: `${p.paper_id}_v${p.paper_version}.pdf` };
+      banner("");
+    } catch (e) {
+      state.lastRelease = null;
+      banner(`Refused (${e.code || e.status}): ${WHY[e.code] || e.message}`);
+    }
+    await renderPapers(true);
+  });
+}
+
+async function demoApprove(p, btn) {
+  await busy(btn, async () => {
+    try {
+      await api(`/_demo/mock-chain/${encodeURIComponent(p.paper_id)}/approve`, { method: "POST" });
+      banner(`Custodians approved ${p.paper_id} on the (mock) blockchain: 3 of 5. The release officer can now release it.`, "ok");
+    } catch (e) {
+      const tooEarly = String(e.message).includes("TooEarly");
+      banner(tooEarly ? "Custodians cannot approve yet: the blockchain only accepts approvals after the release time. Wait until then and try again."
+                      : `Approval failed: ${e.message}`);
+    }
+    await renderPapers(true);
+  });
+}
+
+async function demoTamper(p, btn) {
+  await busy(btn, async () => {
+    try {
+      await api(`/_demo/tamper/${encodeURIComponent(p.paper_id)}`, { method: "POST" });
+      banner(`Simulated an insider changing one byte of ${p.paper_id}'s encrypted file. Its integrity is now "mismatch". Next: log in as the release officer and click Release - it will be refused and the AI will raise a HIGH alert.`, "warn");
+    } catch (e) { banner(`Tampering demo failed: ${e.message}`); }
+    await renderPapers(true);
+  });
 }
 
 // ------------------------------------------------------------------- alerts
+const REASON = {
+  EARLY_RELEASE_PROBING: "Repeated attempts to open a paper before its release time",
+  INTEGRITY_FAILURE: "Tampering: a paper failed its signature / fingerprint / decryption check",
+  AUTH_FAILURE_BURST: "Many failed logins or requests without a valid session",
+  ROLE_PROBING: "Repeated attempts to do things outside the account's role",
+  BLOCKED_PAPER_ACCESS: "Attempts to open a frozen or revoked paper",
+  OFF_HOURS_BULK_ACCESS: "Many papers accessed late at night",
+  HIGH_REQUEST_RATE: "Unusually many requests in 10 minutes",
+  REPEATED_DENIALS: "Several refused requests in 10 minutes",
+  LEARNED_ATTACK_PATTERN: "Matches attack patterns the Random Forest learned",
+  UNUSUAL_BEHAVIOUR: "Unusual compared with normal behaviour (Isolation Forest)",
+  AUDIT_LOG_TAMPERED: "The audit log itself was modified - scoring stopped",
+};
+
 function alertTable(alerts, withActions) {
   if (!alerts.length) return h("div", { class: "card empty" }, "No alerts.");
+  alerts = alerts.slice().reverse();                 // newest first
   return h("div", { class: "table-wrap" }, h("table", {},
     h("thead", {}, h("tr", {}, ...["Time", "Severity", "Score", "Actor", "Reasons", "Status", ""].map((t) => h("th", {}, t)))),
     h("tbody", {}, alerts.map((a) => h("tr", {},
       h("td", {}, local(a.event_time_utc || a.created_at_utc)),
       h("td", {}, badge(a.severity)), h("td", {}, a.risk_score),
       h("td", {}, h("div", {}, a.actor_id), h("div", { class: "muted" }, a.actor_role)),
-      h("td", {}, (a.reason_codes || []).join(", "), a.suppressed_count ? h("div", { class: "muted" }, `+${a.suppressed_count} similar`) : null,
+      h("td", {}, h("ul", { class: "reasons" }, ...(a.reason_codes || []).map((r) => h("li", {}, h("b", {}, r), REASON[r] ? h("span", { class: "muted" }, " \u2013 " + REASON[r]) : null))),
+        a.suppressed_count ? h("div", { class: "muted" }, `${a.suppressed_count + 1} related events in this incident${a.escalated_at_seq ? " (escalated)" : ""}`) : null,
         h("details", {}, h("summary", {}, "details"), alertDetails(a))),
       h("td", {}, badge(a.status), a.access_action ? h("div", {}, badge("RESTRICTED")) : null),
       h("td", {}, withActions && isAdmin() ? alertActions(a) : null))))));
@@ -218,7 +317,12 @@ function alertDetails(a) {
   add("audit seq", a.event_seq); add("components", JSON.stringify(a.components || {}));
   (a.top_features || []).forEach((f) => add("feature", `${f.feature} = ${f.value} (+${f.contribution})`));
   if (a.chain_flag) add("on-chain flag", `${a.chain_flag.status} ${a.chain_flag.tx_id || ""}`);
-  (a.history || []).forEach((x) => add("history", `${x.at_utc} ${x.by}: ${x.status || ""} ${x.review_note || ""}`));
+  (a.history || []).forEach((x) => {
+    if (x.by === "threatdetect" && !x.severity) return;           // plain "one more event" folds
+    const what = x.by === "threatdetect" ? `escalated to ${x.severity} ${x.risk_score}: ${(x.reason_codes || []).join(", ")}`
+                                         : `${x.status || ""} ${x.review_note || ""}`;
+    add("history", `${x.at_utc} ${x.by}: ${what}`);
+  });
   return kv;
 }
 

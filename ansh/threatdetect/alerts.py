@@ -15,6 +15,9 @@ from pathlib import Path
 REVIEW_STATUSES = ("NEW", "ACKNOWLEDGED", "REVIEWING", "CLOSED")
 UPDATABLE = {"status", "suppressed_count", "last_event_seq", "review_note", "reviewed_by",
              "chain_flag", "access_action"}
+# Only the detector may change these, through escalate() - never a reviewer through update().
+DETECTOR_FIELDS = {"risk_score", "severity", "reason_codes", "recommended_action", "components",
+                   "top_features", "escalated_at_seq", "suppressed_count", "last_event_seq"}
 
 
 def _now():
@@ -42,6 +45,15 @@ class AlertStore:
             raise ValueError(f"bad status {fields['status']!r}")
         self._append({"record": "update", "alert_id": alert_id, "fields": fields,
                       "at_utc": _now(), "by": by})
+
+    def escalate(self, alert_id: str, **fields) -> None:
+        """Detector-only: upgrade an open alert (higher score / new reasons). Recorded as a
+        normal timestamped update line by 'threatdetect', so the history shows the change."""
+        bad = set(fields) - DETECTOR_FIELDS
+        if bad:
+            raise ValueError(f"fields not escalatable: {sorted(bad)}")
+        self._append({"record": "update", "alert_id": alert_id, "fields": fields,
+                      "at_utc": _now(), "by": "threatdetect"})
 
     def load(self) -> dict:
         """{alert_id: merged alert}, in creation order."""

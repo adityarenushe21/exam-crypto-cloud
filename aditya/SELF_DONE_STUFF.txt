@@ -613,3 +613,29 @@ HOW_TO_RUN_EVERYTHING.md merged into README.md section 14 (prerequisites, setup,
 Smoke-tested every CLI command listed in 14.6 in a fresh copy: init-keys, make-sample, seal, verify,
   release (refused: CHAIN_NOT_RELEASED), verify-events, benchmark --quick, threatdetect evaluate/demo,
   create-user, enable-mfa, list-users - all work. All suites PASS.
+
+----------------------------------------------------------------------
+[2026-12-01 Asia/Kolkata] — AI fixes + clearer demo, after testing on AWS EC2
+Found while running the live system on AWS (t3.small, Ubuntu 24.04, Python 3.12):
+  1. Repeated early Release clicks gave no clear AI alert: they were folded into an older,
+     weaker alert for the same officer. Fix: an incident is ESCALATED in place when a more serious
+     event arrives (score, severity, reasons, history record "by threatdetect"); a different
+     serious attack opens a NEW alert. HIGH escalations are flagged on-chain like new HIGH alerts.
+  2. Every ordinary login after 8 pm was a HIGH alert. Cause: the only night activity in the
+     synthetic data was the off-hours attack, so the Random Forest learned "night = attack".
+     Fix: realistic dashboard sessions (day, night, weekend) in the normal data, and the Random
+     Forest no longer sees hour/off_hours/weekend (rules still cover timing). MODEL_FORMAT=2: an
+     older saved model is retrained automatically at `serve`.
+     Night false alarms 9.5 % -> 0.7 % (HIGH 0 %); day 1.1 % -> 2.2 %.
+  3. Dashboard auto-refresh created a STATUS_CHECK every 10 s -> now logged as AUTO_REFRESH and
+     not scored. DEMO_* admin actions are not scored either.
+  4. Demo was confusing (release = silent download, approval needed a terminal command, manual
+     refresh). Now: "Paper released" card with Open PDF / Download, "Approve as custodians (demo)"
+     button (login required, plain-English refusal before the release time), admin-only
+     "Simulate tampering (demo)" button, instant refresh after every action, plain-English refusals.
+New evaluation (synthetic, seed 1 train / seed 2 test): combined precision 0.755, recall 0.941,
+  F1 0.838, FPR 2.05 %, 36/36 episodes; unseen attack 6/6 (FPR 1.09 %). Replaces the old
+  F1 0.986 / FPR 0.66 % figure, which was inflated by unrealistically simple normal data.
+Tests (sandbox): aditya 111, ansh 31, nayan 33 - all PASS. Browser walkthrough of the full demo
+  (seal, early clicks, approve, release, open/download, tampering, alerts): 14/14, exactly 2 alerts
+  (EARLY_RELEASE_PROBING, INTEGRITY_FAILURE), no false alarms, no JS errors.

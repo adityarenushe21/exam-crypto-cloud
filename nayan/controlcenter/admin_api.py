@@ -35,6 +35,10 @@ def make_blueprint(ctx) -> Blueprint:
     def reply(obj, code=200):
         return jsonify({**obj, "request_id": g.get("request_id")}), code
 
+    def auto_refresh() -> bool:
+        """The dashboard marks its timed refreshes; they are audited but not scored by the AI."""
+        return request.headers.get("X-Auto-Refresh") == "1"
+
     # ------------------------------------------------------------------ auth
     @bp.post("/api/v1/auth/login")
     def login():
@@ -59,13 +63,14 @@ def make_blueprint(ctx) -> Blueprint:
     def papers():
         actor = need({"admin", "auditor", "exam_authority", "release_officer"})
         verify_actor = {"actor_id": actor["actor_id"], "role": actor["role"]}
-        return reply({"papers": ctx.service.list_papers(actor=verify_actor, request_id=g.get("request_id"))})
+        return reply({"papers": ctx.service.list_papers(actor=verify_actor, request_id=g.get("request_id"),
+                                                        auto_refresh=auto_refresh())})
 
     @bp.get("/api/v1/dashboard/overview")
     def overview():
         actor = need(READ_ROLES)
         now = ctx.auth.clock()
-        plist = ctx.service.list_papers(actor=actor, request_id=g.get("request_id"))
+        plist = ctx.service.list_papers(actor=actor, request_id=g.get("request_id"), auto_refresh=auto_refresh())
         alerts = list(ctx.alerts.load().values())
         open_alerts = [a for a in alerts if a.get("status") != "CLOSED"]
         events = ctx.service.events.read(limit=0)

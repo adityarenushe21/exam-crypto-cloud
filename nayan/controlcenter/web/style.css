@@ -75,3 +75,17 @@ details summary { cursor: pointer; color: var(--accent); }
   .main { padding: 16px 12px 32px; } th, td { padding: 8px; }
   .stat .value { font-size: 24px; }
 }
+
+/* release result, demo hints and action buttons */
+.banner.warn { background: var(--warn-bg); color: var(--warn); }
+.banner { font-weight: 600; }
+.card.released { border-color: var(--ok); background: var(--ok-bg); }
+.card.released h2 { color: var(--ok); margin-top: 0; }
+.card.demo { background: var(--info-bg); border-style: dashed; }
+a.button { display: inline-block; text-decoration: none; font: inherit; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); border-radius: 8px; padding: 7px 12px; }
+a.button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+a.button:hover { border-color: var(--accent); }
+td.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+button[disabled] { opacity: .6; cursor: wait; }
+ul.reasons { margin: 0; padding-left: 16px; } ul.reasons li { margin: 2px 0; }

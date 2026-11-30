@@ -4,6 +4,11 @@ Explanations: SHAP is not a dependency here. For the Random Forest we use the ex
 "decision-path" decomposition (Saabas / treeinterpreter): for each tree, the change in
 the predicted attack probability at every split is credited to that split's feature.
 Property (tested): bias + sum(contributions) == predict_proba exactly.
+
+Fairness: the Random Forest does NOT see the time of day (hour_local, off_hours, weekend).
+With those features it learned "night = attack" and flagged ordinary late-night work. Time
+of day is still used by the explicit OFF_HOURS_BULK_ACCESS rule (many papers at night) and by
+the Isolation Forest, which can never raise more than MEDIUM on its own.
 """
 
 import json
@@ -17,6 +22,11 @@ from sklearn.ensemble import IsolationForest, RandomForestClassifier
 
 from . import MODEL_NAME, __version__
 from .features import FEATURES
+
+MODEL_FORMAT = 2                     # bump when the model's inputs change (forces a retrain)
+TIME_FEATURES = ("hour_local", "off_hours", "weekend")
+RF_FEATURES = [f for f in FEATURES if f not in TIME_FEATURES]
+RF_IDX = [FEATURES.index(f) for f in RF_FEATURES]
 
 
 class ThreatModel:
@@ -36,11 +46,12 @@ class ThreatModel:
         # anomaly 0 at the 97th percentile of normal behaviour, 1 at the 99.9th
         if_low, if_high = float(np.percentile(raw, 97)), float(np.percentile(raw, 99.9))
         rf = RandomForestClassifier(n_estimators=200, max_depth=8, min_samples_leaf=2,
-                                    class_weight="balanced", random_state=seed).fit(X, y)
+                                    class_weight="balanced", random_state=seed).fit(X[:, RF_IDX], y)
         meta = {
             "model_name": MODEL_NAME, "threatdetect_version": __version__,
             "sklearn_version": sklearn.__version__, "numpy_version": np.__version__,
-            "features": FEATURES, "trained_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "features": FEATURES, "rf_features": RF_FEATURES, "model_format": MODEL_FORMAT,
+            "trained_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "n_train": int(len(y)), "n_attack": int(y.sum()), "seed": seed,
             "training_data": "LABELLED SYNTHETIC data (threatdetect.synthetic)", "notes": notes,
         }
@@ -52,16 +63,17 @@ class ThreatModel:
         return np.clip((raw - self.if_low) / max(self.if_high - self.if_low, 1e-9), 0.0, 1.0)
 
     def attack_proba(self, X) -> np.ndarray:
-        proba = self.rf.predict_proba(np.asarray(X, dtype=float))
+        proba = self.rf.predict_proba(np.asarray(X, dtype=float)[:, RF_IDX])
         classes = list(self.rf.classes_)
         return proba[:, classes.index(1)] if 1 in classes else np.zeros(len(proba))
 
     # -------------------------------------------------------------- explain
     def contributions(self, x) -> tuple[float, np.ndarray]:
         """(bias, per-feature contribution) for the attack class, averaged over trees."""
-        x = np.asarray(x, dtype=float).reshape(1, -1)
+        full = np.asarray(x, dtype=float).reshape(1, -1)
+        x = full[:, RF_IDX]
         cls_idx = list(self.rf.classes_).index(1) if 1 in self.rf.classes_ else None
-        bias, contrib = 0.0, np.zeros(x.shape[1])
+        bias, contrib = 0.0, np.zeros(full.shape[1])          # indexed like FEATURES
         if cls_idx is None:
             return 0.0, contrib
         for est in self.rf.estimators_:
@@ -71,7 +83,7 @@ class ThreatModel:
             path = est.decision_path(x).indices            # root -> leaf, in order
             bias += vals[path[0], cls_idx]
             for parent, child in zip(path[:-1], path[1:]):
-                contrib[tree.feature[parent]] += vals[child, cls_idx] - vals[parent, cls_idx]
+                contrib[RF_IDX[tree.feature[parent]]] += vals[child, cls_idx] - vals[parent, cls_idx]
         n = len(self.rf.estimators_)
         return bias / n, contrib / n
 
@@ -94,7 +106,7 @@ class ThreatModel:
         """joblib uses pickle: ONLY load model files you trained yourself."""
         folder = Path(folder)
         meta = json.loads((folder / "model_meta.json").read_text(encoding="utf-8"))
-        if meta.get("features") != FEATURES:
-            raise ValueError("model was trained with a different feature list - retrain it")
+        if meta.get("features") != FEATURES or meta.get("model_format") != MODEL_FORMAT:
+            raise ValueError("model was trained by an older version - retrain it")
         d = joblib.load(folder / "model.joblib")
         return cls(d["iforest"], d["rf"], d["if_low"], d["if_high"], meta)

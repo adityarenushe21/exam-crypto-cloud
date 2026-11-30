@@ -23,7 +23,7 @@
 cd aditya;  python -m examcrypto init-keys;  cd ..      # once (keys live in aditya\keys)
 cd nayan
 python -m controlcenter demo-users                      # once: 4 demo accounts, passwords printed ONCE
-$env:EXAM_DEMO_MODE = "1"                               # mock chain + demo custodian button
+$env:EXAM_DEMO_MODE = "1"                               # mock chain + demo buttons (custodian approval, tampering)
 python -m controlcenter serve                           # http://127.0.0.1:8000
 ```
 

@@ -94,8 +94,17 @@ def cmd_serve(a):
     if not _users().list_public():
         sys.exit("No user accounts yet. Run:  python -m controlcenter demo-users   (or create-user)")
     model_dir = bootstrap.ANSH / "models"
-    if not a.no_watcher and not (model_dir / "model.joblib").exists():
-        print("No trained AI model yet - training on synthetic data (one-time, a few seconds)...")
+    stale = False
+    if not a.no_watcher and (model_dir / "model.joblib").exists():
+        from threatdetect.model import ThreatModel
+        try:
+            ThreatModel.load(model_dir)
+        except ValueError:
+            stale = True
+            print("The saved AI model was trained by an older version - retraining it...")
+    if not a.no_watcher and (stale or not (model_dir / "model.joblib").exists()):
+        if not stale:
+            print("No trained AI model yet - training on synthetic data (one-time, a few seconds)...")
         from threatdetect.features import extract
         from threatdetect.model import ThreatModel
         from threatdetect.synthetic import generate

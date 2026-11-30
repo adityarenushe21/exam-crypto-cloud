@@ -66,6 +66,10 @@ class Watcher:
         alerts = self.scorer.process_all(new)
         for a in alerts:
             self._emit(a)
+        for a in self.scorer.newly_high:             # escalated to HIGH after it was stored
+            if self.flagger is not None and a not in alerts:
+                self.store.update(a["alert_id"], chain_flag=self.flagger.flag(a))
+        self.scorer.newly_high.clear()
         if new:
             self.last_seq = new[-1]["seq"]
         self._save_state()

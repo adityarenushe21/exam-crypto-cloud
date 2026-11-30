@@ -3,7 +3,7 @@
 Owner: Aditya Renushe (crypto + storage module). Last updated: 2026-10-28 (v2, integrated with Harsh's contracts).
 
 **Status labels used below**
-- **TESTED** — implemented and covered by automated tests (107 Python tests + 10 gateway tests pass in the Linux test sandbox; Aditya's PC run pending).
+- **TESTED** — implemented and covered by automated tests (111 Python tests + 11 gateway tests pass in the Linux test sandbox; Aditya's PC run pending).
 - **PROPOSED** — the teammate has not confirmed it yet. Change it by talking to Aditya, not by editing code.
 - **MOCK** — a stand-in that the teammate's real module will replace.
 
@@ -40,7 +40,11 @@ python -m examcrypto serve          # http://127.0.0.1:8000
 | GET | `/events?limit=n` | admin, auditor | 200: latest events (max 1000) |
 | POST | `/events/anchor` | admin | 200: anchors all not-yet-anchored events on-chain (contiguous batches) |
 | GET | `/events/verify` | admin, auditor | 200: `{"ok":true,"checked":n,"signatures_checked":true}` or `{"ok":false,"bad_seq":k,"reason":"..."}` |
-| POST | `/_demo/mock-chain/{paper_id}/approve` | — | DEMO ONLY: exists only with `EXAM_DEMO_MODE=1` and the mock chain |
+| GET | `/_demo/status` | any logged-in user | DEMO ONLY: `{"demo_mode":true,"custodian_approve":bool,"simulate_tampering":bool}` |
+| POST | `/_demo/mock-chain/{paper_id}/approve` | any logged-in user | DEMO ONLY: 3-of-5 mock custodian approval; 409 `CHAIN_APPROVAL_REFUSED` before the release time |
+| POST | `/_demo/tamper/{paper_id}` | admin | DEMO ONLY: flips one byte of the latest ciphertext (local storage only) to show tamper detection |
+
+The `/_demo/*` routes exist only with `EXAM_DEMO_MODE=1`; otherwise they return 404.
 
 **Upload response (201):**
 ```json

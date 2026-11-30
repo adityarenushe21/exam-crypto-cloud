@@ -177,6 +177,13 @@ class Server(unittest.TestCase):
     def events_where(self, **kw):
         return [e for e in self.events.read(limit=0) if all(e.get(k) == v for k, v in kw.items())]
 
+    def test_auto_refresh_is_audited_but_marked(self):
+        hdr = self.token("aud1")
+        self.assertEqual(self.c.get("/api/v1/dashboard/papers", headers=hdr).status_code, 200)
+        self.assertEqual(self.c.get("/api/v1/dashboard/papers", headers={**hdr, "X-Auto-Refresh": "1"}).status_code, 200)
+        self.assertEqual(len(self.events_where(action="LIST_PAPERS")), 1)      # the user's own view
+        self.assertEqual(len(self.events_where(action="AUTO_REFRESH")), 1)     # still in the signed log
+
     # -------------------------------------------------------------- login
     def test_login_success_and_me(self):
         r = self.login("aud1").get_json()

@@ -147,8 +147,10 @@ class PaperService:
                    paper_version=out.get("paper_version"))
         return out
 
-    def list_papers(self, *, actor, request_id=None, limit: int = 200):
-        """Latest-version status of every stored paper (dashboard). One STATUS_CHECK event."""
+    def list_papers(self, *, actor, request_id=None, limit: int = 200, auto_refresh: bool = False):
+        """Latest-version status of every stored paper (dashboard). One STATUS_CHECK event.
+        auto_refresh=True marks a dashboard's timed refresh (action AUTO_REFRESH): it is still
+        written to the signed audit log, but the AI does not count it as user activity."""
         def work():
             authz.require(actor, "verify")
             out = []
@@ -161,7 +163,7 @@ class PaperService:
             return out
 
         out = self._run("STATUS_CHECK", actor, request_id, work)
-        self._emit("STATUS_CHECK", actor, request_id, action="LIST_PAPERS")
+        self._emit("STATUS_CHECK", actor, request_id, action="AUTO_REFRESH" if auto_refresh else "LIST_PAPERS")
         return out
 
     # ----------------------------------------------------------------- manifest

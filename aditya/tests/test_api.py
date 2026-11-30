@@ -334,8 +334,56 @@ class ChainAuthorization(ApiBase):
 
     def test_demo_route_absent_without_demo_mode(self):
         pid = self.sealed_id()
-        r = self.client.post(f"/api/v1/_demo/mock-chain/{pid}/approve")
-        self.assertEqual(r.status_code, 404)
+        for url in (f"/api/v1/_demo/mock-chain/{pid}/approve", f"/api/v1/_demo/tamper/{pid}"):
+            r = self.client.post(url, headers=self.auth("tok-admin"))
+            self.assertEqual(r.status_code, 404, url)
+        self.assertEqual(self.client.get("/api/v1/_demo/status", headers=self.auth("tok-admin")).status_code, 404)
+
+
+class DemoMode(ApiBase):
+    """Demo-only helpers (EXAM_DEMO_MODE=1): custodian approval and the tampering demo."""
+
+    def setUp(self):
+        super().setUp()
+        self.client = create_app(self.service, TOKENS, audit_public=self.ks.audit_public(),
+                                 demo_mode=True).test_client()
+
+    def test_demo_status_needs_login(self):
+        self.assertEqual(self.client.get("/api/v1/_demo/status").status_code, 401)
+        j = self.client.get("/api/v1/_demo/status", headers=self.auth("tok-officer")).get_json()
+        self.assertEqual((j["custodian_approve"], j["simulate_tampering"]), (True, True))
+
+    def test_demo_approve_needs_login_and_is_audited(self):
+        pid = self.sealed_id()
+        self.clock.now = datetime(2026, 12, 1, 9, 0, tzinfo=timezone.utc)
+        self.assertEqual(self.client.post(f"/api/v1/_demo/mock-chain/{pid}/approve").status_code, 401)
+        r = self.client.post(f"/api/v1/_demo/mock-chain/{pid}/approve", headers=self.auth("tok-officer"))
+        self.assertEqual((r.status_code, r.get_json()["approved"]), (200, True))
+        rel = self.client.post(f"/api/v1/papers/{pid}/release", headers=self.auth("tok-officer"))
+        self.assertEqual(rel.status_code, 200)
+        self.assertIn(MARKER, rel.data)
+        acts = [e.get("action") for e in self.events.read(limit=50)]
+        self.assertIn("DEMO_CUSTODIAN_APPROVE", acts)
+
+    def test_demo_approve_before_release_time_is_refused(self):
+        pid = self.sealed_id()                                 # clock is before RELEASE_AT
+        r = self.client.post(f"/api/v1/_demo/mock-chain/{pid}/approve", headers=self.auth("tok-officer"))
+        self.assertEqual(r.status_code, 409)
+        self.assertIn("TooEarly", " ".join(r.get_json()["errors"]))
+
+    def test_tampering_demo_is_admin_only_and_blocks_release(self):
+        pid = self.sealed_id()
+        for tok in ("tok-officer", "tok-authority"):
+            r = self.client.post(f"/api/v1/_demo/tamper/{pid}", headers=self.auth(tok))
+            self.assertEqual(r.get_json()["reason_code"], "ROLE_NOT_ALLOWED", tok)
+        self.assertEqual(self.client.post(f"/api/v1/_demo/tamper/{pid}",
+                                          headers=self.auth("tok-admin")).status_code, 200)
+        self.exam_time_and_approve(pid)
+        rel = self.client.post(f"/api/v1/papers/{pid}/release", headers=self.auth("tok-officer"))
+        self.assertEqual((rel.status_code, rel.get_json()["reason_code"]), (422, "CIPHERTEXT_DIGEST_MISMATCH"))
+        self.assertNotIn(MARKER, rel.data)
+        acts = [e.get("action") for e in self.events.read(limit=50)]
+        self.assertIn("DEMO_TAMPER_CIPHERTEXT", acts)
 
 
 class AuditAnchoring(ApiBase):

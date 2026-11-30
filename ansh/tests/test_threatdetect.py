@@ -227,6 +227,62 @@ class Scoring(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_ordinary_night_logins_are_not_alerts(self):
+        # Regression: the model once learned "night = attack" because the training data had
+        # no normal night activity, so every login after 20:00 IST became a HIGH alert.
+        night = timedelta(hours=13)                     # T0 + 13 h = 00:30 IST
+        evs = []
+        for i, (actor, role) in enumerate([("authority1", "exam_authority"), ("officer1", "release_officer"),
+                                           ("admin1", "admin"), ("auditor1", "auditor")]):
+            e = ev(i + 1, 0, "AUTH", actor, role)
+            e["timestamp_utc"] = fmt_ts(T0 + night + timedelta(minutes=i))
+            evs.append(e)
+        alerts = Scorer(small_model()).process_all(evs)
+        self.assertEqual(alerts, [], [(a["actor_id"], a["risk_score"], a["reason_codes"]) for a in alerts])
+
+    def test_escalation_upgrades_the_open_alert(self):
+        # Regression: ten early release clicks were folded into an older, weaker alert and
+        # EARLY_RELEASE_PROBING was never shown. Now the open alert is upgraded in place.
+        tmp = Path(tempfile.mkdtemp())
+        try:
+            store = AlertStore(tmp / "alerts.jsonl")
+            s = Scorer(FakeModel(rf=0.45), store=store)  # every event is at least MEDIUM
+            out = []
+            for i in range(10):
+                a = s.process(ev(i + 1, i * 0.2, "RELEASE_REQUEST", "officer1", "release_officer",
+                                 "DENIED", "RELEASE_TIME_NOT_REACHED", "pap_x"))
+                if a:
+                    store.add(a)
+                    out.append(a)
+            self.assertEqual(len(out), 1)                # one alert for the whole incident
+            a = store.load()[out[0]["alert_id"]]
+            self.assertEqual(a["severity"], "HIGH")
+            self.assertEqual(a["reason_codes"][0], "EARLY_RELEASE_PROBING")
+            self.assertEqual(a["suppressed_count"], 9)
+            self.assertTrue(any(h["by"] == "threatdetect" and h.get("severity") == "HIGH" for h in a["history"]))
+            self.assertEqual([x["alert_id"] for x in s.newly_high], [a["alert_id"]])   # -> on-chain flag
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_auto_refresh_and_demo_actions_are_not_scored(self):
+        s = Scorer(FakeModel(rf=0.95))                       # would alert on anything it scores
+        e1 = ev(1, 0, "STATUS_CHECK", "admin1", "admin"); e1["action"] = "AUTO_REFRESH"
+        e2 = ev(2, 1, "ADMIN_ACTION", "officer1", "release_officer"); e2["action"] = "DEMO_CUSTODIAN_APPROVE"
+        self.assertEqual(s.process_all([e1, e2]), [])
+        self.assertIsNotNone(s.process(ev(3, 2, "STATUS_CHECK", "admin1", "admin")))
+
+    def test_different_attack_opens_a_new_alert(self):
+        s, out = Scorer(None), []
+        for i in range(5):                                   # early-release probing ...
+            out.append(s.process(ev(i + 1, i * 0.2, "RELEASE_REQUEST", "officer1", "release_officer",
+                                    "DENIED", "RELEASE_TIME_NOT_REACHED", "pap_a")))
+        out.append(s.process(ev(9, 2, "RELEASE_REQUEST", "officer1", "release_officer",   # ... then tampering
+                                "FAILED", "CIPHERTEXT_DIGEST_MISMATCH", "pap_b")))
+        alerts = [a for a in out if a]
+        self.assertEqual(len(alerts), 2)
+        self.assertIn("EARLY_RELEASE_PROBING", alerts[0]["reason_codes"])
+        self.assertEqual(alerts[1]["reason_codes"][0], "INTEGRITY_FAILURE")
+
     def test_alert_has_link_to_audit_event(self):
         e = ev(1, 0, "RELEASE_REQUEST", "o", "release_officer", "FAILED", "SIGNATURE_INVALID", "pap_x")
         e["event_hash"], e["event_id"] = "ab" * 32, "evt-1"
@@ -258,6 +314,8 @@ class Store(unittest.TestCase):
             self.s.update("a1", status="DELETED")
         with self.assertRaises(ValueError):
             self.s.update("a1", risk_score=0)          # scores cannot be edited by reviewers
+        with self.assertRaises(ValueError):
+            self.s.escalate("a1", status="CLOSED")     # the detector cannot close alerts
 
 
 # ---------------------------------------------------------------- chain flagging

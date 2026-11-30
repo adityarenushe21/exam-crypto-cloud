@@ -92,10 +92,10 @@ passed the release time, so a wrong server clock alone cannot open a paper:
 
 | Folder | Module | What it does | Team member | Tests |
 |---|---|---|---|---|
-| [`aditya/`](aditya/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 107 Python |
+| [`aditya/`](aditya/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 111 Python |
 | [`harsh/examvault/`](harsh/examvault/README.md) | **Blockchain integrity** | Smart contracts `OrgRegistry`, `ExamVault` (k-of-n custodian release, freeze or revoke), `AuditAnchor` (Merkle batches, risk flags); chain gateway; ChronoSeal JS crypto library | Harsh | 27 Hardhat, 11 gateway, 7 crypto |
-| [`ansh/`](ansh/README.md) | **threatdetect** | Turns audit events into features, scores them with rules + Isolation Forest + Random Forest, and explains each alert. Stores alerts append-only and flags HIGH alerts on-chain under a pseudonym | Ansh | 27 Python |
-| [`nayan/`](nayan/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 32 Python + 16 browser checks |
+| [`ansh/`](ansh/README.md) | **threatdetect** | Turns audit events into features, scores them with rules + Isolation Forest + Random Forest, and explains each alert. Stores alerts append-only and flags HIGH alerts on-chain under a pseudonym | Ansh | 31 Python |
+| [`nayan/`](nayan/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 33 Python + 16 browser checks |
 
 ```mermaid
 flowchart TB
@@ -352,7 +352,7 @@ exam-crypto-cloud/
 ├── aditya/                       examcrypto: crypto, storage, release service, API, audit events
 │   ├── examcrypto/               kem, kdf, aead, hashing, signatures, manifest, pipeline, service,
 │   │                             storage, blockchain, events, keystore, authz, api, cli
-│   ├── tests/                    107 tests      scripts/benchmark.py
+│   ├── tests/                    111 tests      scripts/benchmark.py
 │   └── docs/                     API_CONTRACT.md, AWS_S3_SETUP.md
 ├── harsh/examvault/
 │   ├── blockchain/contracts/     OrgRegistry.sol, ExamVault.sol, AuditAnchor.sol
@@ -473,14 +473,26 @@ python -m controlcenter serve                              # asks for the key pa
 Open **http://127.0.0.1:8000**:
 
 1. Log in as **authority1**, go to Papers, and seal a PDF with a release time 2 minutes away.
-2. Log in as **officer1** and try to release it. It is refused: first because the release time has
-   not come, then with `CHAIN_NOT_RELEASED`.
-3. Approve as the mock custodians (demo only). In a second terminal:
-   `Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/v1/_demo/mock-chain/<paper_id>/approve`
-4. As **officer1**, click **Release**. The PDF downloads.
-5. Log in as **admin1** and open **Alerts**: the AI has flagged the refused attempts. Click
+2. Log in as **officer1** and click **Release** on that paper, a few times. Each click is refused
+   with a plain-English reason (*Too early - the exam has not started yet*). Repeated early clicks are
+   exactly what the AI watches for.
+3. Wait until the release time has passed. **Release** is now refused with *Waiting for custodians*.
+   Click **Approve as custodians (demo)** on the same row: the mock blockchain records 3 of 5
+   custodian approvals. (Clicking it before the release time is refused, as the real contract would.)
+4. Click **Release** again. A green **Paper released** card appears with **Open PDF in a new tab**
+   and **Download** links. The PDF is decrypted only at this moment.
+5. Optional tampering demo: log in as **admin1**, seal a second paper, and click **Simulate tampering
+   (demo)** on it. This flips one byte of the stored ciphertext, as an insider with disk access might.
+   Approve it as custodians after its release time, then try to release it as officer1: it is
+   refused with **TAMPERING DETECTED**.
+6. Log in as **admin1** and open **Alerts**: the AI shows `EARLY_RELEASE_PROBING` for the repeated
+   early clicks (and `INTEGRITY_FAILURE` if you did step 5), each with plain-English reasons. Click
    **Restrict account**, and officer1 is locked out immediately. Under **Audit log**, click
    *Verify* and *Anchor*.
+
+The Papers page refreshes itself every few seconds. These automatic refreshes are logged but never
+scored by the AI, so leaving the dashboard open does not create false alarms. The demo buttons exist
+only with `EXAM_DEMO_MODE=1` and the mock chain; they are not available in production.
 
 ### 14.4 Full system on a real local blockchain (5 terminals)
 
@@ -574,7 +586,7 @@ Use the same commands, with these differences:
 | Verified | Where |
 |---|---|
 | examcrypto tests (105 at the time), Harsh's 26 Hardhat tests, gateway, real local-chain seal + anchoring + correct refusals | Aditya's Windows PC (Python 3.14.7, Node 24) |
-| All current Python suites (107 + 27 + 32), gateway unit tests, ChronoSeal, 16-step browser walkthrough, benchmark | a Linux test environment |
+| All current Python suites (111 + 31 + 33), gateway unit tests, ChronoSeal, 16-step browser walkthrough, benchmark | a Linux test environment |
 | Custodian approve → release on the real chain; 27th Hardhat test (risk flag) | **not yet**: pending on Aditya's PC |
 | Real AWS S3 | **not yet**: tested against a fake S3 client only ([setup guide](aditya/docs/AWS_S3_SETUP.md)) |
 | AI accuracy | **synthetic** data only ([evaluation](ansh/reports/evaluation.md)), not real-world accuracy |

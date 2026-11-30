@@ -44,10 +44,15 @@ Training uses seed 1 and testing uses an independent seed 2. Metrics in `reports
 
 | Detector (test set) | Precision | Recall | False-positive rate |
 |---|---|---|---|
-| Rules | 1.00 | 0.85 | 0.000 |
-| Isolation Forest | 0.97 | 0.49 | 0.004 |
-| Random Forest | 0.99 | 0.99 | 0.004 |
-| **Combined** | **0.98** | **0.99** | **0.007** |
+| Rules | 0.99 | 0.85 | 0.001 |
+| Isolation Forest | 0.80 | 0.48 | 0.008 |
+| Random Forest | 0.79 | 0.94 | 0.017 |
+| **Combined** | **0.75** | **0.94** | **0.021** |
+
+The combined detector catches all 36 attack episodes. The normal data includes honest night and
+weekend sessions, and the Random Forest does **not** use time-of-day features, so an ordinary login
+at night is not treated as an attack (night false alarms 0.7 %, down from 9.5 % in an earlier
+version that had learned "night = attack"). Unusual timing is still covered by the explainable rules.
 
 These numbers are **optimistic**: the same team wrote both the attack simulator and the rules.
 They show that the pipeline works and how the detectors complement each other. They are not
@@ -57,7 +62,7 @@ real-world accuracy.
 
 ```powershell
 python -m pip install -r requirements.txt
-python -m unittest discover -s tests            # 25 tests
+python -m unittest discover -s tests            # 31 tests
 python -m threatdetect train                    # -> models\ (git-ignored; pickle, never load others' files)
 python -m threatdetect evaluate                 # -> reports\evaluation.md
 python -m threatdetect demo                     # synthetic stream -> alerts
@@ -81,12 +86,14 @@ python -m threatdetect watch ..\aditya\local_storage\events\events.jsonl --flag-
 `recommended_action` is `ALLOW`, `REVIEW` or `TEMPORARY_RESTRICT`. The last one needs **human
 confirmation** in the dashboard (Nayan's module). The AI never blocks anyone by itself.
 
-## Tests (25, stdlib unittest)
+## Tests (31, stdlib unittest)
 
 - Synthetic data, features (no look-ahead, windows, IST hours), and every rule.
 - Model: the exact explanation property, save/load, and the feature-list guard.
-- Scoring: Isolation Forest cap, RF can raise HIGH, every alert has a reason, suppression is persisted.
-- Alert store: review history; reviewers cannot edit scores.
+- Scoring: Isolation Forest cap, RF can raise HIGH, every alert has a reason, suppression is persisted,
+  a more serious event escalates the open alert, a different serious attack opens a new alert,
+  dashboard auto-refreshes and demo actions are not scored, ordinary night logins are not alerted.
+- Alert store: review history; reviewers cannot edit scores; only the detector can escalate.
 - Chain flags: salted pseudonym, payload format, gateway call and gateway outage.
 - Cross-module: tests run on **real examcrypto signed events**, check the hash chain is compatible,
   that HIGH alerts are flagged and MEDIUM ones are not, that restarts are safe, and that a tampered

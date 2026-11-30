@@ -2,62 +2,62 @@
   "data": "LABELLED SYNTHETIC (threatdetect.synthetic)",
   "train": {
     "seed": 1,
-    "events": 1835,
-    "attack_events": 462
+    "events": 6622,
+    "attack_events": 413
   },
   "test": {
     "seed": 2,
-    "events": 1806,
-    "attack_events": 450
+    "events": 7275,
+    "attack_events": 458
   },
   "threshold": "alert if score >= 40 (MEDIUM)",
   "event_level": {
     "rules": {
-      "precision": 1.0,
-      "recall": 0.8489,
-      "f1": 0.9183,
-      "false_positive_rate": 0.0,
+      "precision": 0.9873,
+      "recall": 0.8493,
+      "f1": 0.9131,
+      "false_positive_rate": 0.0007,
       "confusion": {
-        "tp": 382,
-        "fp": 0,
-        "fn": 68,
-        "tn": 1356
+        "tp": 389,
+        "fp": 5,
+        "fn": 69,
+        "tn": 6812
       }
     },
     "isolation_forest": {
-      "precision": 0.9735,
-      "recall": 0.4889,
-      "f1": 0.6509,
-      "false_positive_rate": 0.0044,
+      "precision": 0.7964,
+      "recall": 0.4782,
+      "f1": 0.5975,
+      "false_positive_rate": 0.0082,
       "confusion": {
-        "tp": 220,
-        "fp": 6,
-        "fn": 230,
-        "tn": 1350
+        "tp": 219,
+        "fp": 56,
+        "fn": 239,
+        "tn": 6761
       }
     },
     "random_forest": {
-      "precision": 0.9867,
-      "recall": 0.9911,
-      "f1": 0.9889,
-      "false_positive_rate": 0.0044,
+      "precision": 0.7865,
+      "recall": 0.941,
+      "f1": 0.8569,
+      "false_positive_rate": 0.0172,
       "confusion": {
-        "tp": 446,
-        "fp": 6,
-        "fn": 4,
-        "tn": 1350
+        "tp": 431,
+        "fp": 117,
+        "fn": 27,
+        "tn": 6700
       }
     },
     "combined": {
-      "precision": 0.9802,
-      "recall": 0.9911,
-      "f1": 0.9856,
-      "false_positive_rate": 0.0066,
+      "precision": 0.7548,
+      "recall": 0.941,
+      "f1": 0.8377,
+      "false_positive_rate": 0.0205,
       "confusion": {
-        "tp": 446,
-        "fp": 9,
-        "fn": 4,
-        "tn": 1347
+        "tp": 431,
+        "fp": 140,
+        "fn": 27,
+        "tn": 6677
       }
     }
   },
@@ -88,13 +88,13 @@
     },
     "off_hours_bulk_access": {
       "rules": "6/6",
-      "isolation_forest": "1/6",
+      "isolation_forest": "0/6",
       "random_forest": "6/6",
       "combined": "6/6"
     },
     "blocked_paper_access": {
       "rules": "6/6",
-      "isolation_forest": "3/6",
+      "isolation_forest": "6/6",
       "random_forest": "6/6",
       "combined": "6/6"
     }
@@ -103,10 +103,10 @@
     "held_out_type": "off_hours_bulk_access",
     "episodes_detected": {
       "rules": "6/6",
-      "isolation_forest": "1/6",
+      "isolation_forest": "0/6",
       "random_forest": "0/6",
       "combined": "6/6"
     },
-    "false_positive_rate_combined": 0.0081
+    "false_positive_rate_combined": 0.0109
   }
 }

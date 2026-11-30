@@ -201,10 +201,23 @@ def create_app(service, tokens: dict | None = None, audit_public=None, demo_mode
         return jsonify({**out, "signatures_checked": audit_public is not None,
                         "request_id": g.request_id})
 
-    if demo_mode and getattr(service.blockchain, "MODE", "") == "mock":
+    demo_chain = demo_mode and getattr(service.blockchain, "MODE", "") == "mock"
+    demo_storage = demo_mode and hasattr(service.storage, "root")          # LocalStorage only
+
+    if demo_mode:
+        @app.get("/api/v1/_demo/status")
+        def demo_status():
+            """Tells the dashboard which demo-only buttons it may show."""
+            actor_or_401()
+            return jsonify({"demo_mode": True, "custodian_approve": demo_chain,
+                            "simulate_tampering": demo_storage, "request_id": g.request_id})
+
+    if demo_chain:
         @app.post("/api/v1/_demo/mock-chain/<paper_id>/approve")
         def demo_approve(paper_id):
-            """DEMO ONLY (EXAM_DEMO_MODE=1 + mock chain): plays the custodians' role."""
+            """DEMO ONLY (EXAM_DEMO_MODE=1 + mock chain): plays the custodians' role.
+            Needs a logged-in user; recorded in the signed audit log."""
+            actor = actor_or_401()
             version = int_arg("version") or max(service.storage.versions(paper_id) or [1])
             results = []
             for c in range(service.blockchain.threshold):
@@ -212,7 +225,40 @@ def create_app(service, tokens: dict | None = None, audit_public=None, demo_mode
                     results.append(service.blockchain.approve_release(paper_id, version, c))
                 except ValueError as exc:
                     results.append({"error": str(exc)})
-            return jsonify({"mock_custodian_votes": results, "request_id": g.request_id})
+            errors = sorted({r["error"] for r in results if "error" in r})
+            service.events.emit(build_event("ADMIN_ACTION", actor=actor, request_id=g.request_id,
+                                            action="DEMO_CUSTODIAN_APPROVE", paper_id=paper_id,
+                                            paper_version=version))
+            out = {"mock_custodian_votes": results, "approved": not errors, "errors": errors,
+                   "request_id": g.request_id}
+            if errors:
+                out.update(status="FAILED", reason_code="CHAIN_APPROVAL_REFUSED", message="; ".join(errors))
+            return jsonify(out), 200 if not errors else 409
+
+    if demo_storage:
+        @app.post("/api/v1/_demo/tamper/<paper_id>")
+        def demo_tamper(paper_id):
+            """DEMO ONLY (EXAM_DEMO_MODE=1 + local storage, admin only): flips one byte of the
+            stored ciphertext to show what an insider with disk access would cause. The next
+            release attempt is refused (digest mismatch) and the AI raises INTEGRITY_FAILURE.
+            Deliberately bypasses write-once storage, which is why it exists only in demo mode."""
+            actor = actor_or_401()
+            if actor.get("role") != "admin":
+                raise ExamCryptoError("ROLE_NOT_ALLOWED", "only an admin can run the tampering demo")
+            versions = service.storage.versions(paper_id)
+            if not versions:
+                raise ExamCryptoError("PAPER_NOT_FOUND", f"{paper_id} not found")
+            version = max(versions)
+            path = service.storage._path(f"papers/{paper_id}/v{version}/ciphertext.bin")
+            data = bytearray(path.read_bytes())
+            data[len(data) // 2] ^= 0x01
+            path.write_bytes(bytes(data))
+            service.events.emit(build_event("ADMIN_ACTION", actor=actor, request_id=g.request_id,
+                                            action="DEMO_TAMPER_CIPHERTEXT", paper_id=paper_id,
+                                            paper_version=version))
+            return jsonify({"tampered": True, "paper_id": paper_id, "paper_version": version,
+                            "next_step": "log in as officer1 and click Release: it must be refused",
+                            "request_id": g.request_id})
 
     @app.get("/api/v1/events")
     def events():

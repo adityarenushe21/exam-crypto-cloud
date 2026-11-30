@@ -36,12 +36,14 @@ swaps or copies the paper. This project builds an integrated workflow in which p
 6. managed through an **administrator dashboard** with MFA, lockout, session control and
    human-reviewed access restrictions.
 
-The system was implemented as four modules: Python, Solidity and Node.js, with 211 automated tests,
+The system was implemented as four modules: Python, Solidity and Node.js, with 220 automated tests,
 16 browser checks and 14 mutation tests. The core release flow ran on a real local Ethereum chain:
 sealing a paper cost 280,418 gas, and the contract refused early and unapproved release attempts.
 Encrypting and signing a 1 MB paper takes about 7 ms (sandbox measurement). On labelled synthetic
-data, the combined detector reached F1 = 0.986 at a 0.66 % false-positive rate. Because the data is
-synthetic, this figure is optimistic.
+data, the combined detector caught all 36 attack episodes (event-level recall 0.94, precision 0.75,
+false-positive rate 2.1 %). Testing on a live AWS deployment exposed a fairness bug: ordinary
+night-time logins were flagged as attacks. It was fixed, cutting night-time false alarms from 9.5 % to
+0.7 %. Because the data is synthetic, these figures are optimistic.
 
 ---
 
@@ -325,14 +327,14 @@ Why each part:
 
 | Suite | Tests | Result | Where |
 |---|---|---|---|
-| aditya (examcrypto) | 107 | PASS | sandbox (Python 3.13); 105 earlier version also on Aditya's PC (Python 3.14.7) |
-| ansh (threatdetect) | 27 | PASS | sandbox |
-| nayan (controlcenter) | 32 | PASS | sandbox |
+| aditya (examcrypto) | 111 | PASS | sandbox (Python 3.13); 105 earlier version also on Aditya's PC (Python 3.14.7); full suite on AWS EC2 (Python 3.12) |
+| ansh (threatdetect) | 31 | PASS | sandbox |
+| nayan (controlcenter) | 33 | PASS | sandbox |
 | harsh Hardhat (contracts + gateway on real contracts) | 19 + 7 | PASS (26) | Aditya's PC (Node 24) |
 | harsh Hardhat risk-flag test | +1 | **pending** | to run on Aditya's PC |
 | harsh gateway unit | 11 | PASS | sandbox (10 earlier also on Aditya's PC) |
 | harsh ChronoSeal | 7 | PASS | sandbox and Aditya's PC |
-| **Total** | **211** (incl. the pending one) | | |
+| **Total** | **220** (incl. the pending one) | | |
 
 The tests cover:
 
@@ -413,23 +415,46 @@ limited by hashing and AES over the file, which grows linearly with size.
 
 ### 7.5 AI evaluation (labelled synthetic data)
 
-**Data.** Training used seed 1 (1,835 events, 462 attack). Testing used an independent seed 2
-(1,806 events, 450 attack). An alert is raised at a score of 40 or more.
+**Data.** The synthetic data models normal work as the live system logs it: dashboard sessions
+(login, page views, uploads, logout) during the day, plus honest late-night, early-morning and
+weekend sessions. Training used seed 1 (6,622 events, 413 attack). Testing used an independent
+seed 2 (7,275 events, 458 attack). An alert is raised at a score of 40 or more.
 
 | Detector | Precision | Recall | F1 | FPR |
 |---|---|---|---|---|
-| Rules | 1.000 | 0.849 | 0.918 | 0.0 % |
-| Isolation Forest | 0.974 | 0.489 | 0.651 | 0.44 % |
-| Random Forest | 0.987 | 0.991 | 0.989 | 0.44 % |
-| **Combined** | **0.980** | **0.991** | **0.986** | **0.66 %** |
+| Rules | 0.987 | 0.849 | 0.913 | 0.07 % |
+| Isolation Forest | 0.796 | 0.478 | 0.598 | 0.82 % |
+| Random Forest | 0.787 | 0.941 | 0.857 | 1.72 % |
+| **Combined** | **0.755** | **0.941** | **0.838** | **2.05 %** |
 
 **Episodes.** The combined detector caught 36 of 36 attack episodes, across 6 scenarios with 6
 episodes each: early-release probing, credential stuffing, role probing, tampering, off-hours bulk
-access and blocked-paper access.
+access and blocked-paper access. Most remaining false alarms are honest release officers clicking
+*Release* a little early on exam day; they are MEDIUM alerts for human review, never automatic blocks.
 
 **Unseen attack.** With `off_hours_bulk_access` removed from training, the Random Forest caught 0 of
-6, while the rules caught 6 of 6 and the combined detector 6 of 6 (FPR 0.81 %). This shows why the
+6, while the rules caught 6 of 6 and the combined detector 6 of 6 (FPR 1.09 %). This shows why the
 detectors are combined.
+
+**Finding during deployment: the model had learned "night = attack".** An earlier version of this
+evaluation reported F1 = 0.986 at a 0.66 % false-positive rate. When the system was run on AWS, every
+ordinary login after 8 pm raised a HIGH alert. The cause: in the old synthetic data, the only night
+activity was the off-hours attack, so the Random Forest learned to use the hour of the day. Two fixes
+were made:
+
+1. honest night and weekend sessions were added to the normal data; and
+2. the Random Forest no longer sees time-of-day features (hour, off-hours, weekend). Unusual timing is
+   still covered by the explicit, explainable rules and by the Isolation Forest.
+
+Night-time false alarms fell from 9.5 % to 0.7 % (HIGH: 0 %), while daytime false alarms rose from
+1.1 % to 2.2 %. The lower headline F1 is the honest price of more realistic normal data. A
+regression test now checks that ordinary night logins are not alerted.
+
+**Alert grouping.** Alerts for the same person within 10 minutes are grouped into one incident. If a
+later event in the incident is more serious (for example, early-release probing after an ordinary
+login), the incident is escalated in place: its score, severity and reasons are raised, and the
+change is recorded in the append-only alert history. A different serious attack opens a new alert.
+Automatic dashboard refreshes are logged for audit but not scored.
 
 **Limitation.** The same team wrote the synthetic data and the rules, so these numbers are
 optimistic. They are **not** a measure of real-world accuracy. Real logs from a pilot are needed.
