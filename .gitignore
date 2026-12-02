@@ -38,3 +38,6 @@ benchmark_results.json
 
 # ---- one-command start (passphrase for demo restarts, logs) ----
 .examvault/
+
+# downloaded research paper PDFs (copyrighted, keep local)
+research_papers/pdf/

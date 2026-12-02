@@ -1,0 +1,272 @@
+[
+  {
+    "id": "P01",
+    "file": "P01_nist_fips_203_ml_kem.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2024,
+    "title": "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+    "pdf": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf",
+    "link": "https://csrc.nist.gov/pubs/fips/203/final"
+  },
+  {
+    "id": "P02",
+    "file": "P02_nist_fips_204_ml_dsa.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2024,
+    "title": "FIPS 204: Module-Lattice-Based Digital Signature Standard",
+    "pdf": "https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf",
+    "link": "https://csrc.nist.gov/pubs/fips/204/final"
+  },
+  {
+    "id": "P03",
+    "file": "P03_nist_ir_8413_third_round_report.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2022,
+    "title": "Status Report on the Third Round of the NIST Post-Quantum Cryptography Standardization Process (NIST IR 8413)",
+    "pdf": "https://nvlpubs.nist.gov/nistpubs/ir/2022/NIST.IR.8413.pdf",
+    "link": "https://csrc.nist.gov/publications/detail/nistir/8413/final"
+  },
+  {
+    "id": "P04",
+    "file": "P04_nist_sp_800_227_kem_recommendations.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2025,
+    "title": "Recommendations for Key-Encapsulation Mechanisms (NIST SP 800-227)",
+    "pdf": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-227.pdf",
+    "link": "https://csrc.nist.gov/pubs/sp/800/227/final"
+  },
+  {
+    "id": "P05",
+    "file": "P05_nist_ir_8547_transition_to_pqc.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2024,
+    "title": "Transition to Post-Quantum Cryptography Standards (NIST IR 8547)",
+    "pdf": "https://nvlpubs.nist.gov/nistpubs/ir/2024/NIST.IR.8547.ipd.pdf",
+    "link": "https://csrc.nist.gov/pubs/ir/8547/ipd"
+  },
+  {
+    "id": "P06",
+    "file": "P06_chhetri_2025_pqc_survey.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2025,
+    "title": "Post-Quantum Cryptography and Quantum-Safe Security: A Comprehensive Survey",
+    "pdf": "https://arxiv.org/pdf/2510.10436",
+    "link": "https://arxiv.org/abs/2510.10436"
+  },
+  {
+    "id": "P07",
+    "file": "P07_nather_2024_pqc_migration_slr.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2024,
+    "title": "Migrating Software Systems Towards Post-Quantum Cryptography - A Systematic Literature Review",
+    "pdf": "https://arxiv.org/pdf/2404.12854",
+    "link": "https://arxiv.org/abs/2404.12854"
+  },
+  {
+    "id": "P08",
+    "file": "P08_barbosa_2024_x_wing_hybrid_kem.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2024,
+    "title": "X-Wing: The Hybrid KEM You've Been Looking For",
+    "pdf": "https://eprint.iacr.org/2024/039.pdf",
+    "link": "https://eprint.iacr.org/2024/039"
+  },
+  {
+    "id": "P09",
+    "file": "P09_mallick_2026_pq_status_of_protocols.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2026,
+    "title": "Study of Post Quantum status of Widely Used Protocols",
+    "pdf": "https://arxiv.org/pdf/2603.28728",
+    "link": "https://arxiv.org/abs/2603.28728"
+  },
+  {
+    "id": "P10",
+    "file": "P10_europol_2026_harvest_now_decrypt_later.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2026,
+    "title": "Harvest now, decrypt later",
+    "pdf": "https://www.europol.europa.eu/cms/sites/default/files/documents/Harvest-now-decrypt-later.pdf",
+    "link": "https://www.europol.europa.eu/cms/sites/default/files/documents/Harvest-now-decrypt-later.pdf"
+  },
+  {
+    "id": "P11",
+    "file": "P11_lingala_2026_pq_kem_s3_object_storage.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2026,
+    "title": "Benchmarking Post-Quantum Key Encapsulation in S3-Compatible Object Storage under Client Concurrency",
+    "pdf": "https://arxiv.org/pdf/2610.21457",
+    "link": "https://arxiv.org/abs/2610.21457"
+  },
+  {
+    "id": "P12",
+    "file": "P12_junaid_2026_hybrid_pq_cloud_key_management.pdf",
+    "folder": "01_post_quantum_crypto_and_cloud",
+    "year": 2026,
+    "title": "A Hybrid Post-Quantum Encryption Architecture with Self-Hosted Key Management for SME Cloud Data Protection",
+    "pdf": "https://arxiv.org/pdf/2608.26777",
+    "link": "https://arxiv.org/abs/2608.26777"
+  },
+  {
+    "id": "P13",
+    "file": "P13_farhan_2025_assure_exam.pdf",
+    "folder": "02_exam_paper_security_and_blockchain",
+    "year": 2025,
+    "title": "Assure-exam: A blockchain-based assurance framework for secure and transparent Exam Paper Distribution",
+    "pdf": null,
+    "link": "https://doi.org/10.1109/acsacw69556.2025.00042"
+  },
+  {
+    "id": "P14",
+    "file": "P14_yadav_2025_question_paper_leakage_prevention.pdf",
+    "folder": "02_exam_paper_security_and_blockchain",
+    "year": 2025,
+    "title": "Blockchain-Powered Question Paper Leakage Prevention System",
+    "pdf": "https://scitepress.org/publishedPapers/2025/138887/pdf/index.html",
+    "link": "https://scitepress.org/PublishedPapers/2025/138887"
+  },
+  {
+    "id": "P15",
+    "file": "P15_momin_2026_parikkhachain.pdf",
+    "folder": "02_exam_paper_security_and_blockchain",
+    "year": 2026,
+    "title": "ParikkhaChain: Blockchain-Based Result Processing and Privacy-Preserving Academic Record Management for the Complete Examination Lifecycle",
+    "pdf": "https://arxiv.org/pdf/2604.16827",
+    "link": "https://arxiv.org/abs/2604.16827"
+  },
+  {
+    "id": "P16",
+    "file": "P16_li_2024_blockchain_time_machines.pdf",
+    "folder": "02_exam_paper_security_and_blockchain",
+    "year": 2024,
+    "title": "Send Message to the Future? Blockchain-based Time Machines for Decentralized Reveal of Locked Information",
+    "pdf": "https://arxiv.org/pdf/2401.05947",
+    "link": "https://arxiv.org/abs/2401.05947"
+  },
+  {
+    "id": "P17",
+    "file": "P17_yagiz_2026_merkle_tamper_evident_logs.pdf",
+    "folder": "02_exam_paper_security_and_blockchain",
+    "year": 2026,
+    "title": "Lightweight Tamper-Evident Log Integrity Verification for IoT Edge Environments: A Merkle-Tree Pipeline with Adaptive Chunking",
+    "pdf": "https://arxiv.org/pdf/2605.00065",
+    "link": "https://arxiv.org/abs/2605.00065"
+  },
+  {
+    "id": "P18",
+    "file": "P18_singh_2022_insider_threats_slr.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2022,
+    "title": "A systematic literature review on insider threats",
+    "pdf": "https://arxiv.org/pdf/2212.05347",
+    "link": "https://arxiv.org/abs/2212.05347"
+  },
+  {
+    "id": "P19",
+    "file": "P19_neupane_2022_explainable_ids_survey.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2022,
+    "title": "Explainable Intrusion Detection Systems (X-IDS): A Survey of Current Methods, Challenges, and Opportunities",
+    "pdf": "https://arxiv.org/pdf/2207.06236",
+    "link": "https://arxiv.org/abs/2207.06236"
+  },
+  {
+    "id": "P20",
+    "file": "P20_mendes_2023_xai_cybersecurity_slr.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2023,
+    "title": "Explainable Artificial Intelligence and Cybersecurity: A Systematic Literature Review",
+    "pdf": "https://arxiv.org/pdf/2303.01259",
+    "link": "https://arxiv.org/abs/2303.01259"
+  },
+  {
+    "id": "P21",
+    "file": "P21_mohale_2025_xai_in_ids_review.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2025,
+    "title": "A systematic review on the integration of explainable artificial intelligence in intrusion detection systems to enhancing transparency and interpretability in cybersecurity",
+    "pdf": null,
+    "link": "https://doi.org/10.3389/frai.2025.1526221"
+  },
+  {
+    "id": "P22",
+    "file": "P22_wu_2024_fair_anomaly_detection.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2024,
+    "title": "Fair Anomaly Detection For Imbalanced Groups",
+    "pdf": "https://arxiv.org/pdf/2409.10951",
+    "link": "https://arxiv.org/abs/2409.10951"
+  },
+  {
+    "id": "P23",
+    "file": "P23_djidjev_2024_siforest.pdf",
+    "folder": "03_ai_threat_detection",
+    "year": 2024,
+    "title": "siForest: Detecting Network Anomalies with Set-Structured Isolation Forest",
+    "pdf": "https://arxiv.org/pdf/2412.06015",
+    "link": "https://arxiv.org/abs/2412.06015"
+  },
+  {
+    "id": "P24",
+    "file": "P24_gilsenan_2023_2fa_apps_failures.pdf",
+    "folder": "04_access_control",
+    "year": 2023,
+    "title": "Security and Privacy Failures in Popular 2FA Apps",
+    "pdf": "https://www.usenix.org/system/files/usenixsecurity23-gilsenan.pdf",
+    "link": "https://www.usenix.org/conference/usenixsecurity23/presentation/gilsenan"
+  },
+  {
+    "id": "P25",
+    "file": "P25_bos_2018_crystals_kyber.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 2018,
+    "title": "CRYSTALS - Kyber: a CCA-secure module-lattice-based KEM",
+    "pdf": "https://eprint.iacr.org/2017/634.pdf",
+    "link": "https://eprint.iacr.org/2017/634"
+  },
+  {
+    "id": "P26",
+    "file": "P26_ducas_2018_crystals_dilithium.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 2018,
+    "title": "CRYSTALS-Dilithium: A Lattice-Based Digital Signature Scheme",
+    "pdf": "https://eprint.iacr.org/2017/633.pdf",
+    "link": "https://eprint.iacr.org/2017/633"
+  },
+  {
+    "id": "P27",
+    "file": "P27_percival_2009_scrypt.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 2009,
+    "title": "Stronger Key Derivation via Sequential Memory-Hard Functions",
+    "pdf": "https://www.tarsnap.com/scrypt/scrypt.pdf",
+    "link": "https://www.tarsnap.com/scrypt.html"
+  },
+  {
+    "id": "P28",
+    "file": "P28_shamir_1979_how_to_share_a_secret.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 1979,
+    "title": "How to Share a Secret",
+    "pdf": null,
+    "link": "https://doi.org/10.1145/359168.359176"
+  },
+  {
+    "id": "P29",
+    "file": "P29_breiman_2001_random_forests.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 2001,
+    "title": "Random Forests",
+    "pdf": null,
+    "link": "https://doi.org/10.1023/A:1010933404324"
+  },
+  {
+    "id": "P30",
+    "file": "P30_liu_2008_isolation_forest.pdf",
+    "folder": "05_classic_foundations_before_2022",
+    "year": 2008,
+    "title": "Isolation Forest",
+    "pdf": null,
+    "link": "https://doi.org/10.1109/ICDM.2008.17"
+  }
+]

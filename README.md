@@ -16,7 +16,7 @@ log, and an **administrator dashboard** is where alerts are reviewed and access 
 
 > This is a student prototype. It has not had a security audit and is not a production system.
 
-📄 **Full project report:** [docs/REPORT.md](docs/REPORT.md) · ▶️ **How to run:** [section 14](#14-how-to-run) · 📚 **Every algorithm explained, one runnable file each:** [extra/](extra/README.md) · ✅ **Proof of every test case + comparisons:** [extratest/](extratest/README.md)
+📄 **Full project report:** [docs/REPORT.md](docs/REPORT.md) · ▶️ **How to run:** [section 14](#14-how-to-run) · 📚 **Every algorithm explained, one runnable file each:** [extra/](extra/README.md) · ✅ **Proof of every test case + comparisons:** [extratest/](extratest/README.md) · 📖 **30 reference papers (80% from 2022+):** [research_papers/](research_papers/README.md)
 
 ![How it works: live view](nayan/docs/screenshots/05_admin_overview.png)
 
@@ -355,6 +355,7 @@ exam-crypto-cloud/
 ├── extra/                        ← every algorithm as a small runnable file + detailed explanation
 │                                 crypto/, access_control/, blockchain/, ai/   (python extra/run_all.py)
 ├── extratest/                    ← proof of every test case (278) + six measured comparisons
+├── research_papers/              ← 30 checked reference papers with notes + IEEE reference list
 ├── aditya/                       examcrypto: crypto, storage, release service, API, audit events
 │   ├── examcrypto/               kem, kdf, aead, hashing, signatures, manifest, pipeline, service,
 │   │                             storage, blockchain, events, keystore, authz, api, cli
