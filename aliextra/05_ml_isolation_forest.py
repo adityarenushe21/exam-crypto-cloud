@@ -1,3 +1,12 @@
+# ===== ExamVault | Isolation Forest - unsupervised anomaly detection =====
+# Description:
+#   1. Trained on normal events only (300 trees in the project).
+#   2. Unusual events are isolated in fewer random cuts -> higher anomaly score.
+#   3. Score x 65, so alone it never reaches HIGH (no punishment for odd but harmless work).
+#   4. Result in project: recall 0.478 - used only as a safety net.
+# Run: python aliextra/05_ml_isolation_forest.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # Isolation Forest - finds "unusual" behaviour without being shown any attacks
 # Real code in the project: ansh/threatdetect/model.py
 # Run: python extra/ai/03_isolation_forest.py

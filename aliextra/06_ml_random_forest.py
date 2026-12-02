@@ -1,3 +1,12 @@
+# ===== ExamVault | Random Forest - supervised attack detection with exact reasons =====
+# Description:
+#   1. 200 trees, depth 8, balanced classes, trained on labelled normal + attack events.
+#   2. Time-of-day features removed so honest night work is not blamed (night false alarms 9.5 % -> 0.7 %).
+#   3. Explanation = exact feature contributions along each tree path.
+#   4. Result in project: recall 0.941.
+# Run: python aliextra/06_ml_random_forest.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # Random Forest - learns attack patterns from examples, and says why
 # Real code in the project: ansh/threatdetect/model.py
 # Run: python extra/ai/04_random_forest.py

@@ -1,3 +1,12 @@
+# ===== ExamVault | Combined AI score - capped hybrid fusion and alerts =====
+# Description:
+#   1. score = max(rule score, 100 x Random Forest probability, 65 x Isolation Forest anomaly).
+#   2. Events by one person within 10 minutes form one alert, raised in place if a worse event comes.
+#   3. HIGH alerts advise restriction and go on-chain as a salted hash; a person decides.
+#   4. Result in project: 36/36 attack episodes caught, unseen attack 6/6.
+# Run: python aliextra/07_ai_combined_score_fusion.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # Putting the 3 detectors together, and grouping alerts so the admin is not flooded
 # Real code in the project: ansh/threatdetect/scoring.py, alerts.py, watcher.py
 # Run: python extra/ai/05_score_fusion_and_alerts.py

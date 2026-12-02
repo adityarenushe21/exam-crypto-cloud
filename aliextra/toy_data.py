@@ -1,3 +1,10 @@
+# ===== ExamVault | Toy data helper =====
+# Description:
+#   1. Makes small fake normal and attack feature rows for files 05 and 06.
+#   2. Not real data - only for the demonstration.
+# Used by: 05_ml_isolation_forest.py, 06_ml_random_forest.py
+#
+
 # Small fake (synthetic) data for the AI demo files in this folder.
 # The real project makes its own synthetic logs in ansh/threatdetect/synthetic.py
 import numpy as np

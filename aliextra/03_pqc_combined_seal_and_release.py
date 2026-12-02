@@ -1,3 +1,12 @@
+# ===== ExamVault | Combined post-quantum seal and release =====
+# Description:
+#   1. Seal: ML-KEM-768 -> HKDF-SHA-256 -> AES-256-GCM -> SHA3-256 -> ML-DSA-65; only the locked file is stored.
+#   2. Release: role, pinned signer, signature, fingerprint, release time, 3 of 5 custodians - first 'no' stops.
+#   3. The private key is unlocked last, only when every check passes (fail closed).
+#   4. Result in project: about 1.5 ms of post-quantum work per paper.
+# Run: python aliextra/03_pqc_combined_seal_and_release.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # The full flow: seal a paper, then the six checks before release
 # Real code in the project: aditya/examcrypto/pipeline.py
 # Run: python extra/crypto/07_hybrid_seal_and_release.py

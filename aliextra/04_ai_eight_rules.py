@@ -1,3 +1,12 @@
+# ===== ExamVault | The eight AI rules and the rule score =====
+# Description:
+#   1. Each rule counts one kind of event for one person in a 10-minute or 1-hour window.
+#   2. Points: 80, 75, 75, 70, 70, 65, 45, 40; score = strongest rule + 5 per extra rule (max 100).
+#   3. HIGH >= 70, MEDIUM 40-69, LOW < 40.
+#   4. Result in project: precision 0.987, recall 0.849.
+# Run: python aliextra/04_ai_eight_rules.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # The 8 AI rules - simple "if this happens, add these points" checks
 # Real code in the project: ansh/threatdetect/rules.py
 # Run: python extra/ai/02_rule_engine.py

@@ -1,3 +1,12 @@
+# ===== ExamVault | ML-KEM-768 - quantum-safe key sharing (NIST FIPS 203) =====
+# Description:
+#   1. Creates a fresh 32-byte secret and locks it with the release public key (encapsulate).
+#   2. Only the release private key can unlock it (decapsulate) - a wrong key gives a different secret.
+#   3. Why: papers copied today stay safe even from future quantum computers.
+#   4. Result in project: encapsulate 0.03 ms, decapsulate 0.05 ms.
+# Run: python aliextra/01_pqc_ml_kem_768.py
+# (A detailed step-by-step explanation is also at the bottom of this file.)
+
 # ML-KEM-768 - the post-quantum "key wrapper"
 # Real code in the project: aditya/examcrypto/kem.py
 # Run: python extra/crypto/01_ml_kem_768.py
