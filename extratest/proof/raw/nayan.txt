@@ -1,0 +1,47 @@
+$ python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/nayan.xml
+(cwd: nayan)
+
+[1m============================= test session starts ==============================[0m
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- python
+rootdir: ./nayan
+plugins: platformdirs-4.13.5, anyio-4.15.1
+[1mcollecting ... [0mcollected 35 items
+
+tests/test_controlcenter.py::Passwords::test_hash_verify_and_salt [32mPASSED[0m[32m [  2%][0m
+tests/test_controlcenter.py::Passwords::test_policy [32mPASSED[0m[32m               [  5%][0m
+tests/test_controlcenter.py::Totp::test_rfc4226_vectors [32mPASSED[0m[32m           [  8%][0m
+tests/test_controlcenter.py::Totp::test_rfc6238_vectors [32mPASSED[0m[32m           [ 11%][0m
+tests/test_controlcenter.py::Totp::test_verify_window_and_replay [32mPASSED[0m[32m  [ 14%][0m
+tests/test_controlcenter.py::Stores::test_lockout_after_five_failures_then_expires [32mPASSED[0m[32m [ 17%][0m
+tests/test_controlcenter.py::Stores::test_restrictions_expire_and_lift [32mPASSED[0m[32m [ 20%][0m
+tests/test_controlcenter.py::Stores::test_sessions_idle_absolute_revoke_and_hashed [32mPASSED[0m[32m [ 22%][0m
+tests/test_controlcenter.py::Stores::test_users_persist_and_validate [32mPASSED[0m[32m [ 25%][0m
+tests/test_controlcenter.py::Server::test_admin_creates_user [32mPASSED[0m[32m      [ 28%][0m
+tests/test_controlcenter.py::Server::test_anonymous_actor_cannot_be_restricted [32mPASSED[0m[32m [ 31%][0m
+tests/test_controlcenter.py::Server::test_architecture_page_facts_for_every_role [32mPASSED[0m[32m [ 34%][0m
+tests/test_controlcenter.py::Server::test_auditor_is_read_only [32mPASSED[0m[32m    [ 37%][0m
+tests/test_controlcenter.py::Server::test_auto_refresh_is_audited_but_marked [32mPASSED[0m[32m [ 40%][0m
+tests/test_controlcenter.py::Server::test_dashboard_served_with_security_headers [32mPASSED[0m[32m [ 42%][0m
+tests/test_controlcenter.py::Server::test_demo_quick_login_only_in_demo_mode [32mPASSED[0m[32m [ 45%][0m
+tests/test_controlcenter.py::Server::test_dev_tokens_are_not_accepted [32mPASSED[0m[32m [ 48%][0m
+tests/test_controlcenter.py::Server::test_every_action_is_in_the_signed_audit_chain [32mPASSED[0m[32m [ 51%][0m
+tests/test_controlcenter.py::Server::test_failed_logins_become_an_alert [32mPASSED[0m[32m [ 54%][0m
+tests/test_controlcenter.py::Server::test_lockout [32mPASSED[0m[32m                 [ 57%][0m
+tests/test_controlcenter.py::Server::test_login_success_and_me [32mPASSED[0m[32m    [ 60%][0m
+tests/test_controlcenter.py::Server::test_logout_and_bad_tokens [32mPASSED[0m[32m   [ 62%][0m
+tests/test_controlcenter.py::Server::test_mfa_flow_and_replay [32mPASSED[0m[32m     [ 65%][0m
+tests/test_controlcenter.py::Server::test_only_admin_reviews [32mPASSED[0m[32m      [ 68%][0m
+tests/test_controlcenter.py::Server::test_overview_and_health [32mPASSED[0m[32m     [ 71%][0m
+tests/test_controlcenter.py::Server::test_paper_flow_with_real_accounts [32mPASSED[0m[32m [ 74%][0m
+tests/test_controlcenter.py::Server::test_paper_roles_cannot_use_admin_pages [32mPASSED[0m[32m [ 77%][0m
+tests/test_controlcenter.py::Server::test_restrict_blocks_everything_then_lift [32mPASSED[0m[32m [ 80%][0m
+tests/test_controlcenter.py::Server::test_restriction_expires [32mPASSED[0m[32m     [ 82%][0m
+tests/test_controlcenter.py::Server::test_restriction_guards [32mPASSED[0m[32m      [ 85%][0m
+tests/test_controlcenter.py::Server::test_restriction_recorded_elsewhere_still_blocks_open_session [32mPASSED[0m[32m [ 88%][0m
+tests/test_controlcenter.py::Server::test_session_expires_after_idle [32mPASSED[0m[32m [ 91%][0m
+tests/test_controlcenter.py::Server::test_watcher_alert_reviewed_and_actor_restricted [32mPASSED[0m[32m [ 94%][0m
+tests/test_controlcenter.py::Server::test_watcher_thread_runs_in_background [32mPASSED[0m[32m [ 97%][0m
+tests/test_controlcenter.py::Server::test_wrong_password_and_unknown_user_look_identical [32mPASSED[0m[32m [100%][0m
+
+- generated xml file: ./extratest/proof/raw/nayan.xml -
+[32m============================== [32m[1m35 passed[0m[32m in 9.80s[0m[32m ==============================[0m

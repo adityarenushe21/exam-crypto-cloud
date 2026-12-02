@@ -6,6 +6,8 @@ This folder explains **every algorithm used in ExamVault**, one at a time.
 - Each file ends with a long **"HOW IT WORKS (detailed explanation)"** section: what the algorithm is, the steps inside it, why we chose it, how ExamVault uses it, and an example story.
 - Each file names the **real project code** that it explains, so you can go from the simple version to the full one.
 
+Every claim in these files is checked by 72 tests in [`extratest/test_extra_algorithms.py`](../extratest/test_extra_algorithms.py), and [`extratest/`](../extratest/README.md) compares each choice with its alternatives.
+
 The files are for learning and for the viva. The running system uses the real modules in `aditya/`, `nayan/`, `ansh/` and `harsh/`.
 
 ## Run them
