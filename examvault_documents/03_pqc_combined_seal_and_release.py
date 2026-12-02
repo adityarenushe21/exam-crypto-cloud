@@ -4,7 +4,7 @@
 #   2. Release: role, pinned signer, signature, fingerprint, release time, 3 of 5 custodians - first 'no' stops.
 #   3. The private key is unlocked last, only when every check passes (fail closed).
 #   4. Result in project: about 1.5 ms of post-quantum work per paper.
-# Run: python aliextra/03_pqc_combined_seal_and_release.py
+# Run: python examvault_documents/03_pqc_combined_seal_and_release.py
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # The full flow: seal a paper, then the six checks before release

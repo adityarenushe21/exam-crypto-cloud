@@ -4,7 +4,7 @@
 #   2. Time-of-day features removed so honest night work is not blamed (night false alarms 9.5 % -> 0.7 %).
 #   3. Explanation = exact feature contributions along each tree path.
 #   4. Result in project: recall 0.941.
-# Run: python aliextra/06_ml_random_forest.py
+# Run: python examvault_documents/06_ml_random_forest.py
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # Random Forest - learns attack patterns from examples, and says why

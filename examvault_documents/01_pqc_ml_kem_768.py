@@ -4,7 +4,7 @@
 #   2. Only the release private key can unlock it (decapsulate) - a wrong key gives a different secret.
 #   3. Why: papers copied today stay safe even from future quantum computers.
 #   4. Result in project: encapsulate 0.03 ms, decapsulate 0.05 ms.
-# Run: python aliextra/01_pqc_ml_kem_768.py
+# Run: python examvault_documents/01_pqc_ml_kem_768.py
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # ML-KEM-768 - the post-quantum "key wrapper"

@@ -4,7 +4,7 @@
 #   2. Verification accepts only the one pinned key; any edit or a different key is refused.
 #   3. Why: stops an insider from moving the release time or swapping the paper.
 #   4. Result in project: sign 1.14 ms, verify 0.29 ms.
-# Run: python aliextra/02_pqc_ml_dsa_65.py
+# Run: python examvault_documents/02_pqc_ml_dsa_65.py
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # ML-DSA-65 - the post-quantum digital signature (Aditya's "stamp")
