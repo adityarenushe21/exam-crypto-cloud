@@ -78,28 +78,26 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# A smart contract is a program saved on the blockchain. Once it is deployed,
-# nobody can change its code, not even the admin. So these rules cannot be
-# skipped by anyone.
+# What a smart contract is
+# - A program saved on the blockchain.
+# - Nobody can change its code after deploy. Not even admin.
 #
-# sealPaper (when Aditya uploads):
-# saves the paper's fingerprint, release time, the 5 custodians, and that 3 are
-# needed to release (2 to freeze). It refuses if the caller is not allowed, the
-# paper already exists, or the settings are wrong (time in the past, threshold
-# less than 2, and so on).
+# sealPaper (upload)
+# - Saves: fingerprint, release time, 5 custodians, need 3 to release, 2 to freeze.
+# - Refuses: wrong caller, paper exists, past time, threshold < 2.
 #
-# approveRelease (each custodian at exam time):
-# 1. the paper must be Sealed (not frozen or already released)
-# 2. it must be exam time -> otherwise TooEarly
-# 3. the caller must be one of the 5 custodians -> otherwise NotCustodian
-# 4. each custodian can vote once -> otherwise AlreadyVoted
-# When the 3rd vote comes in, the status becomes Released.
+# approveRelease (exam time) - checks
+# 1. Paper is Sealed (not frozen / released).
+# 2. Exam time reached -> else TooEarly.
+# 3. Caller is one of the 5 -> else NotCustodian.
+# 4. One vote each -> else AlreadyVoted.
+# - 3rd vote -> status = Released.
 #
-# The time used is the blockchain's own time, so changing the clock on a
-# laptop or server does not help.
+# Why 3 of 5
+# - No single person can release.
+# - Rohan must bribe 3 people.
+# - 2 can be absent and the exam still starts.
 #
-# Why 3 of 5? No single person can release. Rohan would have to bribe 3 people.
-# And if 2 custodians are absent, the exam can still start.
-#
-# Aditya's release code asks the contract for the status. Only "Released" is
-# accepted. Sealing one paper on our test chain cost 280,418 gas.
+# Notes
+# - Uses blockchain time, not a laptop clock.
+# - Sealing one paper cost 280,418 gas on our test chain.

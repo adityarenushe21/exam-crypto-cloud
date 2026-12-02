@@ -69,22 +69,26 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Idea: 2 points make a line, 3 points make a curve (parabola).
-# Hide the secret where a random curve crosses the y-axis. Give each of the 5
-# custodians one other point on that curve.
-# - With 3 points you can redraw the curve and read the secret.
-# - With only 2 points, every secret is still possible, so they learn nothing.
+# Idea
+# - 2 points make a line. 3 points make a curve.
+# - Hide the secret where a random curve crosses the y-axis.
+# - Give each custodian one point.
 #
-# Steps for each byte of the key:
-# 1. Split: pick a random curve f(x) = secret + a*x + b*x^2. Share i is f(i).
-# 2. Combine: with any 3 shares, use Lagrange's formula to find f(0) = secret.
+# Result
+# - Any 3 points -> rebuild the curve -> secret.
+# - Only 2 points -> every secret still possible -> learn nothing.
 #
-# The maths is done in GF(256) so every number stays one byte (0-255).
+# Steps (per byte)
+# 1. Split: f(x) = secret + a*x + b*x^2 (a, b random). Share i = f(i).
+# 2. Combine: any 3 shares -> Lagrange formula -> f(0) = secret.
 #
-# Where it fits: this is part of Harsh's ChronoSeal library, the future version.
-# In the running system the 3-of-5 rule is done by the smart contract (votes).
-# With Shamir, the custodians would also hold real pieces of the key, so not even
-# the server could open a paper without 3 of them.
+# Maths note
+# - Done in GF(256), so every value stays one byte.
 #
-# Example: Rohan bribes C4 and C5 and gets 2 shares. They tell him nothing. At
-# 10:00, C1, C2 and C3 put their shares together and get the key back.
+# Where it fits
+# - Harsh's ChronoSeal library (future version).
+# - Today: 3-of-5 is done by contract votes.
+# - Future: custodians hold real key pieces too.
+#
+# What the demo shows
+# - All 10 groups of 3 rebuild the key. 2 shares do not.

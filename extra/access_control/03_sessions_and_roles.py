@@ -76,23 +76,25 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Sessions:
-# After login (password + 6-digit code) the server gives the browser a long
-# random token. The browser sends it with every request.
-# - The token is 32 random bytes, impossible to guess.
-# - The server saves only the SHA-256 of the token, so a leaked server table is
-#   useless.
-# - 30 minutes without activity -> logged out.
-# - 8 hours in total -> logged out, even if active.
-# - Logout, or an admin restricting the account, ends it immediately.
+# Sessions
+# - After login, the browser gets a random token (32 bytes).
+# - Server saves only the SHA-256 of the token.
+# - 30 min idle -> logged out.
+# - 8 hours total -> logged out.
+# - Logout / admin restrict -> ends at once.
 #
-# Roles (who can do what):
-#   exam_authority  - uploads (seals) papers
-#   release_officer - releases papers at exam time
-#   admin           - manages users
-#   auditor         - can only read the logs
-# The person who uploads cannot release, and the admin cannot release either.
-# Anything else gets ROLE_NOT_ALLOWED, and it is written to the audit log.
+# Roles
+# - exam_authority -> upload (seal)
+# - release_officer -> release
+# - admin -> manage users
+# - auditor -> read logs only
 #
-# Example: Ayu goes for tea for 40 minutes and has to log in again. Rohan, who
-# is an exam authority, clicks Release and gets ROLE_NOT_ALLOWED.
+# Separation of duties
+# - Uploader cannot release.
+# - Admin cannot release.
+# - Wrong role -> ROLE_NOT_ALLOWED (logged, AI counts it).
+#
+# What the demo shows
+# - 10 min -> valid. 35 min idle -> expired.
+# - 8h20m -> expired. Logout -> rejected.
+# - Roles allowed / refused as above.

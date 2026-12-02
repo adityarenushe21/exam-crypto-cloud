@@ -107,25 +107,29 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Writing every log line on the blockchain costs gas (money) for each one. So we
-# put a batch of lines into a Merkle tree and save only the top hash (the root).
+# Problem
+# - Saving every log line on the blockchain = one transaction each = costly.
 #
-# 1. Hash every line. These are the leaves.
-# 2. Hash them in pairs: hash(A + B), hash(C + D) ...
-# 3. Keep pairing until only one hash is left. That is the root.
-# 4. Save the root on the blockchain with anchorBatch (one transaction).
+# Solution
+# - Put a batch of lines in a Merkle tree. Save only the root (1 transaction).
 #
-# If any line changes, its hash changes, and that change goes all the way up, so
-# the root becomes different. The root on the blockchain cannot be edited, so
-# any change is caught.
+# Steps
+# 1. Hash every line -> leaves.
+# 2. Hash pairs -> next level.
+# 3. Repeat until 1 hash -> root.
+# 4. Save root on the blockchain (anchorBatch).
 #
-# Proof: to show one line is in the batch, you only need the neighbour hash at
-# each level (3 hashes for 8 lines, about 9 for 500 lines), not the whole batch.
-# The smart contract can check this itself (verifyInclusion).
+# Why it works
+# - Change any line -> its hash changes -> root changes.
+# - Root on the chain cannot be edited -> change is caught.
 #
-# The contract also checks that batches follow each other with no gaps
-# (batch 1-8, then 9-16 ...), and only the "Anchorer" role can save them.
+# Proof for one line
+# - Only the neighbour hash at each level is needed.
+# - 8 lines -> 3 hashes. 500 lines -> about 9.
 #
-# Example: lines 1-8 are anchored at 10:15. At 11:00 Rohan edits line 5 on the
-# server to hide his early-release try. The root no longer matches the one on
-# the blockchain.
+# Contract extras
+# - Batches must follow each other (1-8, 9-16 ...).
+# - Only the "Anchorer" role can save.
+#
+# Note
+# - The Keccak-256 code at the top is Ethereum's hash written out. Not needed to understand the tree.

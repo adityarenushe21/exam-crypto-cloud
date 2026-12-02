@@ -78,26 +78,31 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Each event gets three scores:
-#   rules (0-100), Random Forest (0-100), Isolation Forest (0-65)
-# Final score = the biggest of the three.
+# Three scores per event
+# - Rules: 0-100
+# - Random Forest: 0-100
+# - Isolation Forest: 0-65
 #
-# Why the biggest and not the average? If the rules clearly see tampering
-# (score 80) but the other two say 0, the average would be about 27 and the
-# attack would be missed. With "biggest", any one detector can raise the alarm.
-# (In our comparison tests the average gave fewer false alarms, but missed a
-# few attacks, so we chose safety. See extratest/.)
+# Final score
+# - = the biggest of the three.
+# - Why: if rules see tampering (80) and the others say 0,
+#   an average (27) would miss it.
+# - Trade-off: more reviews (see extratest/ comparison 5).
 #
-#   70+ = HIGH    -> suggest blocking the account (an admin must agree)
-#   40+ = MEDIUM  -> ask an admin to review
-#   below = LOW   -> no alert
-# The AI never blocks anyone by itself.
+# Levels
+# - 70+ HIGH -> suggest blocking (admin decides).
+# - 40+ MEDIUM -> review.
+# - Below 40 -> no alert.
+# - AI never blocks anyone by itself.
 #
-# Grouping: one attack makes many events. Without grouping, Rohan's clicks would
-# give 6 separate alerts and admins would start ignoring them. So events from the
-# same person within 10 minutes go into one alert.
-# - If a new event is worse, the alert is upgraded (escalated), e.g. MEDIUM to HIGH.
-# - If it is a different kind of attack, a new alert is opened.
+# Grouping
+# - Same person, within 10 minutes -> one alert.
+# - Worse event -> alert upgraded (MEDIUM -> HIGH).
+# - Different attack type -> new alert.
 #
-# The watcher checks the audit log every 2 seconds, and HIGH alerts are also
-# saved on the blockchain (06_salted_risk_flags.py).
+# What the demo shows
+# - 6 risky events -> 3 alerts.
+#
+# Live
+# - Watcher checks the log every 2 s.
+# - HIGH alerts also go on the blockchain (file 06).

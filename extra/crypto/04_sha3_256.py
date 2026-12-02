@@ -29,25 +29,25 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# A hash turns any file into a short fixed-size code, like a fingerprint.
-# SHA3-256 always gives 32 bytes (64 hex letters).
+# What it is
+# - SHA3-256 = a hash = a fingerprint of a file.
+# - Always 32 bytes. NIST standard FIPS 202.
 #
-# - Same file  -> same fingerprint, every time.
-# - Change even one letter -> a completely different fingerprint
-#   (about half of the 256 bits change).
-# - You cannot get the file back from the fingerprint, and you cannot make a
-#   fake file with the same fingerprint.
+# Rules of a good hash
+# - Same file -> same fingerprint.
+# - One letter changed -> totally different fingerprint (about half the bits flip).
+# - Cannot go back from fingerprint to file.
 #
-# Hash is not encryption: there is no key and no way to undo it. It is only used
-# to check if something was changed.
+# Hash is not encryption
+# - No key. Cannot be undone. Only used to detect changes.
 #
-# In ExamVault the fingerprint of the encrypted file is saved in the signed
-# manifest and also on the blockchain. At release, the file is hashed again.
-# If it does not match, the release stops (CIPHERTEXT_DIGEST_MISMATCH).
+# Where we use it
+# - Fingerprint of the encrypted file -> saved in the signed manifest.
+# - Same fingerprint -> saved on the blockchain.
+# - At release: hash the file again and compare (check 3).
 #
-# SHA3 is the newest NIST hash standard (FIPS 202). It works differently from
-# the older SHA-256. Ethereum uses Keccak-256, which is almost the same as SHA3
-# but gives different output.
+# What the demo shows
+# - Real file matches. Rohan's fake file does not.
 #
-# Example: Rohan swaps the file in S3. The new file's fingerprint does not match
-# the one Aditya signed, so the system knows straight away.
+# Note
+# - Ethereum uses Keccak-256: very similar, but gives a different output.

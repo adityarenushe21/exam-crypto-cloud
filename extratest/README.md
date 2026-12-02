@@ -28,8 +28,8 @@ then run `python extratest/run_tests_with_proof.py --hardhat`.
 | Login and dashboard | Nayan | 35 | all pass |
 | Blockchain gateway | Harsh | 12 | all pass |
 | ChronoSeal library | Harsh | 7 | all pass |
-| The extra/ files | Team | 72 | all pass |
-| **Total** | | **278** | **278 pass** |
+| The extra/ files | Team | 73 | all pass |
+| **Total** | | **279** | **279 pass** |
 | Smart contracts on Hardhat | Harsh | 27 | needs Hardhat, see above |
 
 Note: on the machine that made the saved proof, npm could not download packages. So the 27 Hardhat

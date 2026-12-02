@@ -40,25 +40,24 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# When there is a HIGH alert, we save a record of it on the blockchain, so nobody
-# can quietly delete it later. But everyone can read the blockchain, and writing
-# "Rohan is a suspect" there forever would be unfair, especially if it was a
-# false alarm.
+# Goal
+# - Save HIGH alerts on the blockchain so nobody can delete them.
+# - But never put a name there (false alarms would shame people).
 #
-# So we only save:
-# - subject_hash: HMAC-SHA3 of "role:username" with a secret salt
-# - score: 0 to 100
-# - reason_hash: a hash of the alert details
-# - the hash of the log line that caused it
-# No names and no reasons in plain text.
+# What is saved
+# - subject_hash = HMAC-SHA3(secret salt, "role:username")
+# - score (0-100)
+# - reason_hash = hash of the alert details
+# - hash of the log line that caused it
 #
-# Why the salt? Without it, anyone could hash every staff name and see which one
-# matches. The salt is secret (32 random bytes kept on our server), so outsiders
-# cannot do that. The university, which has the salt, can still check a name if
-# there is an investigation.
+# Why the salt
+# - Without salt: anyone can hash every staff name and match it.
+# - With a secret 32-byte salt (kept on our server): outsiders cannot.
+# - University (has the salt) can still check a name in an investigation.
 #
-# The full alert stays in our private alert store. If someone edits it later,
-# its hash will not match the one on the blockchain.
+# Tamper check
+# - Full alert stays private.
+# - If someone edits it, its hash no longer matches the chain.
 #
-# If the blockchain is down, the alert is still saved locally and the flag is
-# marked as failed. Nothing crashes.
+# If blockchain is down
+# - Alert still saved locally. Flag marked failed. Nothing crashes.

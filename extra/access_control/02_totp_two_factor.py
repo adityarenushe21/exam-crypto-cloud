@@ -55,23 +55,27 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# A password alone can be guessed or stolen. TOTP adds a second step: a code
-# from the user's phone. Rohan would need both the password and the phone.
+# What it is
+# - TOTP = the 6-digit code from Google / Microsoft Authenticator.
+# - Standard: RFC 6238.
 #
-# Set-up: the server makes a random secret and shows it once as a QR code.
-# Ayu scans it with Google Authenticator. Now the phone and the server both
-# know the secret.
+# Why
+# - Password = something you know. Phone = something you have.
+# - Rohan needs both.
 #
-# Making a code:
-# 1. counter = current time / 30   (so it changes every 30 seconds)
-# 2. HMAC-SHA1(secret, counter)    -> 20 bytes
-# 3. pick 4 of those bytes, turn them into a number, keep the last 6 digits
-# The phone and the server do the same maths, so they get the same code
-# without talking to each other.
+# Set-up
+# - Server makes a random secret, shows it once as a QR code.
+# - Phone and server now share the secret.
 #
-# Extra rules in our code:
-# - Codes from 30 seconds before or after are accepted (phone clocks drift).
-# - A code can be used only once. If Rohan sees Ayu type it, he cannot reuse it.
-# - After 5 wrong tries the account locks (see 04_account_lockout.py).
+# Making a code
+# 1. counter = time / 30 (new code every 30 s)
+# 2. HMAC-SHA1(secret, counter)
+# 3. Take 4 bytes -> number -> last 6 digits
 #
-# This follows RFC 6238, the same standard all authenticator apps use.
+# Our extra rules
+# - Accept +/- 30 s (phone clock drift).
+# - Each code works only once (no replay).
+# - 5 wrong tries -> account locked.
+#
+# What the demo shows
+# - First use accepted. Reuse rejected. Old code rejected. Guess rejected.

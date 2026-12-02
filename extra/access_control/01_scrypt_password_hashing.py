@@ -53,22 +53,29 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# We never save the real password. We only save a scrypt hash of it.
+# Rule
+# - Never save the real password. Save only a scrypt hash.
 #
-# - When a user signs up, we make a random salt and run scrypt(password, salt).
-#   We save "scrypt$settings$salt$hash".
-# - When they log in, we run scrypt again on what they typed (same salt) and
-#   compare. compare_digest takes the same time whether the first byte or the
-#   last byte is wrong, so timing does not give anything away.
+# Sign-up
+# 1. Make a random 16-byte salt.
+# 2. scrypt(password, salt) -> hash.
+# 3. Save "scrypt$settings$salt$hash".
 #
-# Why scrypt and not just SHA-256? SHA-256 is very fast, so an attacker who
-# steals the file can try millions of guesses per second. scrypt is slow on
-# purpose and needs about 16 MB of memory per guess, so guessing becomes very
-# slow. The salt makes the same password look different for every user.
+# Login
+# 1. Read salt from the saved line.
+# 2. scrypt(typed password, salt).
+# 3. Compare with compare_digest (same time for every mismatch).
 #
-# Password rules (checked when a password is set):
-# at least 10 characters, not containing the username, not a common password,
-# and at least two kinds of characters.
+# Why scrypt, not SHA-256
+# - SHA-256 is fast -> millions of guesses per second.
+# - scrypt is slow + needs about 16 MB per guess.
+# - Salt -> same password looks different for each user.
 #
-# Also: if the username does not exist, the real code still runs scrypt on a
-# dummy hash, so Rohan cannot tell from the speed which usernames are real.
+# Password rules
+# - At least 10 characters.
+# - No username inside.
+# - Not a common password.
+# - At least 2 kinds of characters.
+#
+# Extra
+# - Unknown username still runs scrypt -> Rohan cannot tell which users exist.

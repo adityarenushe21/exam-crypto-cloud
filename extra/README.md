@@ -23,6 +23,8 @@ and Rohan is the attacker.
 
 The files are tested by `extratest/test_extra_algorithms.py`.
 
+What makes our project different, and where each part is in the code: [SIGNATURE_FEATURES.md](SIGNATURE_FEATURES.md).
+
 ## crypto/ (Aditya)
 
 | File | What it is |
@@ -35,6 +37,7 @@ The files are tested by `extratest/test_extra_algorithms.py`.
 | 06_scrypt_key_protection.py | scrypt: protects the key files with a passphrase |
 | 07_hybrid_seal_and_release.py | The full flow: seal, then the 6 checks before release |
 | 08_hash_chained_audit_log.py | Audit log that cannot be secretly edited |
+| 09_insider_with_real_key.py | Insider-proof: even the real signing key is not enough to cheat |
 
 ## access_control/ (Nayan)
 

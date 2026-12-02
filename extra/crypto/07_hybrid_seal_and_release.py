@@ -122,28 +122,34 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Sealing (when Aditya uploads):
-# 1. ML-KEM makes a secret and a capsule using the release public key.
-# 2. HKDF turns the secret into the AES key for this paper.
-# 3. AES-GCM encrypts the PDF.
-# 4. SHA3-256 makes the fingerprint of the encrypted file.
-# 5. All the details go into a manifest, which is signed with ML-DSA.
-# 6. The encrypted file and the manifest go to S3. The PDF and the key are
-#    never stored.
+# Seal (upload) - 6 steps
+# 1. ML-KEM -> secret + capsule
+# 2. HKDF -> AES key for this paper
+# 3. AES-GCM -> encrypted PDF
+# 4. SHA3-256 -> fingerprint
+# 5. ML-DSA -> sign the manifest
+# 6. Save encrypted file + manifest in S3. PDF and key are never saved.
 #
-# Release (when Ayu clicks Release), six checks in this order:
-# 1. Signer      - was it signed by our trusted key?
-# 2. Signature   - is the signature still valid (nothing edited)?
-# 3. Fingerprint - is the stored file the same file?
-# 4. Time        - is it exam time yet?
-# 5. Blockchain  - does the smart contract say "Released"?
-# 6. Custodians  - did at least 3 of the 5 custodians approve?
-# If any check fails, it stops there. The private key is only used after all
-# six pass. Easy way to remember: "Sign, Sign, Print, Time, Chain, Team".
+# Release - 6 checks (our "Six-Gate Release")
+# 1. Signer: signed by our trusted key?
+# 2. Signature: nothing edited?
+# 3. Fingerprint: same file?
+# 4. Time: exam time reached?
+# 5. Blockchain: contract says "Released"?
+# 6. Custodians: at least 3 of 5 approved?
 #
-# (In the real code, checks 5 and 6 are one call to the smart contract, because
-# the contract only says Released after 3 approvals. Here they are separate so
-# you can see both.)
+# Rules
+# - First failed check stops everything.
+# - Private key is used only after all 6 pass.
+# - Mnemonic: "Sign, Sign, Print, Time, Chain, Team".
 #
-# Running this file shows each attack getting stopped at its check, and the
-# correct release at 10:01 giving back the paper.
+# What the demo shows
+# - 09:40 -> stopped at check 4.
+# - No approvals -> check 5.
+# - Swapped file -> check 3.
+# - Edited time -> check 2.
+# - Rohan's key -> check 1.
+# - 10:01 with 3 approvals -> paper opens.
+#
+# Note
+# - In the real code, checks 5 and 6 are one contract call.

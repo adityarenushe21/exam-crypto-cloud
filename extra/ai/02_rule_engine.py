@@ -59,29 +59,29 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# These are plain rules, like a checklist. Each one looks at the 18 numbers from
-# 01_feature_extraction.py and adds points if something suspicious happened.
+# What it is
+# - 8 simple rules. Each adds points if something suspicious happens.
 #
-#   Rule                    Points  When it fires
-#   INTEGRITY_FAILURE       80      a signature/fingerprint/decryption check failed (tampering)
-#   AUTH_FAILURE_BURST      75      8 or more failed logins in 10 minutes
-#   EARLY_RELEASE_PROBING   75      4 or more release tries before exam time in 1 hour
-#   BLOCKED_PAPER_ACCESS    70      2 or more tries on a frozen paper or by a blocked user
-#   ROLE_PROBING            70      3 or more actions outside the person's role in 1 hour
-#   OFF_HOURS_BULK_ACCESS   65      at night (before 8 am / after 8 pm) AND 5+ different papers
-#   HIGH_REQUEST_RATE       45      15 or more requests in 10 minutes
-#   REPEATED_DENIALS        40      3 or more denied requests in 10 minutes
+# The 8 rules
+# - INTEGRITY_FAILURE (80): file / manifest tampering.
+# - AUTH_FAILURE_BURST (75): 8+ failed logins in 10 min.
+# - EARLY_RELEASE_PROBING (75): 4+ early release tries in 1 hour.
+# - BLOCKED_PAPER_ACCESS (70): 2+ tries on a frozen paper / blocked user.
+# - ROLE_PROBING (70): 3+ actions outside role in 1 hour.
+# - OFF_HOURS_BULK_ACCESS (65): night AND 5+ different papers.
+# - HIGH_REQUEST_RATE (45): 15+ requests in 10 min.
+# - REPEATED_DENIALS (40): 3+ denied in 10 min.
 #
-# Score = points of the strongest rule + 5 for every other rule that also fired
-# (maximum 100).
-#   70 or more = HIGH     40 to 69 = MEDIUM     below 40 = LOW (no alert)
+# Score
+# - Strongest rule + 5 for each extra rule (max 100).
+# - 70+ = HIGH. 40-69 = MEDIUM. Below 40 = LOW.
 #
-# Why rules? They are easy to explain. The admin sees exactly why an alert came
-# ("4 early release tries in 1 hour"), and they work from day one with no
-# training.
+# Why rules
+# - Easy to explain. Work from day one. No training.
 #
-# Working late is not a crime: the night rule only fires with night AND many
-# different papers. Ayu checking one paper at 10 pm scores 0.
+# Fairness
+# - Working late alone = 0 points.
+# - Night rule needs night AND many papers.
 #
-# The numbers (8, 4, 3 ...) are our chosen starting values. A real university
-# would adjust them using its own logs.
+# Note
+# - Numbers are our starting values. A real university would tune them.

@@ -43,24 +43,23 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# The private keys are saved as files. If Rohan copies the keys folder, he still
-# needs the passphrase to use them.
+# What it is
+# - scrypt = makes a passphrase into a strong key, slowly on purpose.
+# - Standard: RFC 7914.
 #
-# But people choose weak passphrases, and a computer can try millions of guesses
-# per second. scrypt fixes this by making every guess slow (tens of
-# milliseconds) and memory hungry (about 32 MB each). For us it runs once at
-# start-up. For Rohan, trying millions of guesses becomes impossible.
+# Why we need it
+# - Private keys are saved as files.
+# - If Rohan copies the files, he still needs the passphrase.
+# - scrypt makes every guess slow (tens of ms) and memory-heavy (about 32 MB).
 #
-# The salt is 16 random bytes saved next to the keys. It makes sure two people
-# with the same passphrase still get different keys.
+# Steps
+# 1. passphrase + 16-byte random salt -> scrypt -> strong password.
+# 2. That password encrypts the key file (AES-256, PKCS#8).
 #
-# Steps in the project:
-# 1. passphrase + salt -> scrypt -> strong password
-# 2. that password encrypts the private key file (PKCS#8, AES-256)
+# What the demo shows
+# - Right passphrase -> key unlocked.
+# - Wrong passphrase -> refused.
 #
-# Note: for the demo, start.sh saves the passphrase in .examvault/passphrase so
-# you do not have to type it. In a real system it would be typed in or kept in
-# AWS KMS.
-#
-# Nayan's login code also uses scrypt, but for user passwords
-# (see extra/access_control/01_scrypt_password_hashing.py).
+# Note
+# - Demo saves the passphrase in .examvault/passphrase (for convenience).
+# - Real use: type it in, or keep keys in AWS KMS.

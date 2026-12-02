@@ -61,29 +61,30 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# A Random Forest learns from labelled examples (normal = 0, attack = 1) and then
-# gives the chance that a new event is an attack.
+# What it is
+# - Learns from labelled examples (normal / attack).
+# - Gives the chance that an event is an attack.
 #
-# One decision tree is like a flowchart of yes/no questions it learned, e.g.
-# "early release tries >= 4?" -> yes -> "denied clicks >= 3?" -> yes -> attack.
-# One tree alone memorises its training data, so we use 200 trees, each trained
-# on a random part of the data, and take the average vote.
-# Settings: 200 trees, max 8 questions deep, attacks given extra weight because
-# they are rare.
+# How
+# - One tree = a flowchart of yes/no questions.
+# - One tree memorises -> so we use 200 trees and average.
+# - Max 8 questions deep. Attacks get extra weight (they are rare).
 #
-# Explaining the answer: we follow the event down each tree and see which
-# question pushed the answer towards "attack". Adding these up gives the exact
-# probability. The alert shows the top 3 reasons, e.g. "early_release_1h = 5".
+# Explaining the answer
+# - Follow the event down each tree.
+# - See which question pushed it towards "attack".
+# - Alert shows top 3 reasons, e.g. early_release_1h = 5.
 #
-# The night-worker problem (a real finding in our project):
-# The first model could see the time of day. In the old training data the only
-# night activity was attacks, so it learned "night = attack" and flagged staff
-# working late. We fixed it in two ways:
-# 1. added honest night-time work to the normal training data
-# 2. removed the time features from this model
-# Night false alarms dropped from 9.5% to 0.7%. Daytime false alarms went up a
-# little (1.1% to 2.2%). The demo shows the same effect on simple fake data.
+# Night-worker problem (our finding)
+# - Old model saw the time of day.
+# - Old data: only attacks happened at night.
+# - So it learned "night = attack" -> flagged late workers.
 #
-# All our training data is synthetic (made up), because real attack logs from a
-# university are not available. So the numbers show the method works, not
-# real-world accuracy.
+# Fix
+# 1. Added normal night work to training data.
+# 2. Removed time features from this model.
+# - Night false alarms: 9.5% -> 0.7%.
+# - Day false alarms: 1.1% -> 2.2% (small cost).
+#
+# Limit
+# - Training data is synthetic (made up). Shows the method, not real-world accuracy.

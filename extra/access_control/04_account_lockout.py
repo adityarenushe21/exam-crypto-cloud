@@ -51,22 +51,24 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Every wrong password (or wrong 6-digit code) is remembered with its time.
-# We only count the ones from the last 15 minutes. When there are 5, the account
-# is locked for 15 minutes. While locked, even the correct password is refused,
-# so Rohan cannot keep guessing.
+# Rule
+# - 5 wrong tries in 15 minutes -> locked for 15 minutes.
 #
-# Why not lock forever? Then Rohan could lock every officer out on exam morning
-# just by typing wrong passwords. 15 minutes is enough to slow guessing down a
-# lot, and real users get back in on their own.
+# Steps
+# 1. Every wrong password / wrong code is saved with its time.
+# 2. Only the last 15 minutes are counted.
+# 3. At 5 -> lock for 15 minutes.
+# 4. While locked, even the right password is refused.
+# 5. Correct login -> counter reset.
 #
-# Note: someone guessing very slowly (one try every 4 minutes) never hits 5 in
-# 15 minutes. But that is only about 360 guesses a day, which is useless against
-# a 10-character password plus a TOTP code, and every failure is still logged
-# for the AI.
+# Why not lock forever
+# - Rohan could lock every officer out on exam day.
+# - 15 minutes slows guessing but users recover alone.
 #
-# Restriction is different: an admin blocks an account, usually after checking
-# an AI alert. It is a human decision and every restrict/unrestrict is recorded
-# with who did it and why.
+# Limit (stated openly)
+# - Very slow guessing (1 try / 4 min) never reaches 5.
+# - But that is only about 360 tries a day -> useless vs password + TOTP.
 #
-# Every failed login also goes into the audit log, where the AI counts them.
+# Restriction (different)
+# - Admin blocks an account (after an AI alert).
+# - Human decision, recorded with who and why.

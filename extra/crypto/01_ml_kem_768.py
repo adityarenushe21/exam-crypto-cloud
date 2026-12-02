@@ -33,22 +33,25 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# The PDF is locked with AES (a normal fast lock). The problem is: how do we give
-# the AES key to the release side safely? ML-KEM solves that.
+# What it is
+# - ML-KEM-768 = a way to send a secret key safely using a public key.
+# - NIST standard FIPS 203 (2024). Earlier name: Kyber.
+# - "768" = the security level.
 #
-# 1. Ayu's side makes two keys: a public key (anyone can see it) and a private
-#    key (kept secret).
-# 2. When Aditya uploads a paper, the system uses the public key to make a
-#    random 32-byte secret and a "capsule" (1,088 bytes) that hides it.
-# 3. The capsule is saved with the paper. The secret is used to make the AES key.
-# 4. Only the private key can open the capsule and get the same secret back.
-#    A wrong key just gives a random useless value.
+# Why we need it
+# - AES needs a key. ML-KEM is how that key reaches the release side safely.
+# - RSA can be broken by a future quantum computer. ML-KEM cannot (lattice maths).
 #
-# Why ML-KEM and not RSA?
-# RSA can be broken by a big quantum computer in future. Someone could copy our
-# encrypted papers today and open them later ("harvest now, decrypt later").
-# ML-KEM is based on lattice maths, which quantum computers cannot break easily.
-# It is a NIST standard (FIPS 203, 2024). "768" is the security level.
+# Steps
+# 1. Ayu's side makes a public key and a private key.
+# 2. Aditya's side uses the public key -> gets a 32-byte secret + a 1,088-byte capsule.
+# 3. The capsule is saved with the paper. The secret goes to HKDF (file 02).
+# 4. At exam time the private key opens the capsule -> same secret.
 #
-# Example: Aditya puts the paper's key in a box that only Ayu's key can open.
-# Rohan steals the box from S3, but without Ayu's private key it is useless.
+# What the demo shows
+# - Right private key -> same secret (True).
+# - Rohan's key -> a different, useless value (False).
+#
+# Example
+# - The paper key is in a box. Only Ayu's private key opens the box.
+# - Rohan copies the box from S3 and waits for a quantum computer. Still useless.

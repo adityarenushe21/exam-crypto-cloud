@@ -194,6 +194,15 @@ class TestHybridPipeline:
             m.release(**args)
 
 
+class TestInsider:
+    def test_real_key_is_not_enough(self):
+        out = run_main(load("crypto/09_insider_with_real_key.py"))
+        lines = out.splitlines()
+        assert "REFUSED" in lines[0] and "check 5" in lines[0]
+        assert "REFUSED" in lines[1] and "check 5" in lines[1]
+        assert "RELEASED" in lines[2]
+
+
 class TestAuditChain:
     def test_edit_delete_and_rebuild_all_detected(self):
         out = run_main(load("crypto/08_hash_chained_audit_log.py"))

@@ -40,23 +40,27 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# AES is the standard encryption used everywhere (banks, WhatsApp, HTTPS).
-# The same key locks and unlocks. We use a 256-bit key.
+# What it is
+# - AES-256 = the standard fast encryption (same key locks and unlocks).
+# - GCM = adds a 16-byte tag that works like a tamper seal.
 #
-# GCM mode adds a 16-byte "tag", like a tamper seal. When opening, the tag is
-# checked first. If even one bit of the file was changed, it refuses to open
-# instead of giving a wrong paper.
+# Why we need it
+# - It encrypts the actual PDF, fast, any size.
+# - The tag catches any change, so a wrong paper is never given out.
 #
-# Two small helpers:
-# - Nonce: a new random 12-byte number for every encryption, so the same paper
-#   never looks the same twice.
-# - AAD: extra info (paper ID, version, exam ID, release time) that is not
-#   secret but is protected by the tag. If Rohan changes the release time, the
-#   paper will not open.
+# Two helpers
+# - Nonce: 12 random bytes, new every time.
+# - AAD: paper ID, version, exam ID, release time. Not secret, but sealed by the tag.
 #
-# Why 256-bit? A quantum computer could make brute force faster (Grover's
-# algorithm), roughly halving the strength. 256 bits becomes about 128, which is
-# still impossible to break. 128-bit AES would drop to about 64, which is weak.
+# What the demo shows
+# - Correct key -> opened.
+# - 1 bit changed -> REFUSED.
+# - Release time edited -> REFUSED.
+# - Wrong key -> REFUSED.
 #
-# Example: the PDF goes into a safe with a seal on the door. The label on the
-# door ("CS301, opens 10:00") is part of the seal, so it cannot be changed.
+# Why 256-bit
+# - A quantum computer roughly halves AES strength (Grover).
+# - 256 -> about 128 bits = still safe. 128 -> about 64 = weak.
+#
+# Example
+# - PDF in a safe. Label "CS301, opens 10:00" is part of the seal.

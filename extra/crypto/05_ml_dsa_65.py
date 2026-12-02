@@ -56,27 +56,29 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# A digital signature proves two things:
-# 1. Who made the data (only the private key can sign).
-# 2. Nobody changed it after signing.
-# Anyone can check a signature with the public key.
+# What it is
+# - ML-DSA-65 = a post-quantum digital signature ("Aditya's stamp").
+# - NIST standard FIPS 204 (2024). Earlier name: Dilithium.
 #
-# Hash vs signature: anyone can make a new hash of an edited file. But only
-# Aditya can make a valid signature, because only he has the private key.
+# What a signature proves
+# - Who made it (only the private key can sign).
+# - Nothing was changed after signing.
 #
-# What gets signed: the manifest, a small record saved next to each paper with
-# the paper ID, release time, fingerprint and other details. If Rohan changes
-# "10:00" to "09:00", the signature does not match any more.
+# Hash vs signature
+# - Anyone can hash an edited file again.
+# - Only Aditya can sign. So a signature proves the author.
 #
-# Pinned signer: Rohan could make his own key and sign a fake manifest. So the
-# release side only trusts one known key (we compare the key ID). Rohan's key
-# is not that one, so it is refused (UNTRUSTED_SIGNER).
+# What we sign
+# - The manifest (paper ID, release time, fingerprint ...).
+# - Every audit log line (with a separate audit key).
 #
-# Context label: the signature is tied to the label "manifest". A signature made
-# for a manifest cannot be reused for something else.
+# Extra protections
+# - Pinned signer: only one known key is trusted.
+# - Context label: a manifest signature cannot be reused elsewhere.
 #
-# Why ML-DSA? RSA and ECDSA signatures could be faked by a future quantum
-# computer. ML-DSA (NIST FIPS 204, 2024) is based on lattice maths and is safe.
-# The cost is size: a signature is 3,309 bytes.
+# What the demo shows
+# - Original -> VALID. Time edited -> INVALID.
+# - Rohan's own key -> not trusted, INVALID.
 #
-# Example: it is like Aditya's official stamp on the label of the box.
+# Cost
+# - Signature = 3,309 bytes (bigger than RSA). Speed is fine.

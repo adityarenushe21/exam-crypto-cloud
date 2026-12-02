@@ -102,29 +102,27 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Sometimes plans change before an exam: a leak rumour, a wrong paper, the exam
-# is postponed, or a custodian leaves. These changes must be possible, but no
-# single person should be able to make them.
+# Why
+# - Leak rumour, wrong paper, exam moved, custodian leaves.
+# - Changes must be possible, but never by one person.
 #
-# Actions custodians can vote on:
-#   Freeze          - stop all releases now                  needs 2 of 5
-#   Unfreeze        - back to normal                         needs 3 of 5
-#   Reschedule      - move the exam time, only LATER         needs 3 of 5
-#   Revoke          - replace the paper with a new one       needs 3 of 5
-#   RotateCustodian - swap one custodian for another         needs 3 of 5
-#   MarkCompromised - after release, record a confirmed leak needs 3 of 5
+# Actions and votes needed
+# - Freeze -> 2 of 5
+# - Unfreeze -> 3 of 5
+# - Reschedule (later only) -> 3 of 5
+# - Revoke (replace paper) -> 3 of 5
+# - RotateCustodian -> 3 of 5
+# - MarkCompromised -> 3 of 5
 #
-# Easy to stop, hard to undo: freezing needs only 2, so a leak can be stopped
-# fast even if most custodians are not reachable. Undoing needs 3.
+# Rule
+# - Easy to stop (2). Hard to undo (3).
 #
-# How a vote works:
-# 1. A custodian proposes an action (their own vote counts).
-# 2. Others vote. Each person can vote once.
-# 3. When enough votes come in, the action happens.
-# 4. Proposals expire after a set time, so old half-done votes cannot be
-#    finished weeks later.
-# 5. After every action the paper's "round" goes up, which cancels any other
-#    open proposals and half-done approvals.
+# Steps
+# 1. A custodian proposes (own vote counts).
+# 2. Others vote, once each.
+# 3. Enough votes -> action happens.
+# 4. Proposals expire.
+# 5. After any action, old open proposals become invalid.
 #
-# A frozen paper shows as BLOCKED on the dashboard and the release code refuses
-# it (CHAIN_PAPER_BLOCKED).
+# On the dashboard
+# - Frozen paper shows BLOCKED. Release is refused.

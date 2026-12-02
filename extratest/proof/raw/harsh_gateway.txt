@@ -5,73 +5,73 @@ TAP version 13
 # Subtest: ids match ethers.id() / keccak256(utf8) convention
 ok 1 - ids match ethers.id() / keccak256(utf8) convention
   ---
-  duration_ms: 3.059658
+  duration_ms: 3.163693
   type: 'test'
   ...
 # Subtest: single-variant manifest root equals the variant leaf and verifies with an empty proof
 ok 2 - single-variant manifest root equals the variant leaf and verifies with an empty proof
   ---
-  duration_ms: 3.391989
+  duration_ms: 4.716259
   type: 'test'
   ...
 # Subtest: seal maps the record onto SealParams exactly
 ok 3 - seal maps the record onto SealParams exactly
   ---
-  duration_ms: 3.754372
+  duration_ms: 4.748403
   type: 'test'
   ...
 # Subtest: seal input validation
 ok 4 - seal input validation
   ---
-  duration_ms: 1.790265
+  duration_ms: 1.413386
   type: 'test'
   ...
 # Subtest: duplicate seal -> 409 PaperExists; past release time -> 400 BadParam
 ok 5 - duplicate seal -> 409 PaperExists; past release time -> 400 BadParam
   ---
-  duration_ms: 3.546965
+  duration_ms: 7.169289
   type: 'test'
   ...
 # Subtest: status: unknown 404, SEALED -> RELEASED only after time and 3 custodians
 ok 6 - status: unknown 404, SEALED -> RELEASED only after time and 3 custodians
   ---
-  duration_ms: 2.876979
+  duration_ms: 4.744008
   type: 'test'
   ...
 # Subtest: frozen status is reported
 ok 7 - frozen status is reported
   ---
-  duration_ms: 1.953227
+  duration_ms: 2.285465
   type: 'test'
   ...
 # Subtest: audit anchoring: contiguous batches, inclusion proofs, gap rejected
 ok 8 - audit anchoring: contiguous batches, inclusion proofs, gap rejected
   ---
-  duration_ms: 4.380676
+  duration_ms: 6.453194
   type: 'test'
   ...
 # Subtest: risk flag: validated, recorded, indexed
 ok 9 - risk flag: validated, recorded, indexed
   ---
-  duration_ms: 0.735511
+  duration_ms: 1.038323
   type: 'test'
   ...
 # Subtest: unknown route 404, contract failure never leaks internals
 ok 10 - unknown route 404, contract failure never leaks internals
   ---
-  duration_ms: 1.54417
+  duration_ms: 2.410882
   type: 'test'
   ...
 # Subtest: HTTP layer: JSON in/out, invalid JSON -> 400
 ok 11 - HTTP layer: JSON in/out, invalid JSON -> 400
   ---
-  duration_ms: 71.424386
+  duration_ms: 93.348133
   type: 'test'
   ...
 # Subtest: dev custodians (local chain demo): refused before time, 3 votes release after time; off by default
 ok 12 - dev custodians (local chain demo): refused before time, 3 votes release after time; off by default
   ---
-  duration_ms: 5.771303
+  duration_ms: 4.962247
   type: 'test'
   ...
 1..12
@@ -82,4 +82,4 @@ ok 12 - dev custodians (local chain demo): refused before time, 3 votes release 
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 252.869519
+# duration_ms 347.091786

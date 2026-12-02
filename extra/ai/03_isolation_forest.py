@@ -32,25 +32,25 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# This model is trained only on normal behaviour. Nobody has to give it examples
-# of attacks, which is useful because real attacks are rare and new ones look
-# different from old ones.
+# What it is
+# - Finds "unusual" behaviour.
+# - Trained only on normal behaviour. No attack examples needed.
 #
-# The idea: an unusual point is easy to separate from the crowd.
-# Each tree keeps cutting the data at random places (random feature, random
-# value). A normal event sits inside a big crowd, so it takes many cuts to get
-# it alone. An unusual event (like 20 clicks in a few seconds) gets separated
-# after only a few cuts. Fewer cuts = more unusual.
+# Idea
+# - Trees cut the data at random places.
+# - Normal event = in a crowd = many cuts to isolate.
+# - Unusual event = far away = few cuts.
+# - Fewer cuts = more unusual.
 #
-# We use 300 trees and take the average. The result is turned into a score from
-# 0 to 65:
-# - 0 for anything up to the 97th percentile of normal behaviour
-# - 65 for the most extreme cases
+# Our settings
+# - 300 trees.
+# - Score 0 to 65.
+# - 0 up to the 97th percentile of normal; 65 for the most extreme.
 #
-# Why only up to 65 (MEDIUM)? "Unusual" is not always "bad" (exam week, a new
-# officer). So this model can only ask for a review. It can never recommend
-# blocking someone on its own.
+# Why max 65 (MEDIUM)
+# - Unusual is not always bad (exam week, new staff).
+# - It can only ask for a review, never suggest blocking.
 #
-# It is the weakest of our three detectors when used alone (in the project's
-# test it missed all the tampering and night bulk attacks), which is exactly why
-# it is combined with the rules and the Random Forest.
+# Limit (stated openly)
+# - Weakest detector alone (missed tampering and night bulk attacks in our test).
+# - That is why it is combined with rules + Random Forest.

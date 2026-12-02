@@ -76,24 +76,25 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# The AI cannot read log lines, so every event is turned into 18 numbers that
-# describe what that person has been doing recently.
+# Why
+# - AI cannot read log lines. Each event becomes 18 numbers.
 #
-# Each person has their own history of the last hour. For every new event we count:
-# - in the last 10 minutes: how many requests, how many denied, how many failed,
-#   how many failed logins
-# - in the last 1 hour: how many "too early" release tries, tampering errors,
-#   role errors, blocked-paper tries, release requests, and different papers
-# - about time: the hour (IST), is it night (before 8 am or after 8 pm),
-#   is it a weekend, seconds since their last request
-# - about this event: is it a release, an upload, denied, failed
+# Per person, we count
+# - Last 10 min: requests, denied, failed, failed logins.
+# - Last 1 hour: too-early tries, tampering errors, role errors,
+#   blocked-paper tries, release requests, different papers.
+# - Time: hour, night (before 8 am / after 8 pm), weekend, seconds since last request.
+# - This event: release? upload? denied? failed?
 #
-# Only events seen so far are used (never future ones), so the same code works
-# for training and for live monitoring.
+# Rules
+# - Only past events used (never future ones).
+# - Same code for training and live use.
+# - Counts come from reason codes written by other modules.
+# - No passwords or paper content.
 #
-# The counts come from reason codes written by the other modules
-# (RELEASE_TIME_NOT_REACHED, LOGIN_FAILED, ROLE_NOT_ALLOWED ...), so the AI is
-# counting real facts, not guessing. No passwords or paper content are used.
+# What the demo shows
+# - Rohan clicks Release 5 times -> early_release_1h goes 1 to 5.
+# - Ayu's numbers are separate.
 #
-# These 18 numbers go to the rules (02), the Isolation Forest (03) and the
-# Random Forest (04).
+# Next
+# - These numbers go to rules (02), Isolation Forest (03), Random Forest (04).

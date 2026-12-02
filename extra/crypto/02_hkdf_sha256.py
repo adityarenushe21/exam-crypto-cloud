@@ -44,20 +44,26 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# HKDF takes a secret and makes a clean key out of it. It has two steps:
+# What it is
+# - HKDF = a "key maker". It turns a raw secret into a proper AES key.
+# - Uses HMAC-SHA256 inside. Standard: RFC 5869.
 #
-# 1. Extract: mix the secret with a random salt using HMAC-SHA256.
-# 2. Expand: mix again with a label ("info") to get the final 32-byte key.
+# Why we need it
+# - Each paper version gets its own key (the label has paper ID + version).
+# - Standards say: never use a raw secret directly as a key.
 #
-# (HMAC is a hash that needs a key. Without the key nobody can work out the result.)
+# Steps
+# 1. Extract: HMAC(salt, secret) -> a strong mixed value.
+# 2. Expand: HMAC(that value, label) -> the 32-byte AES key.
 #
-# Why not use the ML-KEM secret directly as the AES key?
-# - The label has the paper ID and version in it, so every paper version gets
-#   its own key. The CS301 v1 key can never be used for v2 or another paper.
-# - Standards say a raw secret should always go through a KDF first.
+# Inputs in ExamVault
+# - secret = 32 bytes from ML-KEM
+# - salt = 32 random bytes (saved in the manifest, not secret)
+# - label = "...paper_id=CS301|paper_version=1"
 #
-# At release time the same secret, salt and label give exactly the same key, so
-# the key itself is never stored anywhere.
+# What the demo shows
+# - Library result = hand-written result (same key).
+# - Version 2 gets a different key.
 #
-# Example: ML-KEM gives a raw piece of gold, HKDF stamps it into a coin that
-# says "CS301 version 1". That coin only fits that paper's lock.
+# Example
+# - ML-KEM gives raw gold. HKDF stamps it into a coin marked "CS301 v1".

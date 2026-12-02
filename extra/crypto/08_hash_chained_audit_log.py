@@ -75,22 +75,24 @@ if __name__ == "__main__":
 
 # How it works
 # ------------
-# Every action (upload, release, login, failed try...) writes one line in the
-# audit log. We want nobody, not even an admin, to be able to secretly change it.
+# Goal
+# - Nobody (not even admin) can secretly change the audit log.
 #
-# 1. Each line has a number (1, 2, 3...) - so a deleted line leaves a gap.
-# 2. Each line stores the hash of the line before it - so lines are chained.
-#    Change line 2 and its hash changes, so line 3 no longer matches.
-# 3. Each line's hash is signed with a separate ML-DSA "audit key" - so even if
-#    Rohan edits a line and recalculates all the hashes, the signatures will
-#    not match.
-# 4. Extra: batches of lines are also saved on the blockchain as one Merkle root
-#    (see extra/blockchain/01_merkle_tree_audit_anchoring.py).
+# 3 protections
+# 1. Line numbers 1, 2, 3 ... -> a deleted line leaves a gap.
+# 2. Each line stores the previous line's hash -> lines are chained.
+# 3. Each line is signed (ML-DSA audit key) -> rebuilt hashes still fail.
+# 4. Bonus: batches are saved on the blockchain as a Merkle root.
 #
-# Only safe fields go into the log (who, what, when, result). Passwords, keys
-# and the PDF never go in.
+# What goes in
+# - Who, what, when, result, reason.
+# - Never passwords, keys or the PDF.
 #
-# Ansh's AI reads this log to spot attacks, and Nayan's dashboard shows it.
+# What the demo shows
+# - Untouched log -> OK.
+# - Line edited -> hash mismatch.
+# - Line deleted -> missing event.
+# - Edited + hashes rebuilt -> bad signature.
 #
-# Example: Rohan tried to open CS301 at 09:40 (line 2, DENIED). Later he
-# deletes that line. The check immediately says "missing or reordered event".
+# Who uses it
+# - Ansh's AI reads it. Nayan's dashboard shows it.
