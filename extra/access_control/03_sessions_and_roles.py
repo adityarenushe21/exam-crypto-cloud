@@ -1,83 +1,72 @@
-# ExamVault capstone project | MIT World Peace University, Pune
-# Extra algorithm file: session tokens (hashed, idle + absolute timeout) and role-based access
-# Part of: access control and dashboard (Nayan D. Padghan)
-# Real project code: nayan/controlcenter/sessions.py, aditya/examcrypto/authz.py
-#
-# Run:  python extra/access_control/03_sessions_and_roles.py   (standard library only)
+# Staying logged in (sessions) and who is allowed to do what (roles)
+# Real code in the project: nayan/controlcenter/sessions.py, aditya/examcrypto/authz.py
+# Run: python extra/access_control/03_sessions_and_roles.py
 
 import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
 
-IDLE, ABSOLUTE = timedelta(minutes=30), timedelta(hours=8)
+IDLE = timedelta(minutes=30)
+MAX_TIME = timedelta(hours=8)
 
-# Who may do what (role-based access control, RBAC)
-ALLOWED_ROLES = {
+ALLOWED = {
     "seal": {"exam_authority"},
-    "verify": {"exam_authority", "release_officer", "admin", "auditor"},
     "release": {"release_officer"},
     "read_events": {"admin", "auditor"},
-    "anchor_events": {"admin"},
 }
 
 
-def _h(token: str) -> str:
+def h(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-class SessionManager:
+class Sessions:
     def __init__(self):
-        self.sessions = {}                       # SHA-256(token) -> session data
+        self.store = {}                         # we keep only the hash of each token
 
-    def create(self, username, role, now):
-        token = secrets.token_urlsafe(32)        # 256 random bits, given to the browser
-        self.sessions[_h(token)] = {"username": username, "role": role, "created": now, "seen": now}
+    def create(self, user, role, now):
+        token = secrets.token_urlsafe(32)
+        self.store[h(token)] = {"user": user, "role": role, "created": now, "seen": now}
         return token
 
-    def resolve(self, token, now):
-        s = self.sessions.get(_h(token or ""))
+    def check(self, token, now):
+        s = self.store.get(h(token))
         if not s:
             return None
-        if now - s["seen"] > IDLE or now - s["created"] > ABSOLUTE:
-            del self.sessions[_h(token)]
+        if now - s["seen"] > IDLE or now - s["created"] > MAX_TIME:
+            del self.store[h(token)]
             return None
-        s["seen"] = now                          # activity extends the idle timer
+        s["seen"] = now
         return s
 
-    def revoke(self, token):
-        self.sessions.pop(_h(token or ""), None)
+    def logout(self, token):
+        self.store.pop(h(token), None)
 
 
-def allowed(role, action) -> bool:
-    return role in ALLOWED_ROLES.get(action, set())
+def allowed(role, action):
+    return role in ALLOWED.get(action, set())
 
 
 def main():
     t0 = datetime(2026, 12, 10, 3, 0, tzinfo=timezone.utc)
-    sm = SessionManager()
-    token = sm.create("ayu", "release_officer", t0)
-    print("Token for browser    :", token)
-    print("Stored on server     :", list(sm.sessions)[0], "(only the SHA-256)")
+    s = Sessions()
+    token = s.create("ayu", "release_officer", t0)
+    print("After 10 min         :", "valid" if s.check(token, t0 + timedelta(minutes=10)) else "expired")
+    print("After 35 min idle    :", "valid" if s.check(token, t0 + timedelta(minutes=45)) else "expired (idle > 30 min)")
 
-    print("After 10 min         :", "valid" if sm.resolve(token, t0 + timedelta(minutes=10)) else "expired")
-    print("After 35 min idle    :", "valid" if sm.resolve(token, t0 + timedelta(minutes=45)) else
-          "expired (idle > 30 min)")
-
-    token2 = sm.create("ayu", "release_officer", t0)
+    token2 = s.create("ayu", "release_officer", t0)
     t = t0
-    for _ in range(20):                              # active every 25 minutes for 8+ hours
+    for _ in range(20):                      # active every 25 min for more than 8 hours
         t += timedelta(minutes=25)
-        alive = sm.resolve(token2, t)
+        alive = s.check(token2, t)
     print("Active for 8h20m     :", "valid" if alive else "expired (absolute limit 8 h)")
 
-    token3 = sm.create("ayu", "release_officer", t0)
-    sm.revoke(token3)
-    print("After logout         :", "valid" if sm.resolve(token3, t0) else "rejected")
-    print("Random guessed token :", "valid" if sm.resolve(secrets.token_urlsafe(32), t0) else "rejected")
-
+    token3 = s.create("ayu", "release_officer", t0)
+    s.logout(token3)
+    print("After logout         :", "valid" if s.check(token3, t0) else "rejected")
     print()
     for role, action in [("release_officer", "release"), ("exam_authority", "release"),
-                         ("admin", "release"), ("exam_authority", "seal"), ("auditor", "read_events")]:
+                         ("admin", "release"), ("exam_authority", "seal")]:
         print(f"{role:<16} -> {action:<12}:", "ALLOWED" if allowed(role, action) else "ROLE_NOT_ALLOWED")
 
 
@@ -85,42 +74,25 @@ if __name__ == "__main__":
     main()
 
 
-# =====================================================================================
-# HOW IT WORKS (detailed explanation)
-# =====================================================================================
+# How it works
+# ------------
+# Sessions:
+# After login (password + 6-digit code) the server gives the browser a long
+# random token. The browser sends it with every request.
+# - The token is 32 random bytes, impossible to guess.
+# - The server saves only the SHA-256 of the token, so a leaked server table is
+#   useless.
+# - 30 minutes without activity -> logged out.
+# - 8 hours in total -> logged out, even if active.
+# - Logout, or an admin restricting the account, ends it immediately.
 #
-# SESSIONS: STAYING LOGGED IN SAFELY
-#   After a successful login (password + TOTP) the server creates a session token and
-#   sends it to the browser. Every later request carries it in the Authorization header.
+# Roles (who can do what):
+#   exam_authority  - uploads (seals) papers
+#   release_officer - releases papers at exam time
+#   admin           - manages users
+#   auditor         - can only read the logs
+# The person who uploads cannot release, and the admin cannot release either.
+# Anything else gets ROLE_NOT_ALLOWED, and it is written to the audit log.
 #
-#   1. Unguessable: secrets.token_urlsafe(32) = 256 bits from the operating system's
-#      secure random generator. Guessing one is like guessing an AES-256 key.
-#   2. Stored as a hash: the server keeps only SHA-256(token). If the server's session
-#      table leaked, the attacker could not use those hashes as tokens. (A fast hash is
-#      fine here because the token is random, not a human password.)
-#   3. Idle timeout 30 minutes: forgotten open laptops get logged out.
-#   4. Absolute timeout 8 hours: even an active session must log in again, so a stolen
-#      token cannot live forever.
-#   5. Logout and admin "restrict" revoke tokens immediately.
-#
-# ROLE-BASED ACCESS CONTROL (RBAC)
-#   Every user has one role. Every action lists which roles may do it.
-#     exam_authority  - seals (uploads) papers
-#     release_officer - releases papers at exam time
-#     admin           - manages users, restrictions, anchoring
-#     auditor         - read-only: audit log and status
-#   Separation of duties: the person who UPLOADS a paper cannot RELEASE it, and the
-#   admin cannot release either. Any other request gets ROLE_NOT_ALLOWED, which is
-#   logged and counted by the AI (ROLE_PROBING rule after 3 in an hour).
-#
-# WEB HARDENING IN THE DASHBOARD (same module)
-#   Content-Security-Policy header (blocks injected scripts), and the browser keeps the
-#   token in sessionStorage for that one tab only (gone when the tab closes), never in
-#   localStorage. The server re-checks the role on every call: hiding a button in the
-#   page is NOT security.
-#
-# EXAMPLE STORY
-#   Ayu logs in at 09:30 and gets a token. She goes for tea and comes back at 10:05: the
-#   token expired (idle) and she logs in again. Rohan, logged in as an exam authority,
-#   clicks Release: ROLE_NOT_ALLOWED, and the attempt is in the audit log.
-# =====================================================================================
+# Example: Ayu goes for tea for 40 minutes and has to log in again. Rohan, who
+# is an exam authority, clicks Release and gets ROLE_NOT_ALLOWED.

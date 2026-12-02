@@ -125,14 +125,14 @@ detected if any of its events is flagged.
 
 ## D. Fairness: does the model blame people for working at night?
 
-{table(["Model", "False alarms on honest NIGHT events", "False alarms on honest DAY events", "Recall on attacks"],
+{table(["Model", "False alarms on normal NIGHT events", "False alarms on normal DAY events", "Recall on attacks"],
        rows_d, ["---", "---:", "---:", "---:"])}
 
-## E. Alert grouping (alert fatigue)
+## E. Alert grouping
 
 {table(["Measure", "Value"], rows_e, ["---", "---:"])}
 
-## What this shows (honest reading)
+## What this shows
 
 1. **The detectors complement each other** (tables A and B). The Isolation Forest is weak alone (it finds 0 of 6
    tampering and 0 of 6 off-hours episodes) but adds unlabelled "unusual" signals; the Random Forest finds the
@@ -150,11 +150,11 @@ detected if any of its events is flagged.
 4. **Threshold 40 (MEDIUM)** keeps recall high; raising it trades recall for fewer false alarms (table C). HIGH
    (70) only RECOMMENDS a restriction; a human approves it.
 5. **Fairness (table D):** with time-of-day inputs, the Random Forest wrongly flags
-   {rows_d[0][1]} of honest night events; without them, {rows_d[1][1]}. The price is a few more false alarms in the
+   {rows_d[0][1]} of normal night events; without them, {rows_d[1][1]}. The price is a few more false alarms in the
    daytime ({rows_d[0][2]} -> {rows_d[1][2]}). This reproduces, on the current data, the project's original
    finding (night false alarms 9.5 % -> 0.7 % on the older data set).
 6. **Grouping** turns {raw} flagged events into {len(alerts)} incidents for the admin.
-7. **Honest limit:** synthetic data, so all numbers are optimistic. They prove the pipeline works and compare the
+7. **Limit:** synthetic data, so all numbers are optimistic. They prove the pipeline works and compare the
    designs fairly on the same data; they are not a measure of real-world accuracy.
 """
     save("c5_ai_detectors_and_fusion", "Comparison 5: AI detectors, fusion methods, thresholds, fairness", body)

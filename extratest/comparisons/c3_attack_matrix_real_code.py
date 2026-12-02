@@ -215,7 +215,7 @@ same rules as Harsh's `ExamVault.sol`: time lock, 3-of-5 approvals, freeze). Pap
 
 - **{refused} of {len(ATTACKS) - 1} attacks refused, {leaked} leaked any plaintext.** The control row shows the
   same code does release the paper when everything is correct, so the refusals are not a broken system.
-- **Defence in depth:** the two insider rows assume Rohan has stolen the real authority signing key, so the
+- **More than one layer:** the two insider rows assume Rohan has stolen the real authority signing key, so the
   signature check passes. The blockchain record still stops him, because the on-chain fingerprint and release
   time were written when the paper was sealed and cannot be changed.
 - **Every refusal is logged** with its reason code in the hash-chained, ML-DSA-signed audit log, where the AI

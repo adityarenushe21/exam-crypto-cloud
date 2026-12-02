@@ -53,7 +53,7 @@ Most of these pairs contain check 5 or 6, which already have no backup for A7 an
 contain neither, only **3 Fingerprint + 7 AES-GCM tag**
 lets an attack through.
 
-## What this shows (honest reading of the tables)
+## What this shows
 
 1. **With all checks on, all 8 attacks are refused**, and the correct release still works (control).
 2. **The checks overlap on purpose.** Removing any ONE of checks 1, 2, 3, 4 or 7 still refuses all 8 attacks,

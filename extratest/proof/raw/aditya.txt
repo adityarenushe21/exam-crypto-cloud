@@ -130,4 +130,4 @@ tests/test_pipeline.py::CanonicalForm::test_key_order_does_not_change_signed_byt
 tests/test_pipeline.py::CanonicalForm::test_non_ascii_and_float_rejected [32mPASSED[0m[32m [100%][0m
 
 - generated xml file: ./extratest/proof/raw/aditya.xml -
-[32m============================= [32m[1m121 passed[0m[32m in 11.86s[0m[32m =============================[0m
+[32m============================= [32m[1m121 passed[0m[32m in 12.15s[0m[32m =============================[0m

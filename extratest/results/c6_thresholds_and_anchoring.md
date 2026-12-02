@@ -26,10 +26,10 @@ The simulated columns agree with the exact formula to within the expected random
 
 | Events | Write every event on-chain | Merkle batching (ours) | Transactions and gas saved | Proof that one event is included | Time to build the tree |
 | ---: | --- | --- | ---: | --- | ---: |
-| 10 | 10 transactions | 1 transaction | 90.0 % | 4 hashes = 128 bytes | 6 ms (pure-Python Keccak) |
+| 10 | 10 transactions | 1 transaction | 90.0 % | 4 hashes = 128 bytes | 7 ms (pure-Python Keccak) |
 | 100 | 100 transactions | 1 transaction | 99.0 % | 7 hashes = 224 bytes | 65 ms (pure-Python Keccak) |
-| 500 | 500 transactions | 1 transaction | 99.8 % | 9 hashes = 288 bytes | 353 ms (pure-Python Keccak) |
-| 1000 | 1000 transactions | 1 transaction | 99.9 % | 10 hashes = 320 bytes | 698 ms (pure-Python Keccak) |
+| 500 | 500 transactions | 1 transaction | 99.8 % | 9 hashes = 288 bytes | 330 ms (pure-Python Keccak) |
+| 1000 | 1000 transactions | 1 transaction | 99.9 % | 10 hashes = 320 bytes | 749 ms (pure-Python Keccak) |
 
 **Reading it:** `AuditAnchor.anchorBatch` stores a fixed-size record (root, previous root, first and last sequence
 number, time) whatever the batch size, so the gas of one batch is about the gas of one single-event anchor. Batching

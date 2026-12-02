@@ -1,7 +1,7 @@
 {
   "environment": {
-    "date_utc": "2026-12-02 03:09:07 UTC",
-    "git_commit": "e3b8344",
+    "date_utc": "2026-12-02 03:46:47 UTC",
+    "git_commit": "d788a71",
     "os": "Linux 6.18.44-fc-v1098",
     "machine": "x86_64",
     "python": "3.13.18",
@@ -18,70 +18,70 @@
       "title": "Post-quantum crypto, S3 storage, release service, API",
       "owner": "Aditya Renushe",
       "exit_code": 0,
-      "seconds": 12.21,
+      "seconds": 12.51,
       "cases": [
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_chain_continues_after_restart",
           "outcome": "PASS",
-          "seconds": 0.02
+          "seconds": 0.012
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_delete_detected",
           "outcome": "PASS",
-          "seconds": 0.013
+          "seconds": 0.005
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_edit_detected",
           "outcome": "PASS",
-          "seconds": 0.012
+          "seconds": 0.006
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_no_none_values_written",
           "outcome": "PASS",
-          "seconds": 0.009
+          "seconds": 0.006
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_recomputed_hash_still_needs_signature",
           "outcome": "PASS",
-          "seconds": 0.012
+          "seconds": 0.007
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_reorder_detected",
           "outcome": "PASS",
-          "seconds": 0.008
+          "seconds": 0.007
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_valid_chain",
           "outcome": "PASS",
-          "seconds": 0.011
+          "seconds": 0.009
         },
         {
           "file": "test_adapters",
           "group": "AuditChain",
           "name": "test_wrong_key",
           "outcome": "PASS",
-          "seconds": 0.012
+          "seconds": 0.009
         },
         {
           "file": "test_adapters",
           "group": "S3Adapter",
           "name": "test_demo_overwrite_is_an_unconditional_encrypted_put",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_adapters",
@@ -95,7 +95,7 @@
           "group": "S3Adapter",
           "name": "test_full_pipeline_on_fake_s3",
           "outcome": "PASS",
-          "seconds": 0.09
+          "seconds": 0.101
         },
         {
           "file": "test_adapters",
@@ -137,217 +137,217 @@
           "group": "GatewayClient",
           "name": "test_gateway_down",
           "outcome": "PASS",
-          "seconds": 0.014
+          "seconds": 0.048
         },
         {
           "file": "test_adapters",
           "group": "GatewayClient",
           "name": "test_info_and_demo_custodians",
           "outcome": "PASS",
-          "seconds": 0.005
+          "seconds": 0.006
         },
         {
           "file": "test_adapters",
           "group": "GatewayClient",
           "name": "test_seal_status_anchor_round_trip",
           "outcome": "PASS",
-          "seconds": 0.505
+          "seconds": 0.507
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_admin_cannot_release_403",
           "outcome": "PASS",
-          "seconds": 0.102
+          "seconds": 0.101
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_bad_token_401",
           "outcome": "PASS",
-          "seconds": 0.101
+          "seconds": 0.088
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_bad_version_param_400",
           "outcome": "PASS",
-          "seconds": 0.084
+          "seconds": 0.093
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_events_route_role_restricted",
           "outcome": "PASS",
-          "seconds": 0.088
+          "seconds": 0.08
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_health_needs_no_token",
           "outcome": "PASS",
-          "seconds": 0.08
+          "seconds": 0.079
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_manifest_route_has_no_secrets",
           "outcome": "PASS",
-          "seconds": 0.089
+          "seconds": 0.087
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_missing_file_400",
           "outcome": "PASS",
-          "seconds": 0.078
+          "seconds": 0.088
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_new_version_route",
           "outcome": "PASS",
-          "seconds": 0.091
+          "seconds": 0.097
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_no_token_401",
           "outcome": "PASS",
-          "seconds": 0.086
+          "seconds": 0.08
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_not_pdf_415",
           "outcome": "PASS",
-          "seconds": 0.094
+          "seconds": 0.084
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_release_early_423_then_200",
           "outcome": "PASS",
-          "seconds": 0.105
+          "seconds": 0.096
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_status_before_and_after_release_time",
           "outcome": "PASS",
-          "seconds": 0.092
+          "seconds": 0.093
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_student_cannot_upload_403",
           "outcome": "PASS",
-          "seconds": 0.082
+          "seconds": 0.084
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_tampered_ciphertext_shows_in_status_and_blocks_release",
           "outcome": "PASS",
-          "seconds": 0.088
+          "seconds": 0.095
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_tampered_manifest_shows_signature_invalid",
           "outcome": "PASS",
-          "seconds": 0.09
+          "seconds": 0.091
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_too_large_413",
           "outcome": "PASS",
-          "seconds": 0.117
+          "seconds": 0.118
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_unknown_paper_404",
           "outcome": "PASS",
-          "seconds": 0.08
+          "seconds": 0.082
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_unknown_route_404_json",
           "outcome": "PASS",
-          "seconds": 0.081
+          "seconds": 0.091
         },
         {
           "file": "test_api",
           "group": "Routes",
           "name": "test_upload_201_and_response_shape",
           "outcome": "PASS",
-          "seconds": 0.088
+          "seconds": 0.092
         },
         {
           "file": "test_api",
           "group": "EventsAndChain",
           "name": "test_anchor_record_matches_stored_ciphertext",
           "outcome": "PASS",
-          "seconds": 0.098
+          "seconds": 0.087
         },
         {
           "file": "test_api",
           "group": "EventsAndChain",
           "name": "test_chain_unavailable_upload_still_sealed_then_retry_anchor",
           "outcome": "PASS",
-          "seconds": 0.092
+          "seconds": 0.081
         },
         {
           "file": "test_api",
           "group": "EventsAndChain",
           "name": "test_error_bodies_never_contain_internal_details",
           "outcome": "PASS",
-          "seconds": 0.105
+          "seconds": 0.07
         },
         {
           "file": "test_api",
           "group": "EventsAndChain",
           "name": "test_every_request_emits_one_event_with_safe_fields_only",
           "outcome": "PASS",
-          "seconds": 0.097
+          "seconds": 0.088
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_chain_down_at_release_fails_closed",
           "outcome": "PASS",
-          "seconds": 0.091
+          "seconds": 0.09
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_chain_record_mismatch",
           "outcome": "PASS",
-          "seconds": 0.1
+          "seconds": 0.089
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_custodians_cannot_approve_early",
           "outcome": "PASS",
-          "seconds": 0.088
+          "seconds": 0.086
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_demo_route_absent_without_demo_mode",
           "outcome": "PASS",
-          "seconds": 0.088
+          "seconds": 0.115
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_frozen_paper_cannot_be_released_and_key_untouched",
           "outcome": "PASS",
-          "seconds": 0.094
+          "seconds": 0.124
         },
         {
           "file": "test_api",
@@ -361,315 +361,315 @@
           "group": "ChainAuthorization",
           "name": "test_revoked_and_compromised_block_release",
           "outcome": "PASS",
-          "seconds": 0.109
+          "seconds": 0.113
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_two_approvals_are_not_enough",
           "outcome": "PASS",
-          "seconds": 0.1
+          "seconds": 0.093
         },
         {
           "file": "test_api",
           "group": "ChainAuthorization",
           "name": "test_unregistered_paper_cannot_be_released",
           "outcome": "PASS",
-          "seconds": 0.098
+          "seconds": 0.091
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_demo_approve_before_release_time_is_refused",
           "outcome": "PASS",
-          "seconds": 0.104
+          "seconds": 0.092
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_demo_approve_needs_login_and_is_audited",
           "outcome": "PASS",
-          "seconds": 0.098
+          "seconds": 0.096
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_demo_status_needs_login",
           "outcome": "PASS",
-          "seconds": 0.086
+          "seconds": 0.079
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_new_custodians_route_and_votes_listed",
           "outcome": "PASS",
-          "seconds": 0.097
+          "seconds": 0.085
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_tampered_paper_still_shows_its_signed_details",
           "outcome": "PASS",
-          "seconds": 0.1
+          "seconds": 0.089
         },
         {
           "file": "test_api",
           "group": "DemoMode",
           "name": "test_tampering_demo_is_admin_only_and_blocks_release",
           "outcome": "PASS",
-          "seconds": 0.106
+          "seconds": 0.099
         },
         {
           "file": "test_api",
           "group": "Inspect",
           "name": "test_checks_follow_the_release_rules",
           "outcome": "PASS",
-          "seconds": 0.117
+          "seconds": 0.095
         },
         {
           "file": "test_api",
           "group": "Inspect",
           "name": "test_ciphertext_download_admin_auditor_only",
           "outcome": "PASS",
-          "seconds": 0.121
+          "seconds": 0.119
         },
         {
           "file": "test_api",
           "group": "Inspect",
           "name": "test_inspect_never_reveals_plaintext_and_is_audited",
           "outcome": "PASS",
-          "seconds": 0.108
+          "seconds": 0.091
         },
         {
           "file": "test_api",
           "group": "Inspect",
           "name": "test_roles_and_bad_ids",
           "outcome": "PASS",
-          "seconds": 0.105
+          "seconds": 0.093
         },
         {
           "file": "test_api",
           "group": "Inspect",
           "name": "test_tampering_shows_as_a_failed_integrity_check",
           "outcome": "PASS",
-          "seconds": 0.102
+          "seconds": 0.093
         },
         {
           "file": "test_api",
           "group": "AuditAnchoring",
           "name": "test_anchor_events_contiguous_batches",
           "outcome": "PASS",
-          "seconds": 0.103
+          "seconds": 0.124
         },
         {
           "file": "test_api",
           "group": "AuditAnchoring",
           "name": "test_only_admin_can_anchor",
           "outcome": "PASS",
-          "seconds": 0.083
+          "seconds": 0.116
         },
         {
           "file": "test_api",
           "group": "AuditAnchoring",
           "name": "test_verify_events_detects_tampering",
           "outcome": "PASS",
-          "seconds": 0.091
+          "seconds": 0.104
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_aad_text_inconsistent_with_fields",
           "outcome": "PASS",
-          "seconds": 0.072
+          "seconds": 0.105
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_ciphertext_moved_from_another_paper",
           "outcome": "PASS",
-          "seconds": 0.092
+          "seconds": 0.15
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_ciphertext_tag_changed_and_digest_resigned",
           "outcome": "PASS",
-          "seconds": 0.083
+          "seconds": 0.146
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_manifest_copied_to_another_version_slot",
           "outcome": "PASS",
-          "seconds": 0.073
+          "seconds": 0.124
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_nonce_changed_and_resigned",
           "outcome": "PASS",
-          "seconds": 0.083
+          "seconds": 0.073
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_release_time_moved_earlier_and_resigned",
           "outcome": "PASS",
-          "seconds": 0.083
+          "seconds": 0.073
         },
         {
           "file": "test_attacks_extra",
           "group": "InsiderAttacks",
           "name": "test_salt_changed_and_resigned",
           "outcome": "PASS",
-          "seconds": 0.082
+          "seconds": 0.072
         },
         {
           "file": "test_attacks_extra",
           "group": "TrustAndKeys",
           "name": "test_kem_and_signing_keys_are_different_key_types",
           "outcome": "PASS",
-          "seconds": 0.082
+          "seconds": 0.072
         },
         {
           "file": "test_attacks_extra",
           "group": "TrustAndKeys",
           "name": "test_lost_passphrase_means_no_release",
           "outcome": "PASS",
-          "seconds": 0.15
+          "seconds": 0.143
         },
         {
           "file": "test_attacks_extra",
           "group": "TrustAndKeys",
           "name": "test_verifier_trusts_a_different_authority",
           "outcome": "PASS",
-          "seconds": 0.156
+          "seconds": 0.144
         },
         {
           "file": "test_attacks_extra",
           "group": "Randomness",
           "name": "test_nonce_salt_and_kem_ciphertext_never_repeat",
           "outcome": "PASS",
-          "seconds": 0.141
+          "seconds": 0.145
         },
         {
           "file": "test_attacks_extra",
           "group": "CommandLine",
           "name": "test_cli_full_story",
           "outcome": "PASS",
-          "seconds": 1.694
+          "seconds": 1.792
         },
         {
           "file": "test_attacks_extra",
           "group": "CommandLine",
           "name": "test_cli_missing_input_file",
           "outcome": "PASS",
-          "seconds": 0.349
+          "seconds": 0.325
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_fresh_randomness_each_seal",
           "outcome": "PASS",
-          "seconds": 0.082
+          "seconds": 0.077
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_keys_persist_across_restart",
           "outcome": "PASS",
-          "seconds": 0.134
+          "seconds": 0.148
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_plaintext_never_stored",
           "outcome": "PASS",
-          "seconds": 0.079
+          "seconds": 0.102
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_release_exactly_at_release_time_allowed",
           "outcome": "PASS",
-          "seconds": 0.082
+          "seconds": 0.104
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_round_trip",
           "outcome": "PASS",
-          "seconds": 0.144
+          "seconds": 0.09
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_stored_digest_matches_ciphertext_bytes",
           "outcome": "PASS",
-          "seconds": 0.084
+          "seconds": 0.076
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_verify_without_decryption_key",
           "outcome": "PASS",
-          "seconds": 0.073
+          "seconds": 0.084
         },
         {
           "file": "test_pipeline",
           "group": "HappyPath",
           "name": "test_versioning",
           "outcome": "PASS",
-          "seconds": 0.071
+          "seconds": 0.081
         },
         {
           "file": "test_pipeline",
           "group": "AccessControl",
           "name": "test_release_before_time_never_touches_private_key",
           "outcome": "PASS",
-          "seconds": 0.075
+          "seconds": 0.076
         },
         {
           "file": "test_pipeline",
           "group": "AccessControl",
           "name": "test_wrong_passphrase",
           "outcome": "PASS",
-          "seconds": 0.161
+          "seconds": 0.153
         },
         {
           "file": "test_pipeline",
           "group": "AccessControl",
           "name": "test_wrong_recipient_key",
           "outcome": "PASS",
-          "seconds": 0.134
+          "seconds": 0.174
         },
         {
           "file": "test_pipeline",
           "group": "AccessControl",
           "name": "test_wrong_role_cannot_release",
           "outcome": "PASS",
-          "seconds": 0.067
+          "seconds": 0.077
         },
         {
           "file": "test_pipeline",
           "group": "AccessControl",
           "name": "test_wrong_role_cannot_seal",
           "outcome": "PASS",
-          "seconds": 0.07
+          "seconds": 0.076
         },
         {
           "file": "test_pipeline",
           "group": "Tampering",
           "name": "test_attacker_resigns_but_keeps_trusted_key_id",
           "outcome": "PASS",
-          "seconds": 0.069
+          "seconds": 0.079
         },
         {
           "file": "test_pipeline",
           "group": "Tampering",
           "name": "test_attacker_resigns_with_own_key",
           "outcome": "PASS",
-          "seconds": 0.098
+          "seconds": 0.08
         },
         {
           "file": "test_pipeline",
@@ -683,77 +683,77 @@
           "group": "Tampering",
           "name": "test_ciphertext_changed",
           "outcome": "PASS",
-          "seconds": 0.077
+          "seconds": 0.093
         },
         {
           "file": "test_pipeline",
           "group": "Tampering",
           "name": "test_file_swapped_and_digest_updated",
           "outcome": "PASS",
-          "seconds": 0.078
+          "seconds": 0.085
         },
         {
           "file": "test_pipeline",
           "group": "Tampering",
           "name": "test_release_time_moved_earlier",
           "outcome": "PASS",
-          "seconds": 0.08
+          "seconds": 0.078
         },
         {
           "file": "test_pipeline",
           "group": "Tampering",
           "name": "test_signature_bytes_flipped",
           "outcome": "PASS",
-          "seconds": 0.092
+          "seconds": 0.079
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_ciphertext_missing",
           "outcome": "PASS",
-          "seconds": 0.078
+          "seconds": 0.075
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_manifest_not_json",
           "outcome": "PASS",
-          "seconds": 0.073
+          "seconds": 0.077
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_missing_manifest_field",
           "outcome": "PASS",
-          "seconds": 0.074
+          "seconds": 0.073
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_path_traversal_id_rejected",
           "outcome": "PASS",
-          "seconds": 0.069
+          "seconds": 0.071
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_unknown_paper",
           "outcome": "PASS",
-          "seconds": 0.068
+          "seconds": 0.073
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_unsupported_algorithm_label",
           "outcome": "PASS",
-          "seconds": 0.076
+          "seconds": 0.075
         },
         {
           "file": "test_pipeline",
           "group": "MalformedData",
           "name": "test_unsupported_schema_version",
           "outcome": "PASS",
-          "seconds": 0.079
+          "seconds": 0.076
         },
         {
           "file": "test_pipeline",
@@ -767,21 +767,21 @@
           "group": "UploadValidation",
           "name": "test_bad_time_format",
           "outcome": "PASS",
-          "seconds": 0.07
+          "seconds": 0.071
         },
         {
           "file": "test_pipeline",
           "group": "UploadValidation",
           "name": "test_empty_file",
           "outcome": "PASS",
-          "seconds": 0.068
+          "seconds": 0.072
         },
         {
           "file": "test_pipeline",
           "group": "UploadValidation",
           "name": "test_new_version_of_unknown_paper",
           "outcome": "PASS",
-          "seconds": 0.07
+          "seconds": 0.075
         },
         {
           "file": "test_pipeline",
@@ -795,35 +795,35 @@
           "group": "UploadValidation",
           "name": "test_release_time_in_past",
           "outcome": "PASS",
-          "seconds": 0.071
+          "seconds": 0.098
         },
         {
           "file": "test_pipeline",
           "group": "UploadValidation",
           "name": "test_too_large",
           "outcome": "PASS",
-          "seconds": 0.077
+          "seconds": 0.1
         },
         {
           "file": "test_pipeline",
           "group": "KeysAndStorage",
           "name": "test_init_keys_refuses_overwrite",
           "outcome": "PASS",
-          "seconds": 0.07
+          "seconds": 0.069
         },
         {
           "file": "test_pipeline",
           "group": "KeysAndStorage",
           "name": "test_legacy_key_folder_still_loads",
           "outcome": "PASS",
-          "seconds": 0.073
+          "seconds": 0.063
         },
         {
           "file": "test_pipeline",
           "group": "KeysAndStorage",
           "name": "test_missing_keys",
           "outcome": "PASS",
-          "seconds": 0.077
+          "seconds": 0.073
         },
         {
           "file": "test_pipeline",
@@ -837,21 +837,21 @@
           "group": "KeysAndStorage",
           "name": "test_private_keys_are_encrypted_on_disk",
           "outcome": "PASS",
-          "seconds": 0.076
+          "seconds": 0.075
         },
         {
           "file": "test_pipeline",
           "group": "KeysAndStorage",
           "name": "test_short_passphrase_rejected",
           "outcome": "PASS",
-          "seconds": 0.07
+          "seconds": 0.077
         },
         {
           "file": "test_pipeline",
           "group": "KeysAndStorage",
           "name": "test_storage_is_write_once",
           "outcome": "PASS",
-          "seconds": 0.074
+          "seconds": 0.078
         },
         {
           "file": "test_pipeline",
@@ -876,14 +876,14 @@
       "title": "AI threat detection",
       "owner": "Ansh Sahni",
       "exit_code": 0,
-      "seconds": 26.35,
+      "seconds": 25.46,
       "cases": [
         {
           "file": "test_threatdetect",
           "group": "SyntheticData",
           "name": "test_deterministic_and_labelled",
           "outcome": "PASS",
-          "seconds": 0.024
+          "seconds": 0.022
         },
         {
           "file": "test_threatdetect",
@@ -904,14 +904,14 @@
           "group": "Features",
           "name": "test_no_look_ahead",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_threatdetect",
           "group": "Features",
           "name": "test_windows_and_counts",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_threatdetect",
@@ -939,21 +939,21 @@
           "group": "Model",
           "name": "test_anomaly_range_and_attack_ranking",
           "outcome": "PASS",
-          "seconds": 0.774
+          "seconds": 0.737
         },
         {
           "file": "test_threatdetect",
           "group": "Model",
           "name": "test_explanation_adds_up_exactly",
           "outcome": "PASS",
-          "seconds": 1.215
+          "seconds": 1.386
         },
         {
           "file": "test_threatdetect",
           "group": "Model",
           "name": "test_save_load_roundtrip_and_feature_guard",
           "outcome": "PASS",
-          "seconds": 0.195
+          "seconds": 0.224
         },
         {
           "file": "test_threatdetect",
@@ -967,7 +967,7 @@
           "group": "Scoring",
           "name": "test_auto_refresh_and_demo_actions_are_not_scored",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_threatdetect",
@@ -995,7 +995,7 @@
           "group": "Scoring",
           "name": "test_every_alert_explains_itself",
           "outcome": "PASS",
-          "seconds": 20.37
+          "seconds": 19.451
         },
         {
           "file": "test_threatdetect",
@@ -1009,7 +1009,7 @@
           "group": "Scoring",
           "name": "test_ordinary_night_logins_are_not_alerts",
           "outcome": "PASS",
-          "seconds": 0.077
+          "seconds": 0.067
         },
         {
           "file": "test_threatdetect",
@@ -1023,7 +1023,7 @@
           "group": "Scoring",
           "name": "test_suppression_folds_repeats_and_persists",
           "outcome": "PASS",
-          "seconds": 0.003
+          "seconds": 0.002
         },
         {
           "file": "test_threatdetect",
@@ -1044,7 +1044,7 @@
           "group": "ChainFlag",
           "name": "test_payload_and_gateway_call",
           "outcome": "PASS",
-          "seconds": 0.02
+          "seconds": 0.019
         },
         {
           "file": "test_threatdetect",
@@ -1065,14 +1065,14 @@
           "group": "WatcherOnRealExamcryptoLog",
           "name": "test_chain_compatible_and_alerts_flagged",
           "outcome": "PASS",
-          "seconds": 0.04
+          "seconds": 0.026
         },
         {
           "file": "test_threatdetect",
           "group": "WatcherOnRealExamcryptoLog",
           "name": "test_half_written_last_line_is_skipped_not_crashed",
           "outcome": "PASS",
-          "seconds": 0.004
+          "seconds": 0.002
         },
         {
           "file": "test_threatdetect",
@@ -1086,14 +1086,14 @@
           "group": "WatcherOnRealExamcryptoLog",
           "name": "test_tampered_log_raises_single_system_alert_and_stops",
           "outcome": "PASS",
-          "seconds": 0.007
+          "seconds": 0.003
         },
         {
           "file": "test_threatdetect",
           "group": "Evaluation",
           "name": "test_report_shape_and_complementarity",
           "outcome": "PASS",
-          "seconds": 1.845
+          "seconds": 1.635
         }
       ],
       "status": "PASS",
@@ -1104,21 +1104,21 @@
       "title": "Access control and dashboard",
       "owner": "Nayan D. Padghan",
       "exit_code": 0,
-      "seconds": 10.15,
+      "seconds": 9.76,
       "cases": [
         {
           "file": "test_controlcenter",
           "group": "Passwords",
           "name": "test_hash_verify_and_salt",
           "outcome": "PASS",
-          "seconds": 0.128
+          "seconds": 0.137
         },
         {
           "file": "test_controlcenter",
           "group": "Passwords",
           "name": "test_policy",
           "outcome": "PASS",
-          "seconds": 0.0
+          "seconds": 0.001
         },
         {
           "file": "test_controlcenter",
@@ -1139,21 +1139,21 @@
           "group": "Totp",
           "name": "test_verify_window_and_replay",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_controlcenter",
           "group": "Stores",
           "name": "test_lockout_after_five_failures_then_expires",
           "outcome": "PASS",
-          "seconds": 0.044
+          "seconds": 0.036
         },
         {
           "file": "test_controlcenter",
           "group": "Stores",
           "name": "test_restrictions_expire_and_lift",
           "outcome": "PASS",
-          "seconds": 0.002
+          "seconds": 0.001
         },
         {
           "file": "test_controlcenter",
@@ -1167,189 +1167,189 @@
           "group": "Stores",
           "name": "test_users_persist_and_validate",
           "outcome": "PASS",
-          "seconds": 0.037
+          "seconds": 0.032
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_admin_creates_user",
           "outcome": "PASS",
-          "seconds": 0.399
+          "seconds": 0.408
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_anonymous_actor_cannot_be_restricted",
           "outcome": "PASS",
-          "seconds": 0.313
+          "seconds": 0.328
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_architecture_page_facts_for_every_role",
           "outcome": "PASS",
-          "seconds": 0.369
+          "seconds": 0.397
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_auditor_is_read_only",
           "outcome": "PASS",
-          "seconds": 0.312
+          "seconds": 0.322
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_auto_refresh_is_audited_but_marked",
           "outcome": "PASS",
-          "seconds": 0.326
+          "seconds": 0.29
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_dashboard_served_with_security_headers",
           "outcome": "PASS",
-          "seconds": 0.289
+          "seconds": 0.261
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_demo_quick_login_only_in_demo_mode",
           "outcome": "PASS",
-          "seconds": 0.28
+          "seconds": 0.284
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_dev_tokens_are_not_accepted",
           "outcome": "PASS",
-          "seconds": 0.282
+          "seconds": 0.254
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_every_action_is_in_the_signed_audit_chain",
           "outcome": "PASS",
-          "seconds": 0.393
+          "seconds": 0.332
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_failed_logins_become_an_alert",
           "outcome": "PASS",
-          "seconds": 0.568
+          "seconds": 0.569
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_lockout",
           "outcome": "PASS",
-          "seconds": 0.47
+          "seconds": 0.462
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_login_success_and_me",
           "outcome": "PASS",
-          "seconds": 0.345
+          "seconds": 0.298
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_logout_and_bad_tokens",
           "outcome": "PASS",
-          "seconds": 0.309
+          "seconds": 0.328
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_mfa_flow_and_replay",
           "outcome": "PASS",
-          "seconds": 0.423
+          "seconds": 0.374
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_only_admin_reviews",
           "outcome": "PASS",
-          "seconds": 0.341
+          "seconds": 0.345
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_overview_and_health",
           "outcome": "PASS",
-          "seconds": 0.404
+          "seconds": 0.38
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_paper_flow_with_real_accounts",
           "outcome": "PASS",
-          "seconds": 0.45
+          "seconds": 0.462
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_paper_roles_cannot_use_admin_pages",
           "outcome": "PASS",
-          "seconds": 0.36
+          "seconds": 0.345
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_restrict_blocks_everything_then_lift",
           "outcome": "PASS",
-          "seconds": 0.426
+          "seconds": 0.398
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_restriction_expires",
           "outcome": "PASS",
-          "seconds": 0.377
+          "seconds": 0.319
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_restriction_guards",
           "outcome": "PASS",
-          "seconds": 0.318
+          "seconds": 0.289
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_restriction_recorded_elsewhere_still_blocks_open_session",
           "outcome": "PASS",
-          "seconds": 0.319
+          "seconds": 0.293
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_session_expires_after_idle",
           "outcome": "PASS",
-          "seconds": 0.327
+          "seconds": 0.298
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_watcher_alert_reviewed_and_actor_restricted",
           "outcome": "PASS",
-          "seconds": 0.365
+          "seconds": 0.346
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_watcher_thread_runs_in_background",
           "outcome": "PASS",
-          "seconds": 0.266
+          "seconds": 0.248
         },
         {
           "file": "test_controlcenter",
           "group": "Server",
           "name": "test_wrong_password_and_unknown_user_look_identical",
           "outcome": "PASS",
-          "seconds": 0.38
+          "seconds": 0.389
         }
       ],
       "status": "PASS",
@@ -1360,90 +1360,90 @@
       "title": "Chain gateway (unit)",
       "owner": "Harsh Kapile",
       "exit_code": 0,
-      "seconds": 0.3,
+      "seconds": 0.39,
       "cases": [
         {
           "group": "-",
           "name": "ids match ethers.id() / keccak256(utf8) convention",
           "outcome": "PASS",
-          "seconds": 0.004125787,
+          "seconds": 0.0030596580000000003,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "single-variant manifest root equals the variant leaf and verifies with an empty proof",
           "outcome": "PASS",
-          "seconds": 0.0038012830000000004,
+          "seconds": 0.003391989,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "seal maps the record onto SealParams exactly",
           "outcome": "PASS",
-          "seconds": 0.005325956,
+          "seconds": 0.003754372,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "seal input validation",
           "outcome": "PASS",
-          "seconds": 0.000854734,
+          "seconds": 0.001790265,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "duplicate seal -> 409 PaperExists; past release time -> 400 BadParam",
           "outcome": "PASS",
-          "seconds": 0.007026854,
+          "seconds": 0.003546965,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "status: unknown 404, SEALED -> RELEASED only after time and 3 custodians",
           "outcome": "PASS",
-          "seconds": 0.004506729,
+          "seconds": 0.002876979,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "frozen status is reported",
           "outcome": "PASS",
-          "seconds": 0.001938302,
+          "seconds": 0.001953227,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "audit anchoring: contiguous batches, inclusion proofs, gap rejected",
           "outcome": "PASS",
-          "seconds": 0.0073761320000000005,
+          "seconds": 0.004380676,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "risk flag: validated, recorded, indexed",
           "outcome": "PASS",
-          "seconds": 0.001066531,
+          "seconds": 0.000735511,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "unknown route 404, contract failure never leaks internals",
           "outcome": "PASS",
-          "seconds": 0.002319861,
+          "seconds": 0.00154417,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "HTTP layer: JSON in/out, invalid JSON -> 400",
           "outcome": "PASS",
-          "seconds": 0.069957465,
+          "seconds": 0.07142438599999999,
           "file": "core.test"
         },
         {
           "group": "-",
           "name": "dev custodians (local chain demo): refused before time, 3 votes release after time; off by default",
           "outcome": "PASS",
-          "seconds": 0.004071882,
+          "seconds": 0.005771302999999999,
           "file": "core.test"
         }
       ],
@@ -1455,55 +1455,55 @@
       "title": "ChronoSeal crypto library",
       "owner": "Harsh Kapile",
       "exit_code": 0,
-      "seconds": 0.53,
+      "seconds": 0.51,
       "cases": [
         {
           "group": "-",
           "name": "AES-256-GCM round trip, AAD binding and tamper detection",
           "outcome": "PASS",
-          "seconds": 0.009861928,
+          "seconds": 0.009556007,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "Shamir: any k of n reconstruct, k-1 do not",
           "outcome": "PASS",
-          "seconds": 0.001270501,
+          "seconds": 0.001083395,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "Shamir: blinded extension gives a new custodian a valid share without reconstructing",
           "outcome": "PASS",
-          "seconds": 0.000742791,
+          "seconds": 0.000490801,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "Shamir: proactive refresh keeps the secret but kills old shares",
           "outcome": "PASS",
-          "seconds": 0.0016084419999999999,
+          "seconds": 0.0010296320000000002,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "Merkle: proofs verify, wrong leaf fails, odd sizes ok",
           "outcome": "PASS",
-          "seconds": 0.043255710999999995,
+          "seconds": 0.051020608,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "AuditChain: verifies; detects edit, deletion, reorder, wrong key",
           "outcome": "PASS",
-          "seconds": 0.010046158,
+          "seconds": 0.011414361,
           "file": "crypto.test"
         },
         {
           "group": "-",
           "name": "ChronoSeal end to end: seal -> custodian re-encrypt -> centre open",
           "outcome": "PASS",
-          "seconds": 0.36251151299999995,
+          "seconds": 0.343552764,
           "file": "crypto.test"
         }
       ],
@@ -1515,7 +1515,7 @@
       "title": "extra/ algorithm files (this folder's own tests)",
       "owner": "Team",
       "exit_code": 0,
-      "seconds": 3.43,
+      "seconds": 3.57,
       "cases": [
         {
           "file": "test_extra_algorithms",
@@ -1683,42 +1683,42 @@
           "group": "TestSHA3",
           "name": "test_avalanche_about_half_the_bits",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.002
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestMLDSA",
           "name": "test_signature_size_fips_204",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.002
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestMLDSA",
           "name": "test_edit_wrong_key_and_wrong_context_refused",
           "outcome": "PASS",
-          "seconds": 0.002
+          "seconds": 0.003
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestMLDSA",
           "name": "test_demo_runs",
           "outcome": "PASS",
-          "seconds": 0.003
+          "seconds": 0.004
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestScryptKeyFile",
           "name": "test_same_salt_same_key_different_salt_different_key",
           "outcome": "PASS",
-          "seconds": 0.294
+          "seconds": 0.33
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestHybridPipeline",
           "name": "test_all_checks_pass_returns_paper",
           "outcome": "PASS",
-          "seconds": 0.006
+          "seconds": 0.002
         },
         {
           "file": "test_extra_algorithms",
@@ -1760,21 +1760,21 @@
           "group": "TestHybridPipeline",
           "name": "test_each_attack_stopped_at_expected_check[own_signer-check 1]",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.002
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestAuditChain",
           "name": "test_edit_delete_and_rebuild_all_detected",
           "outcome": "PASS",
-          "seconds": 0.004
+          "seconds": 0.006
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestPasswords",
           "name": "test_hash_verify_and_salt",
           "outcome": "PASS",
-          "seconds": 0.138
+          "seconds": 0.137
         },
         {
           "file": "test_extra_algorithms",
@@ -1788,7 +1788,7 @@
           "group": "TestPasswords",
           "name": "test_policy[password123-False]",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_extra_algorithms",
@@ -1823,7 +1823,7 @@
           "group": "TestTOTP",
           "name": "test_replay_and_window",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         },
         {
           "file": "test_extra_algorithms",
@@ -1886,7 +1886,7 @@
           "group": "TestMerkle",
           "name": "test_every_leaf_proves_and_edits_fail[13]",
           "outcome": "PASS",
-          "seconds": 0.046
+          "seconds": 0.045
         },
         {
           "file": "test_extra_algorithms",
@@ -1935,7 +1935,7 @@
           "group": "TestAI",
           "name": "test_each_of_the_8_rules[case2-40-REPEATED_DENIALS]",
           "outcome": "PASS",
-          "seconds": 0.0
+          "seconds": 0.001
         },
         {
           "file": "test_extra_algorithms",
@@ -1956,14 +1956,14 @@
           "group": "TestAI",
           "name": "test_each_of_the_8_rules[case5-75-AUTH_FAILURE_BURST]",
           "outcome": "PASS",
-          "seconds": 0.005
+          "seconds": 0.001
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestAI",
           "name": "test_each_of_the_8_rules[case6-70-ROLE_PROBING]",
           "outcome": "PASS",
-          "seconds": 0.0
+          "seconds": 0.004
         },
         {
           "file": "test_extra_algorithms",
@@ -1998,14 +1998,14 @@
           "group": "TestAI",
           "name": "test_isolation_forest_capped_at_medium",
           "outcome": "PASS",
-          "seconds": 1.392
+          "seconds": 1.42
         },
         {
           "file": "test_extra_algorithms",
           "group": "TestAI",
           "name": "test_random_forest_fairness_and_exact_explanation",
           "outcome": "PASS",
-          "seconds": 0.714
+          "seconds": 0.805
         },
         {
           "file": "test_extra_algorithms",
@@ -2019,7 +2019,7 @@
           "group": "TestAI",
           "name": "test_risk_flag_privacy",
           "outcome": "PASS",
-          "seconds": 0.001
+          "seconds": 0.0
         }
       ],
       "status": "PASS",

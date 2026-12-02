@@ -81,4 +81,4 @@ test_extra_algorithms.py::TestAI::test_fusion_grouping_escalation [32mPASSED[0
 test_extra_algorithms.py::TestAI::test_risk_flag_privacy [32mPASSED[0m[32m          [100%][0m
 
 - generated xml file: ./extratest/proof/raw/extra.xml -
-[32m============================== [32m[1m72 passed[0m[32m in 2.80s[0m[32m ==============================[0m
+[32m============================== [32m[1m72 passed[0m[32m in 2.96s[0m[32m ==============================[0m

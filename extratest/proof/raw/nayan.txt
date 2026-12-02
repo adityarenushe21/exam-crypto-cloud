@@ -44,4 +44,4 @@ tests/test_controlcenter.py::Server::test_watcher_thread_runs_in_background [32
 tests/test_controlcenter.py::Server::test_wrong_password_and_unknown_user_look_identical [32mPASSED[0m[32m [100%][0m
 
 - generated xml file: ./extratest/proof/raw/nayan.xml -
-[32m============================== [32m[1m35 passed[0m[32m in 9.80s[0m[32m ==============================[0m
+[32m============================== [32m[1m35 passed[0m[32m in 9.41s[0m[32m ==============================[0m

@@ -294,7 +294,7 @@ class TestContractModel:
 
     def test_proposals(self):
         out = run_main(load("blockchain/04_emergency_proposals_freeze.py"))
-        assert "Frozen  (2 of 5 were enough)" in out and "Status                                  : Sealed" in out
+        assert "Frozen  (2 of 5 were enough)" in out and "Status                              : Sealed" in out
         assert "NotAuthorizedToPropose" in out and "Expired" in out and "LATER" in out
 
 

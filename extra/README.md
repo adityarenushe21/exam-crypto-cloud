@@ -1,86 +1,79 @@
-# Extra: every algorithm, one file each
+# Extra - every algorithm we used, one small file each
 
-This folder explains **every algorithm used in ExamVault**, one at a time.
+This folder has one short Python file for every algorithm in ExamVault.
+Each file:
 
-- Each file is a **small, runnable program**: run it and see the algorithm working, including how it stops an attacker.
-- Each file ends with a long **"HOW IT WORKS (detailed explanation)"** section: what the algorithm is, the steps inside it, why we chose it, how ExamVault uses it, and an example story.
-- Each file names the **real project code** that it explains, so you can go from the simple version to the full one.
+- runs on its own and shows the algorithm working (and stopping an attacker),
+- has a "How it works" note at the bottom in simple words,
+- says where the real code is in the project.
 
-Every claim in these files is checked by 72 tests in [`extratest/test_extra_algorithms.py`](../extratest/test_extra_algorithms.py), and [`extratest/`](../extratest/README.md) compares each choice with its alternatives.
+To run all of them:
 
-The files are for learning and for the viva. The running system uses the real modules in `aditya/`, `nayan/`, `ansh/` and `harsh/`.
-
-## Run them
-
-```bash
-# from the repository root, with the project's Python environment active
-python extra/run_all.py                       # all 22 files, one after another
-python extra/crypto/01_ml_kem_768.py          # or any single file
+```
+python extra/run_all.py
 ```
 
-The only libraries needed are `cryptography` (≥ 48, for ML-KEM and ML-DSA), `numpy` and `scikit-learn`, which `./start.sh` already installs. The access-control and blockchain files need only standard Python.
+Or run one, for example `python extra/crypto/01_ml_kem_768.py`.
 
-## The examples use the same people every time
+You only need `cryptography`, `numpy` and `scikit-learn`, which `start.sh` already installs.
 
-| Name | Role |
+The examples always use the same people:
+Aditya uploads the paper, Ayu opens it at exam time, C1 to C5 are the five custodians,
+and Rohan is the attacker.
+
+The files are tested by `extratest/test_extra_algorithms.py`.
+
+## crypto/ (Aditya)
+
+| File | What it is |
 | --- | --- |
-| **Aditya** | Exam authority: seals (uploads) the paper |
-| **Ayu** | Release officer: opens the paper at exam time |
-| **C1 to C5** | The five custodians (3 of 5 must approve a release) |
-| **Rohan** | The attacker |
+| 01_ml_kem_768.py | ML-KEM-768: sends the paper's key safely (quantum-safe) |
+| 02_hkdf_sha256.py | HKDF: makes one AES key per paper version |
+| 03_aes_256_gcm.py | AES-256-GCM: encrypts the PDF and detects any change |
+| 04_sha3_256.py | SHA3-256: fingerprint of the encrypted file |
+| 05_ml_dsa_65.py | ML-DSA-65: digital signature on the manifest (quantum-safe) |
+| 06_scrypt_key_protection.py | scrypt: protects the key files with a passphrase |
+| 07_hybrid_seal_and_release.py | The full flow: seal, then the 6 checks before release |
+| 08_hash_chained_audit_log.py | Audit log that cannot be secretly edited |
 
-## Index
+## access_control/ (Nayan)
 
-### 1. Cryptography: lock, seal, check (`crypto/`)
+| File | What it is |
+| --- | --- |
+| 01_scrypt_password_hashing.py | Saving login passwords safely + password rules |
+| 02_totp_two_factor.py | The 6-digit code from an authenticator app |
+| 03_sessions_and_roles.py | Staying logged in, timeouts, and who can do what |
+| 04_account_lockout.py | Locking the account after 5 wrong tries |
 
-| File | Algorithm | What it protects |
-| --- | --- | --- |
-| `01_ml_kem_768.py` | **ML-KEM-768** (FIPS 203), post-quantum key encapsulation | Delivers the secret key safely, even against future quantum computers |
-| `02_hkdf_sha256.py` | **HKDF-SHA-256** (RFC 5869), key derivation, also written by hand | Turns the secret into one AES key for one paper version |
-| `03_aes_256_gcm.py` | **AES-256-GCM**, authenticated encryption, nonce and AAD | Hides the PDF and detects any change |
-| `04_sha3_256.py` | **SHA3-256** (FIPS 202) fingerprint | Detects a swapped or corrupted file |
-| `05_ml_dsa_65.py` | **ML-DSA-65** (FIPS 204) post-quantum signature, pinned signer | Proves who made the manifest and that it was not edited |
-| `06_scrypt_key_protection.py` | **scrypt** passphrase stretching for key files | A stolen key file is useless without the passphrase |
-| `07_hybrid_seal_and_release.py` | **The full pipeline**: seal, then the **six release checks** | Every attack is refused at the right check; the paper opens only when all six pass |
-| `08_hash_chained_audit_log.py` | **Signed hash chain** for the audit log | Nobody can edit, delete or reorder log entries unnoticed |
+## blockchain/ (Harsh)
 
-### 2. Access control: who gets in (`access_control/`)
+| File | What it is |
+| --- | --- |
+| 01_merkle_tree_audit_anchoring.py | Merkle tree: one hash on the blockchain protects many log lines |
+| 02_shamir_secret_sharing.py | Splitting a key into 5 pieces, any 3 rebuild it (future version) |
+| 03_time_lock_and_threshold_release.py | Contract rules: not before exam time, 3 of 5 custodians |
+| 04_emergency_proposals_freeze.py | Emergency votes: freeze with 2 of 5, undo with 3 of 5 |
 
-| File | Algorithm | What it protects |
-| --- | --- | --- |
-| `01_scrypt_password_hashing.py` | **scrypt** password hashing + password policy | Stolen user file does not reveal passwords |
-| `02_totp_two_factor.py` | **TOTP** (RFC 6238 / 4226) with replay protection, checked against the official test vector | A stolen password alone is not enough |
-| `03_sessions_and_roles.py` | **Session tokens** (hashed, 30 min idle / 8 h max) + **role-based access** | Stolen or forgotten sessions expire; each role can do only its own job |
-| `04_account_lockout.py` | **Sliding-window lockout** (5 failures / 15 min) + admin restrictions | Online password guessing |
+## ai/ (Ansh)
 
-### 3. Blockchain: rules nobody can change (`blockchain/`)
+| File | What it is |
+| --- | --- |
+| 01_feature_extraction.py | Turning log events into 18 numbers |
+| 02_rule_engine.py | The 8 rules and their points |
+| 03_isolation_forest.py | Finding unusual behaviour without attack examples |
+| 04_random_forest.py | Learning attack patterns, explaining why, and the night-worker fix |
+| 05_score_fusion_and_alerts.py | Combining the 3 detectors and grouping alerts |
+| 06_salted_risk_flags.py | Saving HIGH alerts on the blockchain without names |
 
-| File | Algorithm | What it protects |
-| --- | --- | --- |
-| `01_merkle_tree_audit_anchoring.py` | **Keccak-256** (written out) + **Merkle tree** + inclusion proofs | One on-chain root protects a whole batch of audit events |
-| `02_shamir_secret_sharing.py` | **Shamir secret sharing** 3-of-5 over GF(2⁸) | Future scope: custodians hold real pieces of the key |
-| `03_time_lock_and_threshold_release.py` | **Smart-contract time lock + 3-of-5 release** (Python model of `ExamVault.sol`) | No release before exam time; no single person can release |
-| `04_emergency_proposals_freeze.py` | **Custodian-voted proposals**: freeze 2-of-5, others 3-of-5, expiry, rounds | Fast stop on a leak; hard to undo |
+`ai/toy_data.py` just makes small fake data for the AI demos.
 
-### 4. AI threat detection: watch, score, explain, alert (`ai/`)
+## How it all fits together
 
-| File | Algorithm | What it does |
-| --- | --- | --- |
-| `01_feature_extraction.py` | **Streaming sliding-window features** (18 per event) | Turns audit events into numbers |
-| `02_rule_engine.py` | **8 transparent rules** with points and reason codes | Catches known attack patterns, explainably |
-| `03_isolation_forest.py` | **Isolation Forest** (unsupervised, capped at MEDIUM) | Flags unusual behaviour without attack labels |
-| `04_random_forest.py` | **Random Forest** + decision-path explanation + **fairness fix** | Learns attack patterns, says why, without blaming night workers |
-| `05_score_fusion_and_alerts.py` | **max() fusion**, severity, **alert grouping and escalation** | One clear incident per attack, never hiding a worse one |
-| `06_salted_risk_flags.py` | **Salted HMAC-SHA3-256** risk flags on the blockchain | Permanent record of HIGH alerts without exposing names |
-
-`ai/toy_data.py` makes small **synthetic** feature vectors for the AI demos. The project's own evaluation also uses synthetic data (`ansh/threatdetect/synthetic.py`), because real attack logs from a university are not available; its results are in `ansh/reports/evaluation.md`.
-
-## How the algorithms fit together
-
-1. **Login:** scrypt password, then TOTP code, then a session token whose role decides what you may do.
-2. **Seal:** ML-KEM-768 → HKDF → AES-256-GCM → SHA3-256 fingerprint → ML-DSA-65 signed manifest → stored in Amazon S3. The fingerprint and release time are recorded on the ExamVault smart contract.
-3. **Wait:** the contract refuses approvals before the release time. Custodians can freeze the paper (2 of 5) if a leak is suspected.
-4. **Approve:** at exam time 3 of 5 custodians approve on the chain.
-5. **Release:** six checks (signer, signature, fingerprint, time, chain, custodians), then decrypt.
-6. **Record:** every action becomes a signed, hash-chained audit event. Batches are anchored on the chain as Merkle roots.
-7. **Watch:** the AI turns events into features, scores them with rules, Random Forest and Isolation Forest, groups alerts, and records HIGH alerts on the chain as salted hashes. An admin reviews and decides.
+1. Login: password (scrypt) + 6-digit code (TOTP) + session with a role.
+2. Upload: ML-KEM -> HKDF -> AES-GCM -> SHA3 fingerprint -> ML-DSA signature -> saved in S3.
+   The fingerprint and exam time go on the blockchain.
+3. Before the exam: the contract refuses any approval. Custodians can freeze the paper if needed.
+4. Exam time: 3 of 5 custodians approve on the blockchain.
+5. Release: the 6 checks pass, then the paper is decrypted.
+6. Every action goes into the signed audit log, and batches are saved on the blockchain.
+7. The AI watches the log, gives each event a score, and alerts the admin.

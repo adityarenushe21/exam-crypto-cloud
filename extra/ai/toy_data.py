@@ -1,6 +1,5 @@
-# ExamVault capstone project | MIT World Peace University, Pune
-# Helper for the extra AI files: small, clearly SYNTHETIC feature vectors.
-# The real project generates whole event streams instead: ansh/threatdetect/synthetic.py
+# Small fake (synthetic) data for the AI demo files in this folder.
+# The real project makes its own synthetic logs in ansh/threatdetect/synthetic.py
 import numpy as np
 
 FEATURES = ["hour_local", "off_hours", "weekend", "events_10m", "denied_10m", "failed_10m",
@@ -11,6 +10,7 @@ I = {n: i for i, n in enumerate(FEATURES)}
 
 
 def normal(rng, n, night_share=0.1):
+    """Normal staff behaviour. night_share = how many of them work at night."""
     X = np.zeros((n, len(FEATURES)))
     night = rng.random(n) < night_share
     X[:, I["hour_local"]] = np.where(night, rng.integers(20, 24, n), rng.integers(8, 20, n))
@@ -28,8 +28,7 @@ def normal(rng, n, night_share=0.1):
 
 
 def attack(rng, n):
-    """Mix of early-release probing, password bursts, role probing (any hour) and
-    off-hours bulk access (night + many different papers, otherwise ordinary-looking)."""
+    """Attacks: early release tries, password guessing, role probing, and night bulk access."""
     X = normal(rng, n, night_share=0.3)
     kind = rng.integers(0, 4, n)
     X[:, I["secs_since_prev"]] = rng.uniform(1, 40, n)
@@ -40,7 +39,7 @@ def attack(rng, n):
     X[kind == 0, I["is_release_request"]] = 1
     X[kind == 1, I["auth_fail_10m"]] = rng.integers(3, 12, (kind == 1).sum())
     X[kind == 2, I["role_denied_1h"]] = rng.integers(2, 6, (kind == 2).sum())
-    bulk = kind == 3                                  # looks normal except: night + many papers
+    bulk = kind == 3                       # looks normal, except: night + many papers
     X[bulk] = normal(rng, bulk.sum(), night_share=1.0)
     X[bulk, I["distinct_papers_1h"]] = rng.integers(3, 10, bulk.sum())
     return X

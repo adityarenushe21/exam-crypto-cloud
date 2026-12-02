@@ -6,18 +6,18 @@ Measured on Linux x86_64, Python 3.13.18, cryptography 50.0.1 (OpenSSL 4.0.2 25 
 
 | Algorithm | Public key (bytes) | Ciphertext / capsule (bytes) | Key generation (ms) | Encapsulate / wrap (ms) | Decapsulate / unwrap (ms) | Safe against quantum computers? |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| **ML-KEM-768** (ours) | 1184 | 1088 | 0.086 | 0.020 | 0.031 | **Yes** (lattice, FIPS 203) |
-| X25519 (ECDH) | 32 | 32 | 0.032 | 0.064 | 0.034 | No (Shor's algorithm) |
-| RSA-3072 OAEP | 422 | 384 | 248.7 | 0.040 | 0.962 | No (Shor's algorithm) |
+| **ML-KEM-768** (ours) | 1184 | 1088 | 0.087 | 0.020 | 0.031 | **Yes** (lattice, FIPS 203) |
+| X25519 (ECDH) | 32 | 32 | 0.031 | 0.063 | 0.034 | No (Shor's algorithm) |
+| RSA-3072 OAEP | 422 | 384 | 62.0 | 0.043 | 1.015 | No (Shor's algorithm) |
 
 ## B. Digital signatures (protect the manifest and every audit event)
 
 | Algorithm | Public key (bytes) | Signature (bytes) | Key generation (ms) | Sign (ms) | Verify (ms) | Safe against quantum computers? |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| **ML-DSA-65** (ours) | 1952 | 3309 | 0.173 | 0.645 | 0.153 | **Yes** (lattice, FIPS 204) |
-| Ed25519 | 32 | 64 | 0.029 | 0.031 | 0.095 | No (Shor's algorithm) |
-| ECDSA P-256 | 91 | 71 | 0.013 | 0.024 | 0.069 | No (Shor's algorithm) |
-| RSA-3072 PSS | 422 | 384 | (see above) | 0.866 | 0.047 | No (Shor's algorithm) |
+| **ML-DSA-65** (ours) | 1952 | 3309 | 0.186 | 0.684 | 0.185 | **Yes** (lattice, FIPS 204) |
+| Ed25519 | 32 | 64 | 0.032 | 0.033 | 0.104 | No (Shor's algorithm) |
+| ECDSA P-256 | 91 | 71 | 0.013 | 0.025 | 0.073 | No (Shor's algorithm) |
+| RSA-3072 PSS | 422 | 384 | (see above) | 1.022 | 0.054 | No (Shor's algorithm) |
 
 ## What this shows
 

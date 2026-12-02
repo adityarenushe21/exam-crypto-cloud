@@ -1,18 +1,14 @@
-# ExamVault capstone project | MIT World Peace University, Pune
-# Extra algorithm file: Random Forest classifier + explanation + fairness fix
-# Part of: AI-based threat detection (Ansh Sahni)
-# Real project code: ansh/threatdetect/model.py (ThreatModel.train, attack_proba, contributions)
-#
-# Run:  python extra/ai/04_random_forest.py
-# Needs: pip install scikit-learn numpy   (already installed by start.sh)
+# Random Forest - learns attack patterns from examples, and says why
+# Real code in the project: ansh/threatdetect/model.py
+# Run: python extra/ai/04_random_forest.py
 
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 
-from toy_data import FEATURES, I, attack, normal
+from toy_data import FEATURES, attack, normal
 
 TIME_FEATURES = ("hour_local", "off_hours", "weekend")
-RF_IDX = [i for i, f in enumerate(FEATURES) if f not in TIME_FEATURES]     # 15 features
+NO_TIME = [i for i, f in enumerate(FEATURES) if f not in TIME_FEATURES]     # 15 features
 
 
 def train(X, y, cols):
@@ -21,18 +17,16 @@ def train(X, y, cols):
 
 
 def contributions(rf, x, cols):
-    """Decision-path explanation: credit each split's change in attack probability to its feature."""
-    x = x[cols].reshape(1, -1)
+    """Why did it say attack? Follow each tree's path and see which feature moved the answer."""
     bias, contrib = 0.0, np.zeros(len(FEATURES))
-    for est in rf.estimators_:
-        t = est.tree_
-        vals = t.value[:, 0, :] / t.value[:, 0, :].sum(axis=1, keepdims=True)
-        path = est.decision_path(x).indices
-        bias += vals[path[0], 1]
+    for tree in rf.estimators_:
+        t = tree.tree_
+        share = t.value[:, 0, :] / t.value[:, 0, :].sum(axis=1, keepdims=True)
+        path = tree.decision_path(x[cols].reshape(1, -1)).indices
+        bias += share[path[0], 1]
         for parent, child in zip(path[:-1], path[1:]):
-            contrib[cols[t.feature[parent]]] += vals[child, 1] - vals[parent, 1]
-    n = len(rf.estimators_)
-    return bias / n, contrib / n
+            contrib[cols[t.feature[parent]]] += share[child, 1] - share[parent, 1]
+    return bias / len(rf.estimators_), contrib / len(rf.estimators_)
 
 
 def main():
@@ -40,86 +34,56 @@ def main():
     y = np.array([0] * 3000 + [1] * 600)
     all_cols = list(range(len(FEATURES)))
 
-    # OLD version: normal training data had no honest night work, and the model saw the time.
-    X_old = np.vstack([normal(rng, 3000, night_share=0.0), attack(rng, 600)])
-    rf_old = train(X_old, y, all_cols)
-    # FIXED version (the project's): honest night work in normal data, time of day removed.
-    X_new = np.vstack([normal(rng, 3000, night_share=0.15), attack(rng, 600)])
-    rf = train(X_new, y, RF_IDX)
+    # Old version: no honest night workers in the training data, and the model sees the time
+    old = train(np.vstack([normal(rng, 3000, night_share=0.0), attack(rng, 600)]), y, all_cols)
+    # Fixed version (ours): night workers in the data, and the time features removed
+    rf = train(np.vstack([normal(rng, 3000, night_share=0.15), attack(rng, 600)]), y, NO_TIME)
 
-    night_worker = normal(rng, 2000, night_share=1.0)       # honest people working late
-    test_a = attack(rng, 500)
-    flag = lambda m, X, cols: (m.predict_proba(X[:, cols])[:, 1] >= 0.4).mean()
-    print(f"Honest night workers flagged, OLD model  : {flag(rf_old, night_worker, all_cols):.1%}")
-    print(f"Honest night workers flagged, FIXED model: {flag(rf, night_worker, RF_IDX):.1%}")
-    print(f"Attacks caught, FIXED model              : {flag(rf, test_a, RF_IDX):.1%}")
-    print("(toy data exaggerates the effect; the project measured 9.5% -> 0.7%)")
+    night_workers = normal(rng, 2000, night_share=1.0)
+    attacks = attack(rng, 500)
+    flagged = lambda m, X, cols: (m.predict_proba(X[:, cols])[:, 1] >= 0.4).mean()  # noqa: E731
+    print(f"Honest night workers flagged, OLD model  : {flagged(old, night_workers, all_cols):.1%}")
+    print(f"Honest night workers flagged, FIXED model: {flagged(rf, night_workers, NO_TIME):.1%}")
+    print(f"Attacks caught by the FIXED model        : {flagged(rf, attacks, NO_TIME):.1%}")
 
-    x = test_a[0]
-    p = rf.predict_proba(x[RF_IDX].reshape(1, -1))[0, 1]
-    bias, c = contributions(rf, x, RF_IDX)
-    print(f"\nOne attack event: attack probability {p:.3f}")
-    print(f"  bias {bias:.3f} + sum of contributions {c.sum():.3f} = {bias + c.sum():.3f} (exact)")
-    for i in [j for j in np.argsort(-c)[:3] if c[j] > 0]:     # only features that pushed UP
-        print(f"  top reason: {FEATURES[i]:<18} value {x[i]:>6.1f}  contribution +{c[i]:.3f}")
+    x = attacks[0]
+    p = rf.predict_proba(x[NO_TIME].reshape(1, -1))[0, 1]
+    bias, c = contributions(rf, x, NO_TIME)
+    print(f"\nOne attack event, attack probability {p:.3f}")
+    print(f"  bias {bias:.3f} + sum of contributions {c.sum():.3f} = {bias + c.sum():.3f}")
+    for i in [j for j in np.argsort(-c)[:3] if c[j] > 0]:
+        print(f"  reason: {FEATURES[i]} = {x[i]:.0f} (+{c[i]:.3f})")
 
 
 if __name__ == "__main__":
     main()
 
 
-# =====================================================================================
-# HOW IT WORKS (detailed explanation)
-# =====================================================================================
+# How it works
+# ------------
+# A Random Forest learns from labelled examples (normal = 0, attack = 1) and then
+# gives the chance that a new event is an attack.
 #
-# WHAT IT IS
-#   A Random Forest (Breiman, 2001) is a SUPERVISED classifier: it learns from labelled
-#   examples (normal = 0, attack = 1) and outputs the probability that a new event is an
-#   attack. In ExamVault: 200 decision trees, maximum depth 8.
+# One decision tree is like a flowchart of yes/no questions it learned, e.g.
+# "early release tries >= 4?" -> yes -> "denied clicks >= 3?" -> yes -> attack.
+# One tree alone memorises its training data, so we use 200 trees, each trained
+# on a random part of the data, and take the average vote.
+# Settings: 200 trees, max 8 questions deep, attacks given extra weight because
+# they are rare.
 #
-# ONE DECISION TREE
-#   A flowchart of yes/no questions learned from data, e.g.
-#     "early_release_1h >= 3.5?" yes -> "denied_10m >= 2.5?" yes -> leaf: 97% attack
-#   Training picks, at each node, the feature and threshold that best separate attacks from
-#   normal events (lowest Gini impurity). Depth 8 = at most 8 questions.
+# Explaining the answer: we follow the event down each tree and see which
+# question pushed the answer towards "attack". Adding these up gives the exact
+# probability. The alert shows the top 3 reasons, e.g. "early_release_1h = 5".
 #
-# WHY A FOREST
-#   One tree memorises its training data (overfits). A forest trains each tree on a random
-#   bootstrap sample of events and lets each split consider only a random subset of
-#   features. The trees make different mistakes; averaging their votes cancels much of
-#   the noise. probability = average of the 200 trees' leaf proportions.
+# The night-worker problem (a real finding in our project):
+# The first model could see the time of day. In the old training data the only
+# night activity was attacks, so it learned "night = attack" and flagged staff
+# working late. We fixed it in two ways:
+# 1. added honest night-time work to the normal training data
+# 2. removed the time features from this model
+# Night false alarms dropped from 9.5% to 0.7%. Daytime false alarms went up a
+# little (1.1% to 2.2%). The demo shows the same effect on simple fake data.
 #
-# SETTINGS AND WHY
-#   n_estimators=200   enough trees for stable probabilities
-#   max_depth=8        limits complexity: less overfitting, and explanations stay short
-#   min_samples_leaf=2 no leaf for a single odd event
-#   class_weight="balanced"  attacks are rare; this stops the model ignoring them
-#
-# EXPLANATION (why did it say "attack"?)
-#   We use the exact decision-path decomposition (Saabas / treeinterpreter). In every tree,
-#   follow the event from root to leaf; each split moves the attack probability up or down;
-#   credit that change to the split's feature. Averaged over trees:
-#       attack probability = bias + sum of feature contributions   (exactly, tested)
-#   The alert shows the top 3 features, e.g. "early_release_1h = 5 (+0.41)". SHAP would
-#   give similar answers but would add a large dependency.
-#
-# FAIRNESS FINDING (an honest result of this project)
-#   The first model saw the time of day. In the old synthetic data the ONLY night activity
-#   was the off-hours attack, so it learned "night = attack" and an ordinary login after
-#   8 pm raised a HIGH alert. Two fixes:
-#     1. honest night and weekend sessions were added to the normal training data;
-#     2. hour_local, off_hours and weekend were REMOVED from the Random Forest's inputs
-#        (15 features left), so it judges WHAT the user did, not WHEN.
-#   Night-time false alarms fell from 9.5% to 0.7% (HIGH: 0%). Daytime false alarms rose
-#   from 1.1% to 2.2%: the honest price of more realistic normal data. A regression test
-#   now checks that ordinary night logins are not alerted. Time of day is still used where
-#   it is justified: the explicit OFF_HOURS_BULK_ACCESS rule and the capped Isolation
-#   Forest. The demo reproduces the same effect on toy data (exaggerated, because the toy
-#   data is simpler).
-#
-# HONEST LIMITATION
-#   All training and evaluation data is SYNTHETIC (ansh/threatdetect/synthetic.py), because
-#   real attack logs from a university are not available. Project results on that data:
-#   36/36 attack episodes detected, 2.05% false-positive rate per event, recall 0.941,
-#   precision 0.755. Real deployments would retrain on real logs.
-# =====================================================================================
+# All our training data is synthetic (made up), because real attack logs from a
+# university are not available. So the numbers show the method works, not
+# real-world accuracy.

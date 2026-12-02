@@ -1,50 +1,46 @@
-# ExamVault capstone project | MIT World Peace University, Pune
-# Extra algorithm file: account lockout (sliding window) and admin restrictions
-# Part of: access control and dashboard (Nayan D. Padghan)
-# Real project code: nayan/controlcenter/users.py, auth.py, restrictions.py
-#
-# Run:  python extra/access_control/04_account_lockout.py   (standard library only)
+# Account lockout: 5 wrong tries in 15 minutes locks the account for 15 minutes
+# Real code in the project: nayan/controlcenter/users.py, auth.py, restrictions.py
+# Run: python extra/access_control/04_account_lockout.py
 
 from datetime import datetime, timedelta, timezone
 
-MAX_FAILURES, FAILURE_WINDOW, LOCK_TIME = 5, timedelta(minutes=15), timedelta(minutes=15)
+WINDOW = timedelta(minutes=15)
+LOCK_TIME = timedelta(minutes=15)
 
 
 class Account:
     def __init__(self, name):
-        self.name, self.failures, self.locked_until, self.restricted = name, [], None, False
+        self.name = name
+        self.failures = []
+        self.locked_until = None
+        self.restricted = False            # set by an admin
 
-    def login(self, password_ok: bool, now: datetime) -> str:
+    def login(self, password_ok, now):
         if self.restricted:
-            return "ACCOUNT_RESTRICTED (admin decision)"
+            return "ACCOUNT_RESTRICTED (by admin)"
         if self.locked_until and now < self.locked_until:
             return f"ACCOUNT_LOCKED until {self.locked_until:%H:%M}"
         if password_ok:
             self.failures = []
             return "SUCCESS"
-        # sliding window: keep only failures from the last 15 minutes, add this one
-        self.failures = [t for t in self.failures if now - t <= FAILURE_WINDOW] + [now]
-        if len(self.failures) >= MAX_FAILURES:
-            self.locked_until, self.failures = now + LOCK_TIME, []
+        self.failures = [t for t in self.failures if now - t <= WINDOW] + [now]
+        if len(self.failures) >= 5:
+            self.locked_until = now + LOCK_TIME
+            self.failures = []
             return f"LOGIN_FAILED -> now LOCKED until {self.locked_until:%H:%M}"
-        return f"LOGIN_FAILED ({len(self.failures)}/{MAX_FAILURES})"
+        return f"LOGIN_FAILED ({len(self.failures)}/5)"
 
 
 def main():
     t = datetime(2026, 12, 10, 3, 0, tzinfo=timezone.utc)
     ayu = Account("ayu")
-    print("Rohan guesses Ayu's password:")
+    print("Rohan keeps guessing Ayu's password:")
     for i in range(6):
-        print(f"  {t + timedelta(minutes=i):%H:%M}  ->", ayu.login(False, t + timedelta(minutes=i)))
-    print(f"  {t + timedelta(minutes=8):%H:%M}  correct password ->", ayu.login(True, t + timedelta(minutes=8)))
-    print(f"  {t + timedelta(minutes=20):%H:%M}  correct password ->", ayu.login(True, t + timedelta(minutes=20)))
+        print(f"  {t + timedelta(minutes=i):%H:%M} ->", ayu.login(False, t + timedelta(minutes=i)))
+    print(f"  {t + timedelta(minutes=8):%H:%M} right password ->", ayu.login(True, t + timedelta(minutes=8)))
+    print(f"  {t + timedelta(minutes=20):%H:%M} right password ->", ayu.login(True, t + timedelta(minutes=20)))
 
-    print("\nSlow guessing (one every 4 minutes) never reaches 5 inside 15 minutes:")
-    slow = Account("slow")
-    for i in range(6):
-        print(f"  {t + timedelta(minutes=4 * i):%H:%M}  ->", slow.login(False, t + timedelta(minutes=4 * i)))
-
-    print("\nAfter an AI alert an admin restricts the account:")
+    print("\nAdmin restricts the account after an AI alert:")
     ayu.restricted = True
     print("  login ->", ayu.login(True, t + timedelta(minutes=30)))
 
@@ -53,43 +49,24 @@ if __name__ == "__main__":
     main()
 
 
-# =====================================================================================
-# HOW IT WORKS (detailed explanation)
-# =====================================================================================
+# How it works
+# ------------
+# Every wrong password (or wrong 6-digit code) is remembered with its time.
+# We only count the ones from the last 15 minutes. When there are 5, the account
+# is locked for 15 minutes. While locked, even the correct password is refused,
+# so Rohan cannot keep guessing.
 #
-# GOAL
-#   Stop online password guessing ("brute force") without permanently locking out real
-#   users.
+# Why not lock forever? Then Rohan could lock every officer out on exam morning
+# just by typing wrong passwords. 15 minutes is enough to slow guessing down a
+# lot, and real users get back in on their own.
 #
-# THE RULE: 5 FAILURES IN 15 MINUTES -> LOCKED FOR 15 MINUTES
-#   - Each failed login (wrong password OR wrong/replayed TOTP code) records a timestamp.
-#   - SLIDING WINDOW: on every failure, timestamps older than 15 minutes are dropped and
-#     the new one is added. If 5 remain, the account is locked for 15 minutes.
-#   - While locked, even the CORRECT password is refused (ACCOUNT_LOCKED), so Rohan
-#     cannot keep guessing and get lucky.
-#   - A successful login clears the failure list.
-#   - Limitation, shown honestly in the demo: a slow guesser (one try every 4 minutes)
-#     never has 5 failures inside any 15-minute window, so he is NOT locked. But he is
-#     limited to about 360 guesses a day, which is useless against a 10-character
-#     password plus a TOTP code, and his failures are still logged for the AI.
+# Note: someone guessing very slowly (one try every 4 minutes) never hits 5 in
+# 15 minutes. But that is only about 360 guesses a day, which is useless against
+# a 10-character password plus a TOTP code, and every failure is still logged
+# for the AI.
 #
-# WHY A TIME LIMIT, NOT A PERMANENT LOCK?
-#   A permanent lock would let Rohan lock every officer out on exam morning just by typing
-#   wrong passwords (a denial-of-service). 15 minutes slows guessing to a crawl while real
-#   users recover by themselves.
+# Restriction is different: an admin blocks an account, usually after checking
+# an AI alert. It is a human decision and every restrict/unrestrict is recorded
+# with who did it and why.
 #
-# SAME MESSAGE FOR EVERY FAILURE
-#   Unknown user, wrong password and disabled account all return "login failed" and take
-#   the same time, so Rohan learns nothing about which accounts exist.
-#
-# RESTRICTIONS (a HUMAN decision)
-#   Separate from the automatic lockout: an admin can RESTRICT an account, usually after
-#   reviewing a HIGH alert from Ansh's AI. A restriction can be time-limited or
-#   indefinite, every restrict/lift is kept in an append-only file with who and why, and
-#   restricted accounts are refused on every API call and their sessions revoked. The AI
-#   only RECOMMENDS; a person decides.
-#
-# EVERY FAILURE IS AN EVENT
-#   LOGIN_FAILED, ACCOUNT_LOCKED, MFA_REQUIRED go into the signed audit log, where the AI
-#   counts them (auth_fail_10m feature, AUTH_FAILURE_BURST rule at 8 in 10 minutes).
-# =====================================================================================
+# Every failed login also goes into the audit log, where the AI counts them.

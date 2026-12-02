@@ -1,6 +1,6 @@
 # Comparison report
 
-Generated 2026-12-02 03:09 UTC on Linux x86_64, Python 3.13.18 by `python extratest/run_comparisons.py`. Every number below was measured or computed by the scripts in `extratest/comparisons/`; run them again to reproduce.
+Generated 2026-12-02 03:46 UTC on Linux x86_64, Python 3.13.18 by `python extratest/run_comparisons.py`. Every number below was measured or computed by the scripts in `extratest/comparisons/`; run them again to reproduce.
 
 ## Contents
 
@@ -21,18 +21,18 @@ Measured on Linux x86_64, Python 3.13.18, cryptography 50.0.1 (OpenSSL 4.0.2 25 
 
 | Algorithm | Public key (bytes) | Ciphertext / capsule (bytes) | Key generation (ms) | Encapsulate / wrap (ms) | Decapsulate / unwrap (ms) | Safe against quantum computers? |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| **ML-KEM-768** (ours) | 1184 | 1088 | 0.086 | 0.020 | 0.031 | **Yes** (lattice, FIPS 203) |
-| X25519 (ECDH) | 32 | 32 | 0.032 | 0.064 | 0.034 | No (Shor's algorithm) |
-| RSA-3072 OAEP | 422 | 384 | 248.7 | 0.040 | 0.962 | No (Shor's algorithm) |
+| **ML-KEM-768** (ours) | 1184 | 1088 | 0.087 | 0.020 | 0.031 | **Yes** (lattice, FIPS 203) |
+| X25519 (ECDH) | 32 | 32 | 0.031 | 0.063 | 0.034 | No (Shor's algorithm) |
+| RSA-3072 OAEP | 422 | 384 | 62.0 | 0.043 | 1.015 | No (Shor's algorithm) |
 
 ### B. Digital signatures (protect the manifest and every audit event)
 
 | Algorithm | Public key (bytes) | Signature (bytes) | Key generation (ms) | Sign (ms) | Verify (ms) | Safe against quantum computers? |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| **ML-DSA-65** (ours) | 1952 | 3309 | 0.173 | 0.645 | 0.153 | **Yes** (lattice, FIPS 204) |
-| Ed25519 | 32 | 64 | 0.029 | 0.031 | 0.095 | No (Shor's algorithm) |
-| ECDSA P-256 | 91 | 71 | 0.013 | 0.024 | 0.069 | No (Shor's algorithm) |
-| RSA-3072 PSS | 422 | 384 | (see above) | 0.866 | 0.047 | No (Shor's algorithm) |
+| **ML-DSA-65** (ours) | 1952 | 3309 | 0.186 | 0.684 | 0.185 | **Yes** (lattice, FIPS 204) |
+| Ed25519 | 32 | 64 | 0.032 | 0.033 | 0.104 | No (Shor's algorithm) |
+| ECDSA P-256 | 91 | 71 | 0.013 | 0.025 | 0.073 | No (Shor's algorithm) |
+| RSA-3072 PSS | 422 | 384 | (see above) | 1.022 | 0.054 | No (Shor's algorithm) |
 
 ### What this shows
 
@@ -57,9 +57,9 @@ Measured on Linux x86_64, Python 3.13.18, cryptography 50.0.1 (OpenSSL 4.0.2 25 
 
 | Cipher | Key (bits) | Encrypt 2 MB (ms) | Encrypt speed (MB/s) | Decrypt 2 MB (ms) | Size overhead (bytes) | Strength against Grover (quantum) |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| **AES-256-GCM** (ours) | 256 | 0.29 | 7,239 | 0.27 | 16 | ~128-bit (still safe) |
-| AES-128-GCM | 128 | 0.28 | 7,218 | 0.28 | 16 | ~64-bit (too weak long-term) |
-| ChaCha20-Poly1305 | 256 | 0.71 | 2,823 | 0.75 | 16 | ~128-bit (still safe) |
+| **AES-256-GCM** (ours) | 256 | 0.27 | 7,703 | 0.27 | 16 | ~128-bit (still safe) |
+| AES-128-GCM | 128 | 0.27 | 7,364 | 0.27 | 16 | ~64-bit (too weak long-term) |
+| ChaCha20-Poly1305 | 256 | 0.71 | 2,833 | 0.73 | 16 | ~128-bit (still safe) |
 
 **Why AES-256-GCM:** it is the NIST standard, every CPU has AES hardware instructions (so it is extremely fast),
 the 16-byte tag detects any change, and the 256-bit key keeps about 128-bit strength even against Grover's
@@ -70,10 +70,10 @@ choice on devices without AES hardware.
 
 | Hash | Output (bits) | Hash 2 MB (ms) | Speed (MB/s) | Avalanche (bits changed, ideal 50 %) | Note |
 | --- | ---: | ---: | ---: | ---: | --- |
-| **SHA3-256** (ours) | 256 | 4.42 | 452 | 50.1 % | NIST FIPS 202, sponge, no length-extension |
-| SHA-256 | 256 | 1.34 | 1,495 | 49.9 % | NIST FIPS 180-4, older Merkle-Damgard design |
-| BLAKE2b-256 | 256 | 2.97 | 674 | 50.2 % | fast, not a NIST standard |
-| MD5 (broken) | 128 | 2.95 | 677 | 50.1 % | collisions found in seconds: never use |
+| **SHA3-256** (ours) | 256 | 4.42 | 453 | 50.1 % | NIST FIPS 202, sponge, no length-extension |
+| SHA-256 | 256 | 1.37 | 1,458 | 49.9 % | NIST FIPS 180-4, older Merkle-Damgard design |
+| BLAKE2b-256 | 256 | 2.97 | 672 | 50.2 % | fast, not a NIST standard |
+| MD5 (broken) | 128 | 2.96 | 676 | 50.1 % | collisions found in seconds: never use |
 
 **Why SHA3-256:** a current NIST standard with a completely different internal design from SHA-2 (a "sponge"), so a
 future weakness in SHA-2 would not affect it, and it has no length-extension weakness. It is slower than SHA-256
@@ -84,10 +84,10 @@ or BLAKE2 in software, but hashing a 2 MB paper still takes only milliseconds. A
 
 | Method | Time per guess (ms) | Guesses per second per core | Memory per guess | Time to try every 8-character a-z A-Z 0-9 password, 1 core |
 | --- | ---: | ---: | --- | ---: |
-| SHA-256 (no salt, fast) | 0.0004 | 2,633,311 | ~0 | 3 years |
-| PBKDF2-SHA256, 100,000 rounds | 15.1525 | 66 | ~0 | 104,909 years |
-| **scrypt N=2^14, r=8** (ours, logins) | 33.2583 | 30 | 16 MB | 230,265 years |
-| **scrypt N=2^15, r=8** (ours, key files) | 70.3571 | 14 | 32 MB | 487,119 years |
+| SHA-256 (no salt, fast) | 0.0004 | 2,480,063 | ~0 | 3 years |
+| PBKDF2-SHA256, 100,000 rounds | 15.6391 | 64 | ~0 | 108,277 years |
+| **scrypt N=2^14, r=8** (ours, logins) | 33.0069 | 30 | 16 MB | 228,524 years |
+| **scrypt N=2^15, r=8** (ours, key files) | 71.0250 | 14 | 32 MB | 491,743 years |
 
 **Why scrypt:** a plain fast hash lets an attacker test millions of guesses per second per core (billions on a GPU).
 scrypt makes each guess take tens of milliseconds AND need 16-32 MB of memory, which also removes most of the
@@ -124,7 +124,7 @@ same rules as Harsh's `ExamVault.sol`: time lock, 3-of-5 approvals, freeze). Pap
 
 - **13 of 13 attacks refused, 0 leaked any plaintext.** The control row shows the
   same code does release the paper when everything is correct, so the refusals are not a broken system.
-- **Defence in depth:** the two insider rows assume Rohan has stolen the real authority signing key, so the
+- **More than one layer:** the two insider rows assume Rohan has stolen the real authority signing key, so the
   signature check passes. The blockchain record still stops him, because the on-chain fingerprint and release
   time were written when the paper was sealed and cannot be changed.
 - **Every refusal is logged** with its reason code in the hash-chained, ML-DSA-signed audit log, where the AI
@@ -187,7 +187,7 @@ Most of these pairs contain check 5 or 6, which already have no backup for A7 an
 contain neither, only **3 Fingerprint + 7 AES-GCM tag**
 lets an attack through.
 
-### What this shows (honest reading of the tables)
+### What this shows
 
 1. **With all checks on, all 8 attacks are refused**, and the correct release still works (control).
 2. **The checks overlap on purpose.** Removing any ONE of checks 1, 2, 3, 4 or 7 still refuses all 8 attacks,
@@ -249,12 +249,12 @@ detected if any of its events is flagged.
 
 ### D. Fairness: does the model blame people for working at night?
 
-| Model | False alarms on honest NIGHT events | False alarms on honest DAY events | Recall on attacks |
+| Model | False alarms on normal NIGHT events | False alarms on normal DAY events | Recall on attacks |
 | --- | ---: | ---: | ---: |
 | RF WITH hour/off-hours/weekend | 8.75 % | 0.36 % | 1.000 |
 | **RF WITHOUT time features (ours)** | 0.14 % | 1.90 % | 0.941 |
 
-### E. Alert grouping (alert fatigue)
+### E. Alert grouping
 
 | Measure | Value |
 | --- | ---: |
@@ -263,7 +263,7 @@ detected if any of its events is flagged.
 | Attack episodes in the test data | 36 |
 | Reduction for the admin | 80 % fewer items to review |
 
-### What this shows (honest reading)
+### What this shows
 
 1. **The detectors complement each other** (tables A and B). The Isolation Forest is weak alone (it finds 0 of 6
    tampering and 0 of 6 off-hours episodes) but adds unlabelled "unusual" signals; the Random Forest finds the
@@ -281,11 +281,11 @@ detected if any of its events is flagged.
 4. **Threshold 40 (MEDIUM)** keeps recall high; raising it trades recall for fewer false alarms (table C). HIGH
    (70) only RECOMMENDS a restriction; a human approves it.
 5. **Fairness (table D):** with time-of-day inputs, the Random Forest wrongly flags
-   8.75 % of honest night events; without them, 0.14 %. The price is a few more false alarms in the
+   8.75 % of normal night events; without them, 0.14 %. The price is a few more false alarms in the
    daytime (0.36 % -> 1.90 %). This reproduces, on the current data, the project's original
    finding (night false alarms 9.5 % -> 0.7 % on the older data set).
 6. **Grouping** turns 571 flagged events into 116 incidents for the admin.
-7. **Honest limit:** synthetic data, so all numbers are optimistic. They prove the pipeline works and compare the
+7. **Limit:** synthetic data, so all numbers are optimistic. They prove the pipeline works and compare the
    designs fairly on the same data; they are not a measure of real-world accuracy.
 
 ---
@@ -318,10 +318,10 @@ The simulated columns agree with the exact formula to within the expected random
 
 | Events | Write every event on-chain | Merkle batching (ours) | Transactions and gas saved | Proof that one event is included | Time to build the tree |
 | ---: | --- | --- | ---: | --- | ---: |
-| 10 | 10 transactions | 1 transaction | 90.0 % | 4 hashes = 128 bytes | 6 ms (pure-Python Keccak) |
+| 10 | 10 transactions | 1 transaction | 90.0 % | 4 hashes = 128 bytes | 7 ms (pure-Python Keccak) |
 | 100 | 100 transactions | 1 transaction | 99.0 % | 7 hashes = 224 bytes | 65 ms (pure-Python Keccak) |
-| 500 | 500 transactions | 1 transaction | 99.8 % | 9 hashes = 288 bytes | 353 ms (pure-Python Keccak) |
-| 1000 | 1000 transactions | 1 transaction | 99.9 % | 10 hashes = 320 bytes | 698 ms (pure-Python Keccak) |
+| 500 | 500 transactions | 1 transaction | 99.8 % | 9 hashes = 288 bytes | 330 ms (pure-Python Keccak) |
+| 1000 | 1000 transactions | 1 transaction | 99.9 % | 10 hashes = 320 bytes | 749 ms (pure-Python Keccak) |
 
 **Reading it:** `AuditAnchor.anchorBatch` stores a fixed-size record (root, previous root, first and last sequence
 number, time) whatever the batch size, so the gas of one batch is about the gas of one single-event anchor. Batching
