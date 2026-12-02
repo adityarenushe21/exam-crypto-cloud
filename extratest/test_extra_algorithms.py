@@ -359,3 +359,25 @@ class TestAI:
     def test_risk_flag_privacy(self):
         out = run_main(load("ai/06_salted_risk_flags.py"))
         assert "without salt : False" in out and "with salt   : True" in out
+
+
+# ================================================================ 8 AI rules, one file each
+RULE_FILES = [("rule_1_integrity_failure.py", "INTEGRITY_FAILURE", 80),
+              ("rule_2_auth_failure_burst.py", "AUTH_FAILURE_BURST", 75),
+              ("rule_3_early_release_probing.py", "EARLY_RELEASE_PROBING", 75),
+              ("rule_4_blocked_paper_access.py", "BLOCKED_PAPER_ACCESS", 70),
+              ("rule_5_role_probing.py", "ROLE_PROBING", 70),
+              ("rule_6_off_hours_bulk_access.py", "OFF_HOURS_BULK_ACCESS", 65),
+              ("rule_7_high_request_rate.py", "HIGH_REQUEST_RATE", 45),
+              ("rule_8_repeated_denials.py", "REPEATED_DENIALS", 40)]
+
+
+@pytest.mark.parametrize("fname,name,points", RULE_FILES)
+def test_each_rule_file_quiet_on_normal_fires_on_attack(fname, name, points):
+    sys.path.insert(0, str(EXTRA / "ai" / "rules"))
+    m = load(f"ai/rules/{fname}")
+    assert (m.NAME, m.POINTS) == (name, points)
+    out = run_main(m)
+    normal, attack = out.split("Attack:")
+    assert "FIRES" not in normal
+    assert "FIRES" in attack

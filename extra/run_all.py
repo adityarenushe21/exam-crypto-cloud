@@ -6,8 +6,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-files = sorted(p for folder in ("crypto", "access_control", "blockchain", "ai")
-               for p in (HERE / folder).glob("[0-9][0-9]_*.py"))
+files = [p for folder in ("crypto", "access_control", "blockchain", "ai")
+         for p in sorted((HERE / folder).glob("[0-9][0-9]_*.py"))]
+files += sorted((HERE / "ai" / "rules").glob("rule_[0-9]_*.py"))
 failed = []
 for f in files:
     print(f"\n{'=' * 78}\n{f.relative_to(HERE.parent)}\n{'=' * 78}")

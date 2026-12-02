@@ -70,6 +70,21 @@ What makes our project different, and where each part is in the code: [SIGNATURE
 
 `ai/toy_data.py` just makes small fake data for the AI demos.
 
+## ai/rules/ (Ansh) - the 8 AI rules, one file each
+
+| File | Rule | Points |
+| --- | --- | ---: |
+| rule_1_integrity_failure.py | INTEGRITY_FAILURE: tampering detected | 80 |
+| rule_2_auth_failure_burst.py | AUTH_FAILURE_BURST: many failed logins | 75 |
+| rule_3_early_release_probing.py | EARLY_RELEASE_PROBING: trying to open before exam time | 75 |
+| rule_4_blocked_paper_access.py | BLOCKED_PAPER_ACCESS: pushing on a frozen paper | 70 |
+| rule_5_role_probing.py | ROLE_PROBING: trying actions outside the role | 70 |
+| rule_6_off_hours_bulk_access.py | OFF_HOURS_BULK_ACCESS: many papers at night | 65 |
+| rule_7_high_request_rate.py | HIGH_REQUEST_RATE: too many requests too fast | 45 |
+| rule_8_repeated_denials.py | REPEATED_DENIALS: refused again and again | 40 |
+
+Each shows a normal case (quiet) and an attack case (fires). More in [ai/rules/README.md](ai/rules/README.md).
+
 ## How it all fits together
 
 1. Login: password (scrypt) + 6-digit code (TOTP) + session with a role.

@@ -5,81 +5,89 @@ $ python -m pytest test_extra_algorithms.py -v -p no:cacheprovider --junitxml=./
 platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0 -- python
 rootdir: ./extratest
 plugins: platformdirs-4.13.5, anyio-4.15.1
-[1mcollecting ... [0mcollected 73 items
+[1mcollecting ... [0mcollected 81 items
 
 test_extra_algorithms.py::TestMLKEM::test_sizes_match_fips_203 [32mPASSED[0m[32m    [  1%][0m
 test_extra_algorithms.py::TestMLKEM::test_right_key_recovers_secret_wrong_key_does_not [32mPASSED[0m[32m [  2%][0m
-test_extra_algorithms.py::TestMLKEM::test_demo_runs [32mPASSED[0m[32m               [  4%][0m
-test_extra_algorithms.py::TestHKDF::test_hand_written_equals_library [32mPASSED[0m[32m [  5%][0m
+test_extra_algorithms.py::TestMLKEM::test_demo_runs [32mPASSED[0m[32m               [  3%][0m
+test_extra_algorithms.py::TestHKDF::test_hand_written_equals_library [32mPASSED[0m[32m [  4%][0m
 test_extra_algorithms.py::TestHKDF::test_rfc5869_test_case_1 [32mPASSED[0m[32m      [  6%][0m
-test_extra_algorithms.py::TestHKDF::test_different_paper_version_gives_different_key [32mPASSED[0m[32m [  8%][0m
-test_extra_algorithms.py::TestAESGCM::test_round_trip_and_tag_size [32mPASSED[0m[32m [  9%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[0] [32mPASSED[0m[32m [ 10%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[13] [32mPASSED[0m[32m [ 12%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[26] [32mPASSED[0m[32m [ 13%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[39] [32mPASSED[0m[32m [ 15%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[52] [32mPASSED[0m[32m [ 16%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[65] [32mPASSED[0m[32m [ 17%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[78] [32mPASSED[0m[32m [ 19%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[91] [32mPASSED[0m[32m [ 20%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[104] [32mPASSED[0m[32m [ 21%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[117] [32mPASSED[0m[32m [ 23%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[130] [32mPASSED[0m[32m [ 24%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[143] [32mPASSED[0m[32m [ 26%][0m
-test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[156] [32mPASSED[0m[32m [ 27%][0m
-test_extra_algorithms.py::TestAESGCM::test_changed_aad_is_refused [32mPASSED[0m[32m [ 28%][0m
-test_extra_algorithms.py::TestAESGCM::test_demo_runs [32mPASSED[0m[32m              [ 30%][0m
-test_extra_algorithms.py::TestSHA3::test_fips_202_empty_string_vector [32mPASSED[0m[32m [ 31%][0m
-test_extra_algorithms.py::TestSHA3::test_avalanche_about_half_the_bits [32mPASSED[0m[32m [ 32%][0m
-test_extra_algorithms.py::TestMLDSA::test_signature_size_fips_204 [32mPASSED[0m[32m [ 34%][0m
-test_extra_algorithms.py::TestMLDSA::test_edit_wrong_key_and_wrong_context_refused [32mPASSED[0m[32m [ 35%][0m
-test_extra_algorithms.py::TestMLDSA::test_demo_runs [32mPASSED[0m[32m               [ 36%][0m
-test_extra_algorithms.py::TestScryptKeyFile::test_same_salt_same_key_different_salt_different_key [32mPASSED[0m[32m [ 38%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_all_checks_pass_returns_paper [32mPASSED[0m[32m [ 39%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[early-check 4] [32mPASSED[0m[32m [ 41%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[chain_sealed-check 5] [32mPASSED[0m[32m [ 42%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[two_approvals-check 6] [32mPASSED[0m[32m [ 43%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[swap_file-check 3] [32mPASSED[0m[32m [ 45%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[edit_time-check 2] [32mPASSED[0m[32m [ 46%][0m
-test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[own_signer-check 1] [32mPASSED[0m[32m [ 47%][0m
-test_extra_algorithms.py::TestInsider::test_real_key_is_not_enough [32mPASSED[0m[32m [ 49%][0m
-test_extra_algorithms.py::TestAuditChain::test_edit_delete_and_rebuild_all_detected [32mPASSED[0m[32m [ 50%][0m
-test_extra_algorithms.py::TestPasswords::test_hash_verify_and_salt [32mPASSED[0m[32m [ 52%][0m
-test_extra_algorithms.py::TestPasswords::test_policy[short1-False] [32mPASSED[0m[32m [ 53%][0m
-test_extra_algorithms.py::TestPasswords::test_policy[password123-False] [32mPASSED[0m[32m [ 54%][0m
-test_extra_algorithms.py::TestPasswords::test_policy[aaaaaaaaaaaa-False] [32mPASSED[0m[32m [ 56%][0m
-test_extra_algorithms.py::TestPasswords::test_policy[ayu-secret-ayu-False] [32mPASSED[0m[32m [ 57%][0m
-test_extra_algorithms.py::TestPasswords::test_policy[Officer@2026-True] [32mPASSED[0m[32m [ 58%][0m
-test_extra_algorithms.py::TestTOTP::test_rfc6238_sha1_vectors_6_digits [32mPASSED[0m[32m [ 60%][0m
-test_extra_algorithms.py::TestTOTP::test_replay_and_window [32mPASSED[0m[32m        [ 61%][0m
-test_extra_algorithms.py::TestSessions::test_timeouts_logout_and_roles [32mPASSED[0m[32m [ 63%][0m
-test_extra_algorithms.py::TestLockout::test_fifth_failure_locks_even_correct_password [32mPASSED[0m[32m [ 64%][0m
-test_extra_algorithms.py::TestMerkle::test_keccak_vectors [32mPASSED[0m[32m         [ 65%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[1] [32mPASSED[0m[32m [ 67%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[2] [32mPASSED[0m[32m [ 68%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[3] [32mPASSED[0m[32m [ 69%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[5] [32mPASSED[0m[32m [ 71%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[8] [32mPASSED[0m[32m [ 72%][0m
-test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[13] [32mPASSED[0m[32m [ 73%][0m
-test_extra_algorithms.py::TestShamir::test_any_3_of_5_rebuild_2_do_not [32mPASSED[0m[32m [ 75%][0m
-test_extra_algorithms.py::TestContractModel::test_reverts_and_release [32mPASSED[0m[32m [ 76%][0m
-test_extra_algorithms.py::TestContractModel::test_proposals [32mPASSED[0m[32m       [ 78%][0m
-test_extra_algorithms.py::TestAI::test_features_count_and_window [32mPASSED[0m[32m  [ 79%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case0-0-None] [32mPASSED[0m[32m [ 80%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case1-0-None] [32mPASSED[0m[32m [ 82%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case2-40-REPEATED_DENIALS] [32mPASSED[0m[32m [ 83%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case3-80-EARLY_RELEASE_PROBING] [32mPASSED[0m[32m [ 84%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case4-80-INTEGRITY_FAILURE] [32mPASSED[0m[32m [ 86%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case5-75-AUTH_FAILURE_BURST] [32mPASSED[0m[32m [ 87%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case6-70-ROLE_PROBING] [32mPASSED[0m[32m [ 89%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case7-70-BLOCKED_PAPER_ACCESS] [32mPASSED[0m[32m [ 90%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case8-65-OFF_HOURS_BULK_ACCESS] [32mPASSED[0m[32m [ 91%][0m
-test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case9-45-HIGH_REQUEST_RATE] [32mPASSED[0m[32m [ 93%][0m
-test_extra_algorithms.py::TestAI::test_rules_match_the_real_project [32mPASSED[0m[32m [ 94%][0m
-test_extra_algorithms.py::TestAI::test_isolation_forest_capped_at_medium [32mPASSED[0m[32m [ 95%][0m
-test_extra_algorithms.py::TestAI::test_random_forest_fairness_and_exact_explanation [32mPASSED[0m[32m [ 97%][0m
-test_extra_algorithms.py::TestAI::test_fusion_grouping_escalation [32mPASSED[0m[32m [ 98%][0m
-test_extra_algorithms.py::TestAI::test_risk_flag_privacy [32mPASSED[0m[32m          [100%][0m
+test_extra_algorithms.py::TestHKDF::test_different_paper_version_gives_different_key [32mPASSED[0m[32m [  7%][0m
+test_extra_algorithms.py::TestAESGCM::test_round_trip_and_tag_size [32mPASSED[0m[32m [  8%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[0] [32mPASSED[0m[32m [  9%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[13] [32mPASSED[0m[32m [ 11%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[26] [32mPASSED[0m[32m [ 12%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[39] [32mPASSED[0m[32m [ 13%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[52] [32mPASSED[0m[32m [ 14%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[65] [32mPASSED[0m[32m [ 16%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[78] [32mPASSED[0m[32m [ 17%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[91] [32mPASSED[0m[32m [ 18%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[104] [32mPASSED[0m[32m [ 19%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[117] [32mPASSED[0m[32m [ 20%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[130] [32mPASSED[0m[32m [ 22%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[143] [32mPASSED[0m[32m [ 23%][0m
+test_extra_algorithms.py::TestAESGCM::test_any_flipped_bit_is_refused[156] [32mPASSED[0m[32m [ 24%][0m
+test_extra_algorithms.py::TestAESGCM::test_changed_aad_is_refused [32mPASSED[0m[32m [ 25%][0m
+test_extra_algorithms.py::TestAESGCM::test_demo_runs [32mPASSED[0m[32m              [ 27%][0m
+test_extra_algorithms.py::TestSHA3::test_fips_202_empty_string_vector [32mPASSED[0m[32m [ 28%][0m
+test_extra_algorithms.py::TestSHA3::test_avalanche_about_half_the_bits [32mPASSED[0m[32m [ 29%][0m
+test_extra_algorithms.py::TestMLDSA::test_signature_size_fips_204 [32mPASSED[0m[32m [ 30%][0m
+test_extra_algorithms.py::TestMLDSA::test_edit_wrong_key_and_wrong_context_refused [32mPASSED[0m[32m [ 32%][0m
+test_extra_algorithms.py::TestMLDSA::test_demo_runs [32mPASSED[0m[32m               [ 33%][0m
+test_extra_algorithms.py::TestScryptKeyFile::test_same_salt_same_key_different_salt_different_key [32mPASSED[0m[32m [ 34%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_all_checks_pass_returns_paper [32mPASSED[0m[32m [ 35%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[early-check 4] [32mPASSED[0m[32m [ 37%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[chain_sealed-check 5] [32mPASSED[0m[32m [ 38%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[two_approvals-check 6] [32mPASSED[0m[32m [ 39%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[swap_file-check 3] [32mPASSED[0m[32m [ 40%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[edit_time-check 2] [32mPASSED[0m[32m [ 41%][0m
+test_extra_algorithms.py::TestHybridPipeline::test_each_attack_stopped_at_expected_check[own_signer-check 1] [32mPASSED[0m[32m [ 43%][0m
+test_extra_algorithms.py::TestInsider::test_real_key_is_not_enough [32mPASSED[0m[32m [ 44%][0m
+test_extra_algorithms.py::TestAuditChain::test_edit_delete_and_rebuild_all_detected [32mPASSED[0m[32m [ 45%][0m
+test_extra_algorithms.py::TestPasswords::test_hash_verify_and_salt [32mPASSED[0m[32m [ 46%][0m
+test_extra_algorithms.py::TestPasswords::test_policy[short1-False] [32mPASSED[0m[32m [ 48%][0m
+test_extra_algorithms.py::TestPasswords::test_policy[password123-False] [32mPASSED[0m[32m [ 49%][0m
+test_extra_algorithms.py::TestPasswords::test_policy[aaaaaaaaaaaa-False] [32mPASSED[0m[32m [ 50%][0m
+test_extra_algorithms.py::TestPasswords::test_policy[ayu-secret-ayu-False] [32mPASSED[0m[32m [ 51%][0m
+test_extra_algorithms.py::TestPasswords::test_policy[Officer@2026-True] [32mPASSED[0m[32m [ 53%][0m
+test_extra_algorithms.py::TestTOTP::test_rfc6238_sha1_vectors_6_digits [32mPASSED[0m[32m [ 54%][0m
+test_extra_algorithms.py::TestTOTP::test_replay_and_window [32mPASSED[0m[32m        [ 55%][0m
+test_extra_algorithms.py::TestSessions::test_timeouts_logout_and_roles [32mPASSED[0m[32m [ 56%][0m
+test_extra_algorithms.py::TestLockout::test_fifth_failure_locks_even_correct_password [32mPASSED[0m[32m [ 58%][0m
+test_extra_algorithms.py::TestMerkle::test_keccak_vectors [32mPASSED[0m[32m         [ 59%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[1] [32mPASSED[0m[32m [ 60%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[2] [32mPASSED[0m[32m [ 61%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[3] [32mPASSED[0m[32m [ 62%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[5] [32mPASSED[0m[32m [ 64%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[8] [32mPASSED[0m[32m [ 65%][0m
+test_extra_algorithms.py::TestMerkle::test_every_leaf_proves_and_edits_fail[13] [32mPASSED[0m[32m [ 66%][0m
+test_extra_algorithms.py::TestShamir::test_any_3_of_5_rebuild_2_do_not [32mPASSED[0m[32m [ 67%][0m
+test_extra_algorithms.py::TestContractModel::test_reverts_and_release [32mPASSED[0m[32m [ 69%][0m
+test_extra_algorithms.py::TestContractModel::test_proposals [32mPASSED[0m[32m       [ 70%][0m
+test_extra_algorithms.py::TestAI::test_features_count_and_window [32mPASSED[0m[32m  [ 71%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case0-0-None] [32mPASSED[0m[32m [ 72%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case1-0-None] [32mPASSED[0m[32m [ 74%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case2-40-REPEATED_DENIALS] [32mPASSED[0m[32m [ 75%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case3-80-EARLY_RELEASE_PROBING] [32mPASSED[0m[32m [ 76%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case4-80-INTEGRITY_FAILURE] [32mPASSED[0m[32m [ 77%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case5-75-AUTH_FAILURE_BURST] [32mPASSED[0m[32m [ 79%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case6-70-ROLE_PROBING] [32mPASSED[0m[32m [ 80%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case7-70-BLOCKED_PAPER_ACCESS] [32mPASSED[0m[32m [ 81%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case8-65-OFF_HOURS_BULK_ACCESS] [32mPASSED[0m[32m [ 82%][0m
+test_extra_algorithms.py::TestAI::test_each_of_the_8_rules[case9-45-HIGH_REQUEST_RATE] [32mPASSED[0m[32m [ 83%][0m
+test_extra_algorithms.py::TestAI::test_rules_match_the_real_project [32mPASSED[0m[32m [ 85%][0m
+test_extra_algorithms.py::TestAI::test_isolation_forest_capped_at_medium [32mPASSED[0m[32m [ 86%][0m
+test_extra_algorithms.py::TestAI::test_random_forest_fairness_and_exact_explanation [32mPASSED[0m[32m [ 87%][0m
+test_extra_algorithms.py::TestAI::test_fusion_grouping_escalation [32mPASSED[0m[32m [ 88%][0m
+test_extra_algorithms.py::TestAI::test_risk_flag_privacy [32mPASSED[0m[32m          [ 90%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_1_integrity_failure.py-INTEGRITY_FAILURE-80] [32mPASSED[0m[32m [ 91%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_2_auth_failure_burst.py-AUTH_FAILURE_BURST-75] [32mPASSED[0m[32m [ 92%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_3_early_release_probing.py-EARLY_RELEASE_PROBING-75] [32mPASSED[0m[32m [ 93%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_4_blocked_paper_access.py-BLOCKED_PAPER_ACCESS-70] [32mPASSED[0m[32m [ 95%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_5_role_probing.py-ROLE_PROBING-70] [32mPASSED[0m[32m [ 96%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_6_off_hours_bulk_access.py-OFF_HOURS_BULK_ACCESS-65] [32mPASSED[0m[32m [ 97%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_7_high_request_rate.py-HIGH_REQUEST_RATE-45] [32mPASSED[0m[32m [ 98%][0m
+test_extra_algorithms.py::test_each_rule_file_quiet_on_normal_fires_on_attack[rule_8_repeated_denials.py-REPEATED_DENIALS-40] [32mPASSED[0m[32m [100%][0m
 
 - generated xml file: ./extratest/proof/raw/extra.xml -
-[32m============================== [32m[1m73 passed[0m[32m in 3.44s[0m[32m ==============================[0m
+[32m============================== [32m[1m81 passed[0m[32m in 2.89s[0m[32m ==============================[0m

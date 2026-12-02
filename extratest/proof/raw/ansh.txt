@@ -40,4 +40,4 @@ tests/test_threatdetect.py::WatcherOnRealExamcryptoLog::test_tampered_log_raises
 tests/test_threatdetect.py::Evaluation::test_report_shape_and_complementarity [32mPASSED[0m[32m [100%][0m
 
 - generated xml file: ./extratest/proof/raw/ansh.xml -
-[32m============================= [32m[1m31 passed[0m[32m in 27.76s[0m[32m ==============================[0m
+[32m============================= [32m[1m31 passed[0m[32m in 25.84s[0m[32m ==============================[0m
