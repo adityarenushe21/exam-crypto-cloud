@@ -62,3 +62,22 @@ if __name__ == "__main__":
 #
 # What it does NOT fire on
 # - Ayu checking one paper at 10 pm. Count = 1, no alert.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm: rule OFF_HOURS_BULK_ACCESS
+# Input : new event e at time t, audit log so far
+# Output: (OFF_HOURS_BULK_ACCESS, 65) or nothing
+# 1. W <- events of e's person with time in (t - 60 min, t]
+# 2. c <- number of DIFFERENT papers in W
+# 3. night <- hour of t (IST) < 8 or >= 20
+# 4. if night and c >= 5: return (OFF_HOURS_BULK_ACCESS, 65)
+# 5. else: return nothing
+#
+# Time sequence
+# - event written to the signed log -> watcher reads it within 2 s
+# - this rule runs on the updated window -> result goes to the rule score (02_rule_engine.py)
+# - score >= 70 -> HIGH alert, 40-69 -> MEDIUM, combined with the other rules (+5 each)
+#
+# Cost
+# - O(|W|) per event, where |W| = that person's events in the window.

@@ -100,3 +100,28 @@ if __name__ == "__main__":
 #
 # Next
 # - These numbers go to rules (02), Isolation Forest (03), Random Forest (04).
+
+# Algorithm (formal)
+# ------------------
+# Algorithm 1: streaming feature extraction
+# Input : event e at time t, per-person histories H
+# Output: feature vector x (18 numbers)
+# 1. a <- person of e
+# 2. add e to H[a]; drop events older than t - 60 min
+# 3. S <- events of a in the last 10 min;  L <- events of a in the last 60 min
+# 4. time      : hour (IST), night (hour < 8 or >= 20), weekend
+# 5. volume    : |S|, release requests in L, distinct papers in L
+# 6. failures  : denied in S, failed in S, login failures in S,
+#                too-early in L, tampering in L, role errors in L, blocked in L,
+#                seconds since previous event (max 3600)
+# 7. this event: is release, is upload, is denied, is failed
+# 8. return x
+#
+# Time sequence (one event)
+# - t + 0 s   : event written to the signed audit log
+# - t + <=2 s : watcher reads it -> this algorithm runs -> x goes to Algorithms 2, 3, 4
+#
+# Cost
+# - O(events of that person in the last hour) per event.
+#
+# Full description of all 6 AI algorithms: extra/ai/ALGORITHM.md

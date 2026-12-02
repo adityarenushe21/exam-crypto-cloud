@@ -85,3 +85,22 @@ if __name__ == "__main__":
 #
 # Note
 # - Numbers are our starting values. A real university would tune them.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm 2: rule scoring
+# Input : feature vector x
+# Output: score R (0-100), reason codes
+# 1. hits <- every rule whose condition is true for x
+# 2. if hits is empty: return 0, []
+# 3. sort hits by points (highest first)
+# 4. R <- min(100, top points + 5 * (number of hits - 1))
+# 5. return R, rule names
+#
+# Formula
+# - R(x) = min(100, max P_k + 5(n - 1)), n = rules that fired
+#
+# Cost
+# - O(1): always 8 checks.
+#
+# Each rule in its own file: extra/ai/rules/

@@ -85,6 +85,8 @@ What makes our project different, and where each part is in the code: [SIGNATURE
 
 Each shows a normal case (quiet) and an attack case (fires). More in [ai/rules/README.md](ai/rules/README.md).
 
+Full AI algorithm description (pseudocode, formulas, time sequence, settings, cost): [ai/ALGORITHM.md](ai/ALGORITHM.md).
+
 ## How it all fits together
 
 1. Login: password (scrypt) + 6-digit code (TOTP) + session with a role.

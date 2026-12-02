@@ -54,3 +54,21 @@ if __name__ == "__main__":
 #
 # When it fires
 # - HIGH alert. A frozen paper is a sensitive moment, so the admin should look quickly.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm: rule BLOCKED_PAPER_ACCESS
+# Input : new event e at time t, audit log so far
+# Output: (BLOCKED_PAPER_ACCESS, 70) or nothing
+# 1. W <- events of e's person with time in (t - 60 min, t]
+# 2. c <- number of events in W with blocked code (CHAIN_PAPER_BLOCKED, ACCOUNT_RESTRICTED)
+# 3. if c >= 2: return (BLOCKED_PAPER_ACCESS, 70)
+# 4. else: return nothing
+#
+# Time sequence
+# - event written to the signed log -> watcher reads it within 2 s
+# - this rule runs on the updated window -> result goes to the rule score (02_rule_engine.py)
+# - score >= 70 -> HIGH alert, 40-69 -> MEDIUM, combined with the other rules (+5 each)
+#
+# Cost
+# - O(|W|) per event, where |W| = that person's events in the window.

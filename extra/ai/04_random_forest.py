@@ -88,3 +88,22 @@ if __name__ == "__main__":
 #
 # Limit
 # - Training data is synthetic (made up). Shows the method, not real-world accuracy.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm 4: Random Forest with explanation
+# Training
+# 1. remove hour, night, weekend -> 15 features
+# 2. train 200 trees: depth <= 8, >= 2 samples per leaf, balanced class weights
+# Scoring
+# 3. p(x) = average of the attack share in the leaf x reaches, over all trees
+# Explanation
+# 4. in each tree, follow x from root to leaf
+# 5. at each split, add (attack share after - attack share before) to that split's feature
+# 6. average over trees; show the top 3 positive features
+#
+# Formula
+# - p(x) = bias + sum over features of contribution(feature)   (exact, tested)
+#
+# Cost
+# - scoring O(200 * 8) per event

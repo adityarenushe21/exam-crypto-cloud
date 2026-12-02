@@ -44,3 +44,5 @@ Example: Rohan clicks Release 5 times before 10:00
 - The numbers (8, 4, 3 ...) are our starting values. A real university would tune them.
 - These are the same rules as the real project (`ansh/threatdetect/rules.py`). A test checks this.
 - All 8 rules together, with the score: `extra/ai/02_rule_engine.py`.
+- Every file ends with a formal "Algorithm" block (pseudocode, time sequence, cost).
+- The whole AI pipeline, step by step: `extra/ai/ALGORITHM.md`.

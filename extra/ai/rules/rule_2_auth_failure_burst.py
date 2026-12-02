@@ -57,3 +57,21 @@ if __name__ == "__main__":
 # When it fires
 # - HIGH alert. Admin can restrict the account.
 # - Works together with the automatic lockout (5 failures -> 15 min lock).
+
+# Algorithm (formal)
+# ------------------
+# Algorithm: rule AUTH_FAILURE_BURST
+# Input : new event e at time t, audit log so far
+# Output: (AUTH_FAILURE_BURST, 75) or nothing
+# 1. W <- events of e's person with time in (t - 10 min, t]
+# 2. c <- number of events in W with login failure code (4 codes, see AUTH_CODES)
+# 3. if c >= 8: return (AUTH_FAILURE_BURST, 75)
+# 4. else: return nothing
+#
+# Time sequence
+# - event written to the signed log -> watcher reads it within 2 s
+# - this rule runs on the updated window -> result goes to the rule score (02_rule_engine.py)
+# - score >= 70 -> HIGH alert, 40-69 -> MEDIUM, combined with the other rules (+5 each)
+#
+# Cost
+# - O(|W|) per event, where |W| = that person's events in the window.

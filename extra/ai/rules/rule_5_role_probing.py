@@ -54,3 +54,21 @@ if __name__ == "__main__":
 #
 # When it fires
 # - HIGH alert. The roles already blocked every action; the alert tells the admin who tried.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm: rule ROLE_PROBING
+# Input : new event e at time t, audit log so far
+# Output: (ROLE_PROBING, 70) or nothing
+# 1. W <- events of e's person with time in (t - 60 min, t]
+# 2. c <- number of events in W with ROLE_NOT_ALLOWED
+# 3. if c >= 3: return (ROLE_PROBING, 70)
+# 4. else: return nothing
+#
+# Time sequence
+# - event written to the signed log -> watcher reads it within 2 s
+# - this rule runs on the updated window -> result goes to the rule score (02_rule_engine.py)
+# - score >= 70 -> HIGH alert, 40-69 -> MEDIUM, combined with the other rules (+5 each)
+#
+# Cost
+# - O(|W|) per event, where |W| = that person's events in the window.

@@ -106,3 +106,27 @@ if __name__ == "__main__":
 # Live
 # - Watcher checks the log every 2 s.
 # - HIGH alerts also go on the blockchain (file 06).
+
+# Algorithm (formal)
+# ------------------
+# Algorithm 5: fusion, severity and grouping
+# Input : rule score R, forest probability p, anomaly s, open alerts per person
+# 1. r = round(max(R, 100 * p, 65 * s))
+# 2. if s >= 0.75: add reason UNUSUAL_BEHAVIOUR
+# 3. if no reason and r >= 40: add LEARNED_ATTACK_PATTERN (or UNUSUAL_BEHAVIOUR)
+# 4. level = HIGH if r >= 70, MEDIUM if r >= 40, else LOW (stop)
+# 5. A = this person's open alert if their last event was within 10 min
+# 6. if the new event is a DIFFERENT major attack: A = none
+# 7. if A: add to A; upgrade it if r is higher or a reason is new (written in A's history)
+#    else: create a new alert with reasons, top 3 features and the 3 component scores
+# 8. if the alert is HIGH: send a private flag to the blockchain (file 06)
+#
+# Time sequence (Rohan's 4th early click at 09:36)
+# - 09:36:00 release refused -> event written and signed
+# - +<=2 s   watcher -> features -> R = 80 (rules 3 + 8)
+# - +2 s     r >= 80 -> HIGH; his open MEDIUM alert is upgraded
+# - +2 s     dashboard shows it; salted flag sent to the blockchain
+# - later    admin reviews and decides
+#
+# Note
+# - The real code also upgrades when a NEW reason appears (this demo keeps only "higher score").

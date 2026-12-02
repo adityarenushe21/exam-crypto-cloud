@@ -61,3 +61,16 @@ if __name__ == "__main__":
 #
 # If blockchain is down
 # - Alert still saved locally. Flag marked failed. Nothing crashes.
+
+# Algorithm (formal)
+# ------------------
+# Algorithm 6: private on-chain risk flag
+# Input : HIGH alert A, secret salt K (32 bytes)
+# 1. subject = HMAC-SHA3-256(K, role + ":" + user)
+# 2. reason  = SHA3-256(canonical JSON of score, reasons, top features, model version)
+# 3. send flagRisk(subject, score, reason, event hash) to AuditAnchor via the gateway
+# 4. if the gateway is down: keep the alert, mark the flag as failed
+#
+# Security property
+# - Without K, guessing a name needs guessing a 256-bit secret.
+# - With K, the university can confirm a name during an investigation.
