@@ -159,7 +159,7 @@ async function loadArch() {
 }
 
 async function route() {
-  banner("");
+  banner(""); state.formDirty = false;
   clearInterval(state.timer); clearInterval(state.tick);
   if (!state.user) { ++drawToken; return renderLogin(); }
   let key = current();
@@ -173,13 +173,14 @@ async function route() {
   state.tick = setInterval(tickCountdowns, 1000);
   if (page.refresh) state.timer = setInterval(() => {
     const typing = document.activeElement && ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName);
-    if (!typing && !state.busy && location.hash === hash) page.render(true).catch(() => {});
+    if (!typing && !state.busy && !state.formDirty && location.hash === hash) page.render(true).catch(() => {});
   }, page.refresh);
 }
 
 // --------------------------------------------------------------- countdowns
 function countdown(releaseUtc) {
-  return h("div", { class: "countdown", "data-at": releaseUtc }, fmtLeft(releaseUtc));
+  const passed = new Date(releaseUtc) - Date.now() <= 0;
+  return h("div", { class: "countdown" + (passed ? " open" : ""), "data-at": releaseUtc }, fmtLeft(releaseUtc));
 }
 function fmtLeft(utc) {
   const s = Math.floor((new Date(utc) - Date.now()) / 1000);
@@ -197,7 +198,7 @@ function tickCountdowns() {
     el.classList.toggle("open", t === "exam time reached");
     if (!before && t === "exam time reached") crossed = true;
   });
-  if (crossed && !state.busy) { const p = PAGES[current()]; if (p) setTimeout(() => p.render(true).catch(() => {}), 1200); }
+  if (crossed && !state.busy && !state.formDirty) { const p = PAGES[current()]; if (p) setTimeout(() => p.render(true).catch(() => {}), 1200); }
 }
 
 // -------------------------------------------------------------------- login
@@ -495,9 +496,12 @@ function uploadForm() {
   const when = h("input", { type: "datetime-local", step: "1", required: true });
   const fileNote = h("span", { class: "muted small" });
   let sample = null;
-  const plus = (min) => () => { when.value = toLocalInput(new Date(Date.now() + min * 60000)); };
+  state.formDirty = false;
+  const dirty = () => { state.formDirty = true; };
+  [file, exam, when].forEach((el) => { el.addEventListener("input", dirty); el.addEventListener("change", dirty); });
+  const plus = (min) => () => { when.value = toLocalInput(new Date(Date.now() + min * 60000)); dirty(); };
   const genBtn = h("button", { type: "button", onclick: () => {
-    sample = samplePdf(exam.value || "SAMPLE-EXAM"); file.value = ""; fileNote.textContent = `using generated ${sample.name} (${bytes(sample.size)})`;
+    sample = samplePdf(exam.value || "SAMPLE-EXAM"); file.value = ""; fileNote.textContent = `using generated ${sample.name} (${bytes(sample.size)})`; dirty();
   } }, icon("file"), "Generate sample paper");
   file.addEventListener("change", () => { sample = null; fileNote.textContent = ""; });
   const submit = h("button", { class: "primary big", type: "submit" }, icon("lock"), "Encrypt & seal");
@@ -514,7 +518,7 @@ function uploadForm() {
             const r = await api("/papers", { method: "POST", body: fd });
             state.lastSeal = { ...r, exam_id: exam.value, release_at_utc: new Date(when.value).toISOString(), ciphertext_size: f.size + 16 };
             banner(`Sealed ${exam.value}: encrypted, signed and registered on the blockchain.`, "ok");
-            sample = null; fileNote.textContent = ""; exam.value = ""; file.value = "";
+            sample = null; fileNote.textContent = ""; exam.value = ""; file.value = ""; state.formDirty = false;
             await renderPapers(true);
           } catch (e) { banner(e.message); }
         });
