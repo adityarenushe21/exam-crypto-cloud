@@ -23,6 +23,10 @@ Harsh's AuditAnchor.flagRisk (salted pseudonym + score + hashes; no names on-cha
 - **Isolation Forest alone is capped at 65.** At most it can raise MEDIUM, meaning *review*. It is
   unsupervised and the noisiest of the three detectors, so it never triggers an automatic
   restriction.
+- **HIGH needs a rule to agree.** If no expert rule fired, the learned models' score is capped at
+  69, so the alert is MEDIUM (*review*) and never a restriction recommendation or an on-chain flag.
+  A normal officer who presses Release while the paper is still waiting for custodians is no longer
+  marked HIGH. Detection itself (score ≥ 40) and every number in `reports/evaluation.md` are unchanged.
 - **Why three detectors?** Each covers a different gap. The Random Forest catches learned patterns
   very well but **missed an attack type it never saw (0/6)**. The rules caught it (6/6). See
   `reports/evaluation.md`.

@@ -23,6 +23,11 @@ HIGH, MEDIUM = 70, 40
 # that already names a different one: two different attacks are two alerts.
 MAJOR = {name for name, score, *_ in rules.RULES if score >= 65}
 IF_WEIGHT = 65
+# A HIGH alert recommends restricting a person and is written on-chain, so it needs explainable
+# evidence: at least one expert rule must agree. When only the learned models are worried
+# (no rule fired), the score is capped just below HIGH, so the alert is a MEDIUM "please
+# review" and never a restriction recommendation. Detection (score >= MEDIUM) is unchanged.
+ML_ONLY_CAP = HIGH - 1
 SUPPRESS_WINDOW = timedelta(minutes=10)
 
 
@@ -63,6 +68,8 @@ class Scorer:
         rf_p = float(self.model.attack_proba([x])[0]) if self.model else 0.0
         an = float(self.model.anomaly([x])[0]) if self.model else 0.0
         risk = int(round(max(rule_score, 100 * rf_p, IF_WEIGHT * an)))
+        if rule_score == 0:
+            risk = min(risk, ML_ONLY_CAP)
         if an >= 0.75 and "UNUSUAL_BEHAVIOUR" not in reasons:
             reasons = reasons + ["UNUSUAL_BEHAVIOUR"]
         if not reasons and risk >= MEDIUM:          # every alert must say which detector raised it

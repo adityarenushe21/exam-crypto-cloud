@@ -190,10 +190,11 @@ class Scoring(unittest.TestCase):
         self.assertEqual((a["severity"], a["recommended_action"], a["risk_score"]), ("MEDIUM", "REVIEW", 65))
         self.assertIn("UNUSUAL_BEHAVIOUR", a["reason_codes"])
 
-    def test_rf_can_raise_high(self):
-        a = Scorer(FakeModel(rf=0.9)).process(ev(1, 0))
-        self.assertEqual((a["severity"], a["recommended_action"], a["reason_codes"]),
-                         ("HIGH", "TEMPORARY_RESTRICT", ["LEARNED_ATTACK_PATTERN"]))
+    def test_learned_models_alone_never_restrict(self):
+        # Random Forest very sure but no rule agrees: alert for review, never a restriction
+        a = Scorer(FakeModel(rf=0.95)).process(ev(1, 0))
+        self.assertEqual((a["severity"], a["recommended_action"], a["risk_score"]), ("MEDIUM", "REVIEW", 69))
+        self.assertIn("LEARNED_ATTACK_PATTERN", a["reason_codes"])
 
     def test_every_alert_explains_itself(self):
         events, _, _ = generate(days=10, seed=99, attacks_per_kind=1)

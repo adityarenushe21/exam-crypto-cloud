@@ -278,6 +278,8 @@ flowchart LR
   `OFF_HOURS_BULK_ACCESS`. The Random Forest learns labelled patterns. Isolation Forest catches
   unusual behaviour that nobody labelled, but it is capped at MEDIUM so it can never trigger a
   restriction by itself.
+  A HIGH alert (restriction recommended, flagged on-chain) also needs at least one rule to agree:
+  when only the learned models fire, the score is capped at 69 (MEDIUM, review only).
 - **Explanations.** The PPT planned SHAP. We use **exact** explanations instead: which rules fired,
   plus the Random Forest's decision-path feature contributions. These are exact for tree models, and
   they avoid a heavy dependency.
