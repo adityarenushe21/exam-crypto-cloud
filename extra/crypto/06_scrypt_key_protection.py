@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # scrypt - protects the private key files with a passphrase
-# Real code in the project: aditya/examcrypto/keystore.py
+# Real code in the project: core_crypto/examcrypto/keystore.py
 # Run: python extra/crypto/06_scrypt_key_protection.py
 
 import hashlib

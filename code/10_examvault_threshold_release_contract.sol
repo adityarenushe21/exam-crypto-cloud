@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Harsh Kapile and Aditya Renushe. ExamVault. MIT License (see LICENSE).
 // ExamVault smart contract: time lock + 3-of-5 release + 2-of-5 freeze
 // ====================================================================
-// Implemented in: harsh/examvault/blockchain/contracts/ExamVault.sol
+// Implemented in: blockchain/examvault/blockchain/contracts/ExamVault.sol
 // Novelty link : N1 - second clock and threshold
 //
 // How it works:

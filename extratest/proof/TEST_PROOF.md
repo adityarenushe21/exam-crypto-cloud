@@ -24,19 +24,19 @@ run the script again and it is rewritten. The full console output of each suite 
 | Suite | Responsible | Test cases | Passed | Failed | Time | Result |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | Post-quantum crypto, S3 storage, release service, API | Aditya Renushe | 121 | 121 | 0 | 12.4 s | **PASS** |
-| AI threat detection | Ansh Sahni | 31 | 31 | 0 | 26.5 s | **PASS** |
-| Access control and dashboard | Nayan D. Padghan | 35 | 35 | 0 | 10.2 s | **PASS** |
-| Chain gateway (unit) | Harsh Kapile | 12 | 12 | 0 | 0.4 s | **PASS** |
-| ChronoSeal crypto library | Harsh Kapile | 7 | 7 | 0 | 0.7 s | **PASS** |
-| extra/ algorithm files (this folder's own tests) | Team | 81 | 81 | 0 | 3.5 s | **PASS** |
+| AI threat detection | Aditya Renushe | 31 | 31 | 0 | 26.5 s | **PASS** |
+| Access control and dashboard | Aditya Renushe | 35 | 35 | 0 | 10.2 s | **PASS** |
+| Chain gateway (unit) | Aditya Renushe, Harsh Kapile | 12 | 12 | 0 | 0.4 s | **PASS** |
+| ChronoSeal crypto library | Aditya Renushe, Harsh Kapile | 7 | 7 | 0 | 0.7 s | **PASS** |
+| extra/ algorithm files (this folder's own tests) | Aditya Renushe | 81 | 81 | 0 | 3.5 s | **PASS** |
 | **Total** | | **287** | **287** | **0** | | **ALL PASS** |
-| Smart contracts + gateway on a Hardhat chain | Harsh Kapile | 27 | - | - | - | NOT RUN here (see note) |
+| Smart contracts + gateway on a Hardhat chain | Aditya Renushe, Harsh Kapile | 27 | - | - | - | NOT RUN here (see note) |
 
 > **Note:** the Hardhat suite needs `npm install` (it downloads Hardhat and the Solidity compiler). It was not available on the machine that generated this file. Run it with `python extratest/run_tests_with_proof.py --hardhat` after `./start.sh --real-chain` has installed the packages once, and this table will include its 27 tests (19 contract + 8 gateway).
 
 ## Post-quantum crypto, S3 storage, release service, API (Aditya Renushe)
 
-Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/aditya.xml` - exit code 0 - raw output: [`raw/aditya.txt`](raw/aditya.txt)
+Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/core_crypto.xml` - exit code 0 - raw output: [`raw/core_crypto.txt`](raw/core_crypto.txt)
 
 | # | File | Group | Test case | Result | Time (s) |
 | ---: | --- | --- | --- | --- | ---: |
@@ -162,9 +162,9 @@ Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/p
 | 120 | test_pipeline | CanonicalForm | test_key_order_does_not_change_signed_bytes | ✅ PASS | 0.000 |
 | 121 | test_pipeline | CanonicalForm | test_non_ascii_and_float_rejected | ✅ PASS | 0.000 |
 
-## AI threat detection (Ansh Sahni)
+## AI threat detection (Aditya Renushe)
 
-Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/ansh.xml` - exit code 0 - raw output: [`raw/ansh.txt`](raw/ansh.txt)
+Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/ai_detection.xml` - exit code 0 - raw output: [`raw/ai_detection.txt`](raw/ai_detection.txt)
 
 | # | File | Group | Test case | Result | Time (s) |
 | ---: | --- | --- | --- | --- | ---: |
@@ -200,9 +200,9 @@ Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/p
 | 30 | test_threatdetect | WatcherOnRealExamcryptoLog | test_tampered_log_raises_single_system_alert_and_stops | ✅ PASS | 0.004 |
 | 31 | test_threatdetect | Evaluation | test_report_shape_and_complementarity | ✅ PASS | 1.612 |
 
-## Access control and dashboard (Nayan D. Padghan)
+## Access control and dashboard (Aditya Renushe)
 
-Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/nayan.xml` - exit code 0 - raw output: [`raw/nayan.txt`](raw/nayan.txt)
+Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/control_center.xml` - exit code 0 - raw output: [`raw/control_center.txt`](raw/control_center.txt)
 
 | # | File | Group | Test case | Result | Time (s) |
 | ---: | --- | --- | --- | --- | ---: |
@@ -242,9 +242,9 @@ Command: `python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/p
 | 34 | test_controlcenter | Server | test_watcher_thread_runs_in_background | ✅ PASS | 0.244 |
 | 35 | test_controlcenter | Server | test_wrong_password_and_unknown_user_look_identical | ✅ PASS | 0.407 |
 
-## Chain gateway (unit) (Harsh Kapile)
+## Chain gateway (unit) (Aditya Renushe, Harsh Kapile)
 
-Command: `/opt/node22/bin/node --test --test-reporter=tap gateway/test/core.test.js` - exit code 0 - raw output: [`raw/harsh_gateway.txt`](raw/harsh_gateway.txt)
+Command: `/opt/node22/bin/node --test --test-reporter=tap gateway/test/core.test.js` - exit code 0 - raw output: [`raw/blockchain_gateway.txt`](raw/blockchain_gateway.txt)
 
 | # | File | Group | Test case | Result | Time (s) |
 | ---: | --- | --- | --- | --- | ---: |
@@ -261,9 +261,9 @@ Command: `/opt/node22/bin/node --test --test-reporter=tap gateway/test/core.test
 | 11 | core.test | - | HTTP layer: JSON in/out, invalid JSON -> 400 | ✅ PASS | 0.079 |
 | 12 | core.test | - | dev custodians (local chain demo): refused before time, 3 votes release after time; off by default | ✅ PASS | 0.004 |
 
-## ChronoSeal crypto library (Harsh Kapile)
+## ChronoSeal crypto library (Aditya Renushe, Harsh Kapile)
 
-Command: `/opt/node22/bin/node --test --test-reporter=tap test/crypto.test.js` - exit code 0 - raw output: [`raw/harsh_chronoseal.txt`](raw/harsh_chronoseal.txt)
+Command: `/opt/node22/bin/node --test --test-reporter=tap test/crypto.test.js` - exit code 0 - raw output: [`raw/blockchain_chronoseal.txt`](raw/blockchain_chronoseal.txt)
 
 | # | File | Group | Test case | Result | Time (s) |
 | ---: | --- | --- | --- | --- | ---: |

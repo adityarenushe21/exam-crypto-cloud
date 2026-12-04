@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault - start the whole system with ONE command (Linux / macOS / AWS EC2).
 #
 #   ./start.sh                  demo: simulated blockchain, local disk storage
@@ -10,7 +11,7 @@
 #   ./start.sh --port 8000      choose the dashboard port (default 8000)
 # Options combine:  ./start.sh --real-chain --s3 my-bucket --reset --bg
 #
-# Everything the script creates stays inside this folder (.venv/, .examvault/, aditya/keys/, ...).
+# Everything the script creates stays inside this folder (.venv/, .examvault/, core_crypto/keys/, ...).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
@@ -42,7 +43,7 @@ if [ "$BG" = 1 ]; then
   command -v tmux >/dev/null || die "tmux is not installed (sudo apt install -y tmux)"
   tmux has-session -t examvault 2>/dev/null && die "already running - see it with: tmux attach -t examvault   (stop: ./start.sh --stop)"
   # Ask for anything interactive now, then hand over to tmux.
-  [ -f "$STATE/passphrase" ] || [ -n "${EXAM_KEY_PASSPHRASE:-}" ] || [ ! -f aditya/keys/authority_mldsa65_private.pem ] || {
+  [ -f "$STATE/passphrase" ] || [ -n "${EXAM_KEY_PASSPHRASE:-}" ] || [ ! -f core_crypto/keys/authority_mldsa65_private.pem ] || {
     read -rsp "Key passphrase (typed once, kept only in .examvault/passphrase for demo restarts): " P; echo
     umask 077; printf '%s' "$P" > "$STATE/passphrase"; }
   rm -f "$LOGS/server.log"
@@ -66,16 +67,16 @@ fi
 if ! "$PY" -c "import cryptography, flask, sklearn, joblib" 2>/dev/null; then
   say "    installing Python packages (first run only, 1-3 minutes)..."
   "$PY" -m pip install -q --upgrade pip
-  "$PY" -m pip install -q -r aditya/requirements.txt -r ansh/requirements.txt
+  "$PY" -m pip install -q -r core_crypto/requirements.txt -r ai_detection/requirements.txt
 fi
-if [ -n "$S3" ] && ! "$PY" -c "import boto3" 2>/dev/null; then "$PY" -m pip install -q -r aditya/requirements-aws.txt; fi
+if [ -n "$S3" ] && ! "$PY" -c "import boto3" 2>/dev/null; then "$PY" -m pip install -q -r core_crypto/requirements-aws.txt; fi
 ok "packages ready ($("$PY" --version))"
 
 # ------------------------------------------------------------ 2. keys + users
 say "2/5 Keys and demo accounts"
 if [ -n "${EXAM_KEY_PASSPHRASE:-}" ]; then :
 elif [ -f "$STATE/passphrase" ]; then EXAM_KEY_PASSPHRASE="$(cat "$STATE/passphrase")"
-elif [ -f aditya/keys/authority_mldsa65_private.pem ]; then
+elif [ -f core_crypto/keys/authority_mldsa65_private.pem ]; then
   read -rsp "    Key passphrase you chose earlier (saved in .examvault/passphrase for next time): " EXAM_KEY_PASSPHRASE; echo
   umask 077; printf '%s' "$EXAM_KEY_PASSPHRASE" > "$STATE/passphrase"
 else
@@ -83,23 +84,23 @@ else
   umask 077; printf '%s' "$EXAM_KEY_PASSPHRASE" > "$STATE/passphrase"
 fi
 export EXAM_KEY_PASSPHRASE
-if [ ! -f aditya/keys/authority_mldsa65_private.pem ]; then
-  (cd aditya && "$PY" -m examcrypto init-keys >/dev/null) || die "creating keys failed"
-  ok "created post-quantum keys (ML-KEM-768, ML-DSA-65) in aditya/keys/"
+if [ ! -f core_crypto/keys/authority_mldsa65_private.pem ]; then
+  (cd core_crypto && "$PY" -m examcrypto init-keys >/dev/null) || die "creating keys failed"
+  ok "created post-quantum keys (ML-KEM-768, ML-DSA-65) in core_crypto/keys/"
   warn "DEMO: the key passphrase is saved in .examvault/passphrase. In production it is typed at start and never stored."
 else
-  (cd aditya && "$PY" -c "from examcrypto.cli import KEYS_DIR; from examcrypto.keystore import KeyStore; import os; KeyStore(KEYS_DIR).signer_private(os.environ['EXAM_KEY_PASSPHRASE'].encode())" 2>/dev/null) \
+  (cd core_crypto && "$PY" -c "from examcrypto.cli import KEYS_DIR; from examcrypto.keystore import KeyStore; import os; KeyStore(KEYS_DIR).signer_private(os.environ['EXAM_KEY_PASSPHRASE'].encode())" 2>/dev/null) \
     || { rm -f "$STATE/passphrase"; die "wrong key passphrase - run ./start.sh again and retype it"; }
   ok "keys unlocked"
 fi
-if [ ! -f aditya/keys/users.json ]; then
-  (cd nayan && "$PY" -m controlcenter demo-users) > "$STATE/demo_accounts.txt"; chmod 600 "$STATE/demo_accounts.txt"
+if [ ! -f core_crypto/keys/users.json ]; then
+  (cd control_center && "$PY" -m controlcenter demo-users) > "$STATE/demo_accounts.txt"; chmod 600 "$STATE/demo_accounts.txt"
   ok "created demo accounts admin1, auditor1, authority1, officer1 (passwords in .examvault/demo_accounts.txt)"
 else
   ok "accounts exist"
 fi
 if [ "$RESET" = 1 ]; then
-  rm -rf aditya/local_storage/papers aditya/local_storage/events aditya/local_storage/alerts aditya/local_storage/blockchain_mock
+  rm -rf core_crypto/local_storage/papers core_crypto/local_storage/events core_crypto/local_storage/alerts core_crypto/local_storage/blockchain_mock
   ok "reset: old papers, audit log, alerts and simulated chain deleted"
 fi
 
@@ -113,8 +114,8 @@ EXTRA=()
 if [ "$REAL" = 1 ]; then
   command -v node >/dev/null || die "Node.js is needed for --real-chain: sudo apt install -y nodejs npm   (Node 18 or newer)"
   NODE_MAJOR="$(node -p 'process.versions.node.split(".")[0]')"; [ "$NODE_MAJOR" -ge 18 ] || die "Node $NODE_MAJOR is too old; need 18+"
-  BC="$ROOT/harsh/examvault/blockchain"
-  for d in "$ROOT/harsh/examvault/packages/crypto" "$BC"; do
+  BC="$ROOT/blockchain/examvault/blockchain"
+  for d in "$ROOT/blockchain/examvault/packages/crypto" "$BC"; do
     [ -d "$d/node_modules" ] || { say "    npm install in ${d#$ROOT/} (first run only)..."; (cd "$d" && npm ci --no-audit --no-fund --loglevel=error); }
   done
   export USE_SOLCJS=1                       # bundled compiler: no download needed
@@ -131,7 +132,7 @@ if [ "$REAL" = 1 ]; then
   ok "chain gateway on 127.0.0.1:8546 (demo custodians on)"
   export EXAM_CHAIN=gateway
   EXTRA+=(--flag-on-chain)
-  if ls aditya/local_storage/papers/* >/dev/null 2>&1 && [ "$RESET" != 1 ]; then
+  if ls core_crypto/local_storage/papers/* >/dev/null 2>&1 && [ "$RESET" != 1 ]; then
     warn "papers sealed before this start are NOT on this new chain (a Hardhat node starts empty). Use --reset for a clean demo."
   fi
 else
@@ -156,7 +157,7 @@ EOF
   ok "Amazon S3 bucket s3://$S3 (${AWS_REGION:-default region}) reachable with the server's IAM role"
   [ "$RESET" = 1 ] && warn "--reset does not delete objects in S3; old papers there stay listed"
 else
-  ok "local disk: aditya/local_storage/ (use --s3 BUCKET for Amazon S3)"
+  ok "local disk: core_crypto/local_storage/ (use --s3 BUCKET for Amazon S3)"
 fi
 
 # ---------------------------------------------------------------- 5. server
@@ -179,5 +180,5 @@ cat <<EOF
   └──────────────────────────────────────────────────────────────────────────┘
 
 EOF
-cd nayan
+cd control_center
 "$PY" -m controlcenter serve --port "$PORT" ${EXTRA[@]+"${EXTRA[@]}"} 2>&1 | tee "$LOGS/server.log"

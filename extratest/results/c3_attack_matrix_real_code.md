@@ -1,6 +1,6 @@
 # Comparison 3: attack matrix against the real ExamVault code
 
-Every row is a separate, fresh run of the **real** `aditya/examcrypto` code: `PaperService.release` with real
+Every row is a separate, fresh run of the **real** `core_crypto/examcrypto` code: `PaperService.release` with real
 ML-KEM-768 / ML-DSA-65 keys, write-once storage, the signed audit log, and `MockBlockchain` (which follows the
 same rules as Harsh's `ExamVault.sol`: time lock, 3-of-5 approvals, freeze). Paper CS301 opens at 10:00 IST.
 

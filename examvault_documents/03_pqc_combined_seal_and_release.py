@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | Combined post-quantum seal and release =====
 # Description:
 #   1. Seal: ML-KEM-768 -> HKDF-SHA-256 -> AES-256-GCM -> SHA3-256 -> ML-DSA-65; only the locked file is stored.
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # The full flow: seal a paper, then the six checks before release
-# Real code in the project: aditya/examcrypto/pipeline.py
+# Real code in the project: core_crypto/examcrypto/pipeline.py
 # Run: python extra/crypto/07_hybrid_seal_and_release.py
 # This file joins files 01 to 05 into one small working example.
 

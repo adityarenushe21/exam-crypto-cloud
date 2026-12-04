@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | Isolation Forest - unsupervised anomaly detection =====
 # Description:
 #   1. Trained on normal events only (300 trees in the project).
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # Isolation Forest - finds "unusual" behaviour without being shown any attacks
-# Real code in the project: ansh/threatdetect/model.py
+# Real code in the project: ai_detection/threatdetect/model.py
 # Run: python extra/ai/03_isolation_forest.py
 
 import numpy as np

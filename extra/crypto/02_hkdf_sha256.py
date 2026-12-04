@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # HKDF-SHA-256 - turns the ML-KEM secret into the AES key for one paper
-# Real code in the project: aditya/examcrypto/kdf.py
+# Real code in the project: core_crypto/examcrypto/kdf.py
 # Run: python extra/crypto/02_hkdf_sha256.py
 
 import hashlib

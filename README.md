@@ -6,7 +6,7 @@ Guide: **Shital Kakad**.
 
 ## License
 
-[MIT](LICENSE) © 2026 Aditya Renushe, Harsh Kapile, Ansh Sahni, Nayan D. Padghan.
+[MIT](LICENSE) © 2026 Aditya Renushe (blockchain module with Harsh Kapile).
 Security issues: see [SECURITY.md](SECURITY.md).
 
 Exam papers are encrypted with **post-quantum cryptography** and can be opened only when two things
@@ -18,7 +18,7 @@ log, and an **administrator dashboard** is where alerts are reviewed and access 
 
 📄 **Full project report:** [docs/REPORT.md](docs/REPORT.md) · ▶️ **How to run:** [section 14](#14-how-to-run) · 📚 **Every algorithm explained, one runnable file each:** [extra/](extra/README.md) · ✅ **Proof of every test case + comparisons:** [extratest/](extratest/README.md) · 📖 **30 reference papers (80% from 2022+):** [research_papers/](research_papers/README.md)
 
-![How it works: live view](nayan/docs/screenshots/05_admin_overview.png)
+![How it works: live view](control_center/docs/screenshots/05_admin_overview.png)
 
 **Quick start: one command** (full guide in [section 14](#14-how-to-run)):
 
@@ -32,7 +32,7 @@ Python environment, the post-quantum keys, the demo accounts and the AI model on
 Options: `--real-chain` (a real Ethereum node with the smart contracts), `--s3 BUCKET` (Amazon S3),
 `--reset` (clean demo), `--bg` (keep running in the background on a server).
 
-![Security view of one paper](nayan/docs/screenshots/04_officer_released.png)
+![Security view of one paper](control_center/docs/screenshots/04_officer_released.png)
 
 ---
 
@@ -63,15 +63,15 @@ Options: `--real-chain` (a real Ethereum node with the smart contracts), `--s3 B
 flowchart LR
   U[Browser dashboard] -->|login, upload, release, review| CC
   subgraph CC["controlcenter server (one Python process)"]
-    AUTH["nayan · access control<br/>accounts, MFA, sessions,<br/>restrictions, alert review"]
-    API["aditya · examcrypto API<br/>ML-KEM-768 + HKDF + AES-256-GCM<br/>SHA3-256 + ML-DSA-65"]
-    AI["ansh · AI watcher<br/>rules + Isolation Forest + Random Forest"]
+    AUTH["control_center · access control<br/>accounts, MFA, sessions,<br/>restrictions, alert review"]
+    API["core_crypto · examcrypto API<br/>ML-KEM-768 + HKDF + AES-256-GCM<br/>SHA3-256 + ML-DSA-65"]
+    AI["ai_detection · AI watcher<br/>rules + Isolation Forest + Random Forest"]
   end
   API -->|ciphertext + signed manifest| ST[(local disk / private S3)]
   API -->|signed, hash-chained events| LOG[(audit log JSONL)]
   AUTH -->|login + admin events| LOG
   LOG --> AI -->|alerts| AUTH
-  API <-->|register paper, check RELEASED| GW["harsh · chain gateway (Node, :8546)"]
+  API <-->|register paper, check RELEASED| GW["blockchain · chain gateway (Node, :8546)"]
   API -->|anchor event batches| GW
   AI -->|HIGH alerts, pseudonymised| GW
   GW <--> BC["OrgRegistry · ExamVault · AuditAnchor<br/>(Solidity on Hardhat / Ethereum)"]
@@ -94,29 +94,29 @@ passed the release time, so a wrong server clock alone cannot open a paper:
 
 | Folder | Module | What it does | Team member | Tests |
 |---|---|---|---|---|
-| [`aditya/`](aditya/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 121 Python |
-| [`harsh/examvault/`](harsh/examvault/README.md) | **Blockchain integrity** | Smart contracts `OrgRegistry`, `ExamVault` (k-of-n custodian release, freeze or revoke), `AuditAnchor` (Merkle batches, risk flags); chain gateway; ChronoSeal JS crypto library | Harsh | 27 Hardhat, 12 gateway, 7 crypto |
-| [`ansh/`](ansh/README.md) | **threatdetect** | Turns audit events into features, scores them with rules + Isolation Forest + Random Forest, and explains each alert. Stores alerts append-only and flags HIGH alerts on-chain under a pseudonym | Ansh | 31 Python |
-| [`nayan/`](nayan/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 35 Python + 25 browser checks |
+| [`core_crypto/`](core_crypto/README.md) | **examcrypto** | Secure upload, post-quantum hybrid encryption, write-once storage (local or S3), release service, REST API, signed audit events | Aditya | 121 Python |
+| [`blockchain/examvault/`](blockchain/examvault/README.md) | **Blockchain integrity** | Smart contracts `OrgRegistry`, `ExamVault` (k-of-n custodian release, freeze or revoke), `AuditAnchor` (Merkle batches, risk flags); chain gateway; ChronoSeal JS crypto library | Harsh | 27 Hardhat, 12 gateway, 7 crypto |
+| [`ai_detection/`](ai_detection/README.md) | **threatdetect** | Turns audit events into features, scores them with rules + Isolation Forest + Random Forest, and explains each alert. Stores alerts append-only and flags HIGH alerts on-chain under a pseudonym | Ansh | 31 Python |
+| [`control_center/`](control_center/README.md) | **controlcenter** | Accounts, scrypt passwords, TOTP MFA, lockout, sessions, restrictions, alert review, admin API, dashboard, one-process server | Nayan | 35 Python + 25 browser checks |
 
 ```mermaid
 flowchart TB
-  subgraph nayan["nayan/controlcenter"]
+  subgraph control_center["control_center/controlcenter"]
     server --> admin_api --> auth
     auth --> users & sessions & restrictions & totp & passwords
     server --> web["web/ (index.html, app.js, style.css)"]
   end
-  subgraph aditya["aditya/examcrypto"]
+  subgraph core_crypto["core_crypto/examcrypto"]
     api --> service --> pipeline
     pipeline --> kem & kdf & aead & hashing & signatures & manifest
     service --> storage & blockchain & events & keystore & authz
   end
-  subgraph ansh["ansh/threatdetect"]
+  subgraph ai_detection["ai_detection/threatdetect"]
     watcher --> features --> scoring
     scoring --> rules & model
     watcher --> alerts & chainflag
   end
-  subgraph harsh["harsh/examvault"]
+  subgraph blockchain["blockchain/examvault"]
     gateway["blockchain/gateway (core.js, server)"] --> contracts["contracts/*.sol"]
     chronoseal["packages/crypto (ChronoSeal)"]
   end
@@ -224,7 +224,7 @@ flowchart LR
 **How this differs from the original PPT plan.** The plan named AES-256, SHA-256 and RSA. RSA and
 ECDSA can be broken by a large quantum computer, and an exam archive must stay confidential, so we
 moved to the NIST post-quantum standards from 2024. AES-256 stays because it is quantum-resistant at
-this key size. Harsh's ChronoSeal library (AES-256-GCM, Shamir secret sharing, Merkle trees,
+this key size. The ChronoSeal library (AES-256-GCM, Shamir secret sharing, Merkle trees,
 RSA-OAEP, ECDSA) is kept as a tested alternative design. The integrated system uses Option A.
 
 ## 6. Data formats
@@ -358,25 +358,25 @@ exam-crypto-cloud/
 │                                 crypto/, access_control/, blockchain/, ai/   (python extra/run_all.py)
 ├── extratest/                    ← proof of every test case (287) + six measured comparisons
 ├── research_papers/              ← 30 checked reference papers with notes + IEEE reference list
-├── aditya/                       examcrypto: crypto, storage, release service, API, audit events
+├── core_crypto/                       examcrypto: crypto, storage, release service, API, audit events
 │   ├── examcrypto/               kem, kdf, aead, hashing, signatures, manifest, pipeline, service,
 │   │                             storage, blockchain, events, keystore, authz, api, cli
 │   ├── tests/                    121 tests      scripts/benchmark.py
 │   └── docs/                     API_CONTRACT.md, AWS_S3_SETUP.md
-├── harsh/examvault/
+├── blockchain/examvault/
 │   ├── blockchain/contracts/     OrgRegistry.sol, ExamVault.sol, AuditAnchor.sol
 │   ├── blockchain/gateway/       Node HTTP gateway (Python ↔ chain)
 │   ├── blockchain/scripts/       setup-local, custodian-approve, custodian-freeze
 │   └── packages/crypto/          ChronoSeal library
-├── ansh/threatdetect/            schema, features, rules, model, scoring, watcher, alerts,
+├── ai_detection/threatdetect/            schema, features, rules, model, scoring, watcher, alerts,
 │                                 chainflag, synthetic, evaluate, cli   (+ reports/evaluation.md)
-└── nayan/controlcenter/          passwords, totp, users, sessions, restrictions, auth,
+└── control_center/controlcenter/          passwords, totp, users, sessions, restrictions, auth,
                                   admin_api, server, cli, web/   (+ docs/screenshots/)
 ```
 
 ## 11. APIs
 
-**Paper API** (examcrypto, `/api/v1`). Full contract: [aditya/docs/API_CONTRACT.md](aditya/docs/API_CONTRACT.md)
+**Paper API** (examcrypto, `/api/v1`). Full contract: [core_crypto/docs/API_CONTRACT.md](core_crypto/docs/API_CONTRACT.md)
 
 | Method | Path | Role |
 |---|---|---|
@@ -422,15 +422,15 @@ The changes from the plan were deliberate. Each one is explained in the report, 
 
 | Suite | Count | What it covers |
 |---|---|---|
-| aditya | 121 | pipeline, insider attacks, CLI, API and HTTP codes, chain rules, audit chain, S3 (fake client), gateway client, key protection, security view |
-| ansh | 31 | features, rules, model, scoring, escalation, explanations, watcher, alert store, chain flags, night-time fairness |
-| nayan | 35 | passwords, TOTP, lockout, sessions, restrictions, admin API, demo sign-in, end-to-end with examcrypto |
-| harsh Hardhat | 27 | contracts (19) + gateway against real contracts (8) |
-| harsh gateway unit / crypto | 12 / 7 | gateway logic incl. demo custodians / ChronoSeal |
-| Browser | 25 checks | the whole demo in real Chromium (`nayan/scripts/browser_check.py`): seal, early release, custodians, release, tampering, AI alerts, audit, phone width, no JS errors |
+| core_crypto | 121 | pipeline, insider attacks, CLI, API and HTTP codes, chain rules, audit chain, S3 (fake client), gateway client, key protection, security view |
+| ai_detection | 31 | features, rules, model, scoring, escalation, explanations, watcher, alert store, chain flags, night-time fairness |
+| control_center | 35 | passwords, TOTP, lockout, sessions, restrictions, admin API, demo sign-in, end-to-end with examcrypto |
+| blockchain Hardhat | 27 | contracts (19) + gateway against real contracts (8) |
+| blockchain gateway unit / crypto | 12 / 7 | gateway logic incl. demo custodians / ChronoSeal |
+| Browser | 25 checks | the whole demo in real Chromium (`control_center/scripts/browser_check.py`): seal, early release, custodians, release, tampering, AI alerts, audit, phone width, no JS errors |
 | Mutation | 14 bugs | deliberate security bugs in controlcenter, all caught |
 
-Run everything with `python run_all_tests.py`. Performance: `python aditya/scripts/benchmark.py`
+Run everything with `python run_all_tests.py`. Performance: `python core_crypto/scripts/benchmark.py`
 (see the report for figures).
 
 ## 14. How to run
@@ -441,7 +441,7 @@ Run everything with `python run_all_tests.py`. Performance: `python aditya/scrip
 |---|---|---|
 | Python | 3.12 or newer (tested on 3.12, 3.13 and 3.14) | everything |
 | Git | any | cloning and updates |
-| Node.js | 18 or newer (LTS) | only for `--real-chain` and Harsh's test suites |
+| Node.js | 18 or newer (LTS) | only for `--real-chain` and the blockchain test suites |
 | AWS account | — | only for running on EC2 and S3 storage (14.5) |
 
 ### 14.1 Start everything with one command
@@ -474,15 +474,15 @@ Logs are in `.examvault/logs/`.
 ### 14.2 Run all tests
 
 ```bash
-python run_all_tests.py             # aditya 121, ansh 31, nayan 35 - all PASS
-python run_all_tests.py --hardhat   # + Harsh's suites (after npm install, see below)
+python run_all_tests.py             # core_crypto 121, ai_detection 31, control_center 35 - all PASS
+python run_all_tests.py --hardhat   # + the blockchain suites (after npm install, see below)
 ```
 
-For Harsh's suites: `cd harsh/examvault/packages/crypto && npm install && cd ../../blockchain && npm install`.
+For the blockchain suites: `cd blockchain/examvault/packages/crypto && npm install && cd ../../blockchain && npm install`.
 **Expected:** crypto 7, gateway 12, Hardhat 27 (19 contract + 8 gateway).
 
 Browser walkthrough (needs `pip install playwright` and `playwright install chromium`): start a fresh
-demo with `./start.sh --reset`, then `python nayan/scripts/browser_check.py http://127.0.0.1:8000`
+demo with `./start.sh --reset`, then `python control_center/scripts/browser_check.py http://127.0.0.1:8000`
 (25 checks, about 2 minutes).
 
 ### 14.3 Presenting the demo (about 5 minutes)
@@ -529,7 +529,7 @@ papers): papers sealed earlier are not on the new chain and cannot be released (
 
 Manual alternative (5 terminals), and the freeze demo: `npx hardhat node`; `npx hardhat run
 scripts/setup-local.js --network localhost`; `npx hardhat run gateway/server.js --network localhost`;
-`EXAM_CHAIN=gateway python -m controlcenter serve --flag-on-chain` (from `nayan`);
+`EXAM_CHAIN=gateway python -m controlcenter serve --flag-on-chain` (from `control_center`);
 `PAPER_ID=pap_... npx hardhat run scripts/custodian-approve.js --network localhost` or
 `scripts/custodian-freeze.js` (dashboard shows `BLOCKED`).
 
@@ -569,14 +569,14 @@ read from the EC2 instance metadata service.
 The security view then shows `s3://<bucket>/papers/<id>/v1/ciphertext.bin` and the encryption that
 **S3 itself reports** for the object (read back with `HeadObject`). Only ciphertext ever reaches S3;
 AWS encryption is an extra layer. More detail and a least-privilege policy:
-[aditya/docs/AWS_S3_SETUP.md](aditya/docs/AWS_S3_SETUP.md).
+[core_crypto/docs/AWS_S3_SETUP.md](core_crypto/docs/AWS_S3_SETUP.md).
 
 **Updating the server later:** `cd ~/exam-crypto-cloud && git pull && ./start.sh --stop && ./start.sh --real-chain --bg`.
 
 ### 14.6 Command-line tools (no browser)
 
 ```powershell
-cd aditya
+cd core_crypto
 python -m examcrypto make-sample                    # creates output\sample_paper.pdf
 python -m examcrypto seal output\sample_paper.pdf --exam-id CS301-ENDSEM --release-at 2026-12-01T09:00:00Z
 python -m examcrypto verify <paper_id>
@@ -584,11 +584,11 @@ python -m examcrypto release <paper_id>             # refused before the release
 python -m examcrypto verify-events                  # check the signed audit chain
 python scripts\benchmark.py --quick                 # timings on this PC
 
-cd ..\ansh
+cd ..\ai_detection
 python -m threatdetect evaluate                     # AI evaluation on synthetic data
 python -m threatdetect demo
 
-cd ..\nayan
+cd ..\control_center
 python -m controlcenter create-user --username alice --role release_officer   # asks for a password
 python -m controlcenter enable-mfa --username alice # prints a setup key for an authenticator app
 python -m controlcenter list-users
@@ -599,11 +599,11 @@ python -m controlcenter list-users
 | Variable | Values | Default | Meaning |
 |---|---|---|---|
 | `EXAM_KEY_PASSPHRASE` | text | asked at start | Passphrase for the key files (avoid in shared terminals) |
-| `EXAM_CHAIN` | `mock` / `gateway` | `mock` | Mock chain, or Harsh's gateway to a real chain |
+| `EXAM_CHAIN` | `mock` / `gateway` | `mock` | Mock chain, or the chain gateway to a real chain |
 | `EXAM_CHAIN_GATEWAY_URL` | URL | `http://127.0.0.1:8546` | Where the gateway runs |
 | `EXAM_STORAGE` | `local` / `s3` | `local` | Where ciphertext and manifests are stored |
 | `EXAM_S3_BUCKET`, `EXAM_S3_PREFIX`, `EXAM_S3_KMS_KEY_ID` | text | — | S3 settings (KMS key optional) |
-| `CONTROLCENTER_DATA_DIR` | folder | `aditya` | Where `keys/` and `local_storage/` live |
+| `CONTROLCENTER_DATA_DIR` | folder | `core_crypto` | Where `keys/` and `local_storage/` live |
 | `EXAM_DEMO_MODE` | `1` | off | Demo-only routes: one-click sign-in, custodian and tampering buttons; **never in production** |
 | `GATEWAY_DEV_CUSTODIANS` | `1` | off | Gateway: lets the demo play the custodians on a **local Hardhat chain only** |
 
@@ -614,8 +614,8 @@ python -m controlcenter list-users
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate          # Windows: .\.venv\Scripts\Activate.ps1
-pip install -r aditya/requirements.txt -r ansh/requirements.txt
-cd aditya && python -m examcrypto init-keys && cd ../nayan    # once: choose a passphrase (12+ characters)
+pip install -r core_crypto/requirements.txt -r ai_detection/requirements.txt
+cd core_crypto && python -m examcrypto init-keys && cd ../control_center    # once: choose a passphrase (12+ characters)
 python -m controlcenter demo-users                            # once: note the 4 passwords
 EXAM_DEMO_MODE=1 python -m controlcenter serve                # PowerShell: $env:EXAM_DEMO_MODE = "1"
 ```
@@ -624,8 +624,8 @@ EXAM_DEMO_MODE=1 python -m controlcenter serve                # PowerShell: $env
 
 | Problem | Fix |
 |---|---|
-| `No module named examcrypto` / `controlcenter` | Run the command from the module's folder (`aditya`, `nayan`, `ansh`) with the venv active |
-| Wrong passphrase / key error | Use the passphrase from `init-keys`; if it is lost, delete `aditya\keys` and run `init-keys` again (old papers can no longer be opened) |
+| `No module named examcrypto` / `controlcenter` | Run the command from the module's folder (`core_crypto`, `control_center`, `ai_detection`) with the venv active |
+| Wrong passphrase / key error | Use the passphrase from `init-keys`; if it is lost, delete `core_crypto\keys` and run `init-keys` again (old papers can no longer be opened) |
 | `wrong key passphrase` from `start.sh` | Type the passphrase you chose at `init-keys`; it is then saved for restarts |
 | `CHAIN_UNAVAILABLE` (503) | The chain gateway is not running: restart with `--real-chain`, or without it for the simulated chain |
 | A paper shows *Not on chain* | It was sealed before the Hardhat node restarted: use `--reset` or seal a new paper |
@@ -637,12 +637,12 @@ EXAM_DEMO_MODE=1 python -m controlcenter serve                # PowerShell: $env
 
 | Verified | Where |
 |---|---|
-| examcrypto tests (105 at the time), Harsh's 26 Hardhat tests, gateway, real local-chain seal + anchoring + correct refusals | Aditya's Windows PC (Python 3.14.7, Node 24) |
+| examcrypto tests (105 at the time), 26 Hardhat tests, gateway, real local-chain seal + anchoring + correct refusals | Aditya's Windows PC (Python 3.14.7, Node 24) |
 | All Python suites (111 + 31 + 33 at the time), the whole demo in a browser | AWS EC2 t3.small, Ubuntu 24.04, Python 3.12 (Aditya's deployment) |
 | All current Python suites (121 + 31 + 35), gateway unit tests (12), ChronoSeal, 25-check browser walkthrough, `start.sh`, benchmark | a Linux test environment |
 | `start.sh --real-chain` (Hardhat node + gateway with demo custodians) and `start.ps1` | written and unit-tested (gateway logic); **first full run pending on EC2 / Windows** |
 | Real AWS S3 with the EC2 IAM role | **not yet**: tested against a fake S3 client only ([setup in 14.5](#145-aws-ec2-server--s3-storage)) |
-| AI accuracy | **synthetic** data only ([evaluation](ansh/reports/evaluation.md)), not real-world accuracy |
+| AI accuracy | **synthetic** data only ([evaluation](ai_detection/reports/evaluation.md)), not real-world accuracy |
 
 Main limitations:
 - Both key pairs live in one local folder (a real system would use an HSM or KMS).
@@ -657,9 +657,9 @@ Main limitations:
 
 | Member | Responsible for | Folder |
 |---|---|---|
-| Aditya Renushe | Secure upload, post-quantum encryption and cloud storage | [`aditya/`](aditya/README.md) |
-| Harsh Kapile | Blockchain integrity: smart contracts, chain gateway, ChronoSeal | [`harsh/examvault/`](harsh/examvault/README.md) |
-| Ansh Sahni | AI threat detection | [`ansh/`](ansh/README.md) |
-| Nayan D. Padghan | Alerting, access control and administrator dashboard | [`nayan/`](nayan/README.md) |
+| Aditya Renushe | Secure upload, post-quantum encryption and cloud storage | [`core_crypto/`](core_crypto/README.md) |
+| Harsh Kapile | Blockchain integrity: smart contracts, chain gateway, ChronoSeal | [`blockchain/examvault/`](blockchain/examvault/README.md) |
+| Ansh Sahni | AI threat detection | [`ai_detection/`](ai_detection/README.md) |
+| Nayan D. Padghan | Alerting, access control and administrator dashboard | [`control_center/`](control_center/README.md) |
 
 Guide: **Shital Kakad**.

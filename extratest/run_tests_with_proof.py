@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 r"""Run EVERY test case of the project one by one and save the proof.
 
@@ -31,7 +32,7 @@ OUT = ROOT / "extratest" / "proof"
 RAW = OUT / "raw"
 NODE = shutil.which("node")
 NPX = shutil.which("npx") or shutil.which("npx.cmd")
-HARSH = ROOT / "harsh" / "examvault"
+CHAIN = ROOT / "blockchain" / "examvault"
 
 
 def py_suite(key, title, owner, folder, target="tests"):
@@ -46,18 +47,18 @@ def node_suite(key, title, owner, cwd, test_file):
 
 
 SUITES = [
-    py_suite("aditya", "Post-quantum crypto, S3 storage, release service, API", "Aditya Renushe", "aditya"),
-    py_suite("ansh", "AI threat detection", "Ansh Sahni", "ansh"),
-    py_suite("nayan", "Access control and dashboard", "Nayan D. Padghan", "nayan"),
-    node_suite("harsh_gateway", "Chain gateway (unit)", "Harsh Kapile", HARSH / "blockchain",
+    py_suite("core_crypto", "Post-quantum crypto, S3 storage, release service, API", "Aditya Renushe", "core_crypto"),
+    py_suite("ai_detection", "AI threat detection", "Aditya Renushe", "ai_detection"),
+    py_suite("control_center", "Access control and dashboard", "Aditya Renushe", "control_center"),
+    node_suite("blockchain_gateway", "Chain gateway (unit)", "Aditya Renushe, Harsh Kapile", CHAIN / "blockchain",
                "gateway/test/core.test.js"),
-    node_suite("harsh_chronoseal", "ChronoSeal crypto library", "Harsh Kapile", HARSH / "packages" / "crypto",
+    node_suite("blockchain_chronoseal", "ChronoSeal crypto library", "Aditya Renushe, Harsh Kapile", CHAIN / "packages" / "crypto",
                "test/crypto.test.js"),
-    py_suite("extra", "extra/ algorithm files (this folder's own tests)", "Team", "extratest",
+    py_suite("extra", "extra/ algorithm files (this folder's own tests)", "Aditya Renushe", "extratest",
              "test_extra_algorithms.py"),
 ]
-HARDHAT = {"key": "harsh_hardhat", "title": "Smart contracts + gateway on a Hardhat chain", "owner": "Harsh Kapile",
-           "kind": "mocha", "cwd": HARSH / "blockchain", "cmd": [NPX or "npx", "hardhat", "test"]}
+HARDHAT = {"key": "blockchain_hardhat", "title": "Smart contracts + gateway on a Hardhat chain", "owner": "Aditya Renushe, Harsh Kapile",
+           "kind": "mocha", "cwd": CHAIN / "blockchain", "cmd": [NPX or "npx", "hardhat", "test"]}
 
 
 # ------------------------------------------------------------------ parsers
@@ -205,7 +206,7 @@ def main():
     if not NODE:
         not_run += [s for s in suites if s["kind"] == "tap"]
         suites = [s for s in suites if s["kind"] != "tap"]
-    if "--hardhat" in sys.argv and (HARSH / "blockchain" / "node_modules").is_dir():
+    if "--hardhat" in sys.argv and (CHAIN / "blockchain" / "node_modules").is_dir():
         suites.append(HARDHAT)
     else:
         not_run.append(HARDHAT)

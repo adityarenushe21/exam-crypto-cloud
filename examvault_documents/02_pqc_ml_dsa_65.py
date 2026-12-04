@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | ML-DSA-65 - quantum-safe signature with a pinned signer (NIST FIPS 204) =====
 # Description:
 #   1. The exam authority signs the manifest (paper details + fingerprint).
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # ML-DSA-65 - the post-quantum digital signature (Aditya's "stamp")
-# Real code in the project: aditya/examcrypto/signatures.py
+# Real code in the project: core_crypto/examcrypto/signatures.py
 # Run: python extra/crypto/05_ml_dsa_65.py
 
 import hashlib

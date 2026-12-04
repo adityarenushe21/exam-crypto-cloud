@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Smart contract rules: no release before exam time, and 3 of 5 custodians must approve
-# Real code in the project: harsh/examvault/blockchain/contracts/ExamVault.sol
+# Real code in the project: blockchain/examvault/blockchain/contracts/ExamVault.sol
 # Run: python extra/blockchain/03_time_lock_and_threshold_release.py
 # This is a Python copy of the contract's rules so you can run it without Ethereum.
 

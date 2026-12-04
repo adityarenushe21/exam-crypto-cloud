@@ -1,0 +1,55 @@
+$ /opt/node22/bin/node --test --test-reporter=tap test/crypto.test.js
+(cwd: blockchain/examvault/packages/crypto)
+
+TAP version 13
+# Subtest: AES-256-GCM round trip, AAD binding and tamper detection
+ok 1 - AES-256-GCM round trip, AAD binding and tamper detection
+  ---
+  duration_ms: 12.522669
+  type: 'test'
+  ...
+# Subtest: Shamir: any k of n reconstruct, k-1 do not
+ok 2 - Shamir: any k of n reconstruct, k-1 do not
+  ---
+  duration_ms: 0.916685
+  type: 'test'
+  ...
+# Subtest: Shamir: blinded extension gives a new custodian a valid share without reconstructing
+ok 3 - Shamir: blinded extension gives a new custodian a valid share without reconstructing
+  ---
+  duration_ms: 0.370437
+  type: 'test'
+  ...
+# Subtest: Shamir: proactive refresh keeps the secret but kills old shares
+ok 4 - Shamir: proactive refresh keeps the secret but kills old shares
+  ---
+  duration_ms: 0.989368
+  type: 'test'
+  ...
+# Subtest: Merkle: proofs verify, wrong leaf fails, odd sizes ok
+ok 5 - Merkle: proofs verify, wrong leaf fails, odd sizes ok
+  ---
+  duration_ms: 52.256419
+  type: 'test'
+  ...
+# Subtest: AuditChain: verifies; detects edit, deletion, reorder, wrong key
+ok 6 - AuditChain: verifies; detects edit, deletion, reorder, wrong key
+  ---
+  duration_ms: 11.958205
+  type: 'test'
+  ...
+# Subtest: ChronoSeal end to end: seal -> custodian re-encrypt -> centre open
+ok 7 - ChronoSeal end to end: seal -> custodian re-encrypt -> centre open
+  ---
+  duration_ms: 535.972098
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 673.596626

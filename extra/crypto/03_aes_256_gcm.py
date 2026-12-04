@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AES-256-GCM - the fast lock that encrypts the PDF
-# Real code in the project: aditya/examcrypto/aead.py
+# Real code in the project: core_crypto/examcrypto/aead.py
 # Run: python extra/crypto/03_aes_256_gcm.py
 
 import os

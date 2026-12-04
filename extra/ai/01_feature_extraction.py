@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Turning audit log events into numbers (18 features) that the AI can use
-# Real code in the project: ansh/threatdetect/features.py
+# Real code in the project: ai_detection/threatdetect/features.py
 # Run: python extra/ai/01_feature_extraction.py
 
 from collections import defaultdict, deque

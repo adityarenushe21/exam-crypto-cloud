@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # SHA3-256 - the fingerprint of the encrypted file
-# Real code in the project: aditya/examcrypto/hashing.py
+# Real code in the project: core_crypto/examcrypto/hashing.py
 # Run: python extra/crypto/04_sha3_256.py
 
 import hashlib

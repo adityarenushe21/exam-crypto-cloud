@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Pseudonymous on-chain risk flags (HMAC-SHA3)
 # ============================================
-# Implemented in: ansh/threatdetect/chainflag.py
+# Implemented in: ai_detection/threatdetect/chainflag.py
 # Novelty link : Privacy by design
 #
 # How it works:
@@ -11,7 +12,7 @@
 # The code below is the project's real implementation, copied unchanged.
 # ----------------------------------------------------------------------
 
-"""Record HIGH alerts on-chain via Harsh's AuditAnchor.flagRisk (through the chain gateway).
+"""Record HIGH alerts on-chain via the AuditAnchor contract.flagRisk (through the chain gateway).
 
 Only pseudonymous, non-reversible data goes on-chain:
   subject_hash = HMAC-SHA3-256(secret salt, "<role>:<actor_id>")   - the salt never leaves

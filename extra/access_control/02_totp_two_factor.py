@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # TOTP - the 6-digit code from Google/Microsoft Authenticator
-# Real code in the project: nayan/controlcenter/totp.py
+# Real code in the project: control_center/controlcenter/totp.py
 # Run: python extra/access_control/02_totp_two_factor.py
 
 import base64

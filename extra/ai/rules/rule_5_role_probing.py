@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 5: ROLE_PROBING  (70 points -> HIGH)
 # Fires when: 3 or more actions outside the person's role in the last 1 hour
-# Real code: ansh/threatdetect/rules.py, features.py (role_denied_1h)
+# Real code: ai_detection/threatdetect/rules.py, features.py (role_denied_1h)
 # Run: python extra/ai/rules/rule_5_role_probing.py
 
 from rule_helpers import event, recent, replay

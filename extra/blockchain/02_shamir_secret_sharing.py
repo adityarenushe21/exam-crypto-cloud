@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Shamir secret sharing - split a key into 5 pieces, any 3 can rebuild it
-# Real code in the project: harsh/examvault/packages/crypto/src/shamir.js (ChronoSeal)
+# Real code in the project: blockchain/examvault/packages/crypto/src/shamir.js (ChronoSeal)
 # Run: python extra/blockchain/02_shamir_secret_sharing.py
 
 import itertools
@@ -86,7 +87,7 @@ if __name__ == "__main__":
 # - Done in GF(256), so every value stays one byte.
 #
 # Where it fits
-# - Harsh's ChronoSeal library (future version).
+# - The ChronoSeal library (future version).
 # - Today: 3-of-5 is done by contract votes.
 # - Future: custodians hold real key pieces too.
 #

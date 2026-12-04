@@ -1,7 +1,8 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 5: the AI detectors against each other, ways of combining them, thresholds, fairness and
 alert grouping. Uses Ansh's REAL threatdetect code on LABELLED SYNTHETIC data (train seed 1, test seed 2,
-the same split as ansh/reports/evaluation.md).
+the same split as ai_detection/reports/evaluation.md).
     python extratest/comparisons/c5_ai_detectors_and_fusion.py      (about 3 minutes)
 """
 
@@ -12,7 +13,7 @@ from sklearn.ensemble import RandomForestClassifier
 
 from common import ROOT, save, table
 
-sys.path.insert(0, str(ROOT / "ansh"))
+sys.path.insert(0, str(ROOT / "ai_detection"))
 from threatdetect import rules  # noqa: E402
 from threatdetect.evaluate import _episodes, _metrics  # noqa: E402
 from threatdetect.features import FEATURES, extract  # noqa: E402
@@ -102,7 +103,7 @@ def main():
               ["Reduction for the admin", f"{100 * (1 - len(alerts) / max(raw, 1)):.0f} % fewer items to review"]]
 
     body = f"""
-Data: **labelled synthetic** audit events (`ansh/threatdetect/synthetic.py`): training run seed 1
+Data: **labelled synthetic** audit events (`ai_detection/threatdetect/synthetic.py`): training run seed 1
 ({len(tr_y)} events, {int(tr_y.sum())} attack), independent test run seed 2 ({len(te_y)} events,
 {int(te_y.sum())} attack, {len(eps)} attack episodes of {len(ATTACKS)} types). An event is "flagged" when its score
 is >= {MEDIUM} (MEDIUM). FPR = share of normal events wrongly flagged. Episode = one complete attack; it counts as

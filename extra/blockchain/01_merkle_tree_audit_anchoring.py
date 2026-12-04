@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Merkle tree - one hash that protects a whole batch of audit log lines
-# Real code in the project: harsh/examvault/packages/crypto/src/merkle.js,
-#                           harsh/examvault/blockchain/contracts/AuditAnchor.sol
+# Real code in the project: blockchain/examvault/packages/crypto/src/merkle.js,
+#                           blockchain/examvault/blockchain/contracts/AuditAnchor.sol
 # Run: python extra/blockchain/01_merkle_tree_audit_anchoring.py
 
 import hashlib

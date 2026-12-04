@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # 18 behaviour features per event (sliding windows, no look-ahead)
 # ================================================================
-# Implemented in: ansh/threatdetect/features.py
+# Implemented in: ai_detection/threatdetect/features.py
 # Novelty link : N3, N4
 #
 # How it works:

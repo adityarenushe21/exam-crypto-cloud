@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Seal pipeline and fail-closed release checks
 # ============================================
-# Implemented in: aditya/examcrypto/pipeline.py
+# Implemented in: core_crypto/examcrypto/pipeline.py
 # Novelty link : N1 - release as one rule with two clocks and a threshold
 #
 # How it works:
@@ -29,7 +30,7 @@ RELEASE ORDER (fail closed at the first problem)
   3. signer_key_id == trusted key, verify ML-DSA signature
   4. recompute SHA3-256 of stored ciphertext, compare with SIGNED digest
   5. release time check using the SIGNED release_at_utc
-  6. on-chain authorization (Harsh's ExamVault): status RELEASED by custodian
+  6. on-chain authorization (the ExamVault contract): status RELEASED by custodian
      threshold, and the chain's masterHash == our signed ciphertext digest
   7. only now unlock the ML-KEM private key, decapsulate, HKDF, AES-GCM decrypt
 """

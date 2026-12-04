@@ -1,6 +1,6 @@
 # Comparison 5: AI detectors, fusion methods, thresholds, fairness
 
-Data: **labelled synthetic** audit events (`ansh/threatdetect/synthetic.py`): training run seed 1
+Data: **labelled synthetic** audit events (`ai_detection/threatdetect/synthetic.py`): training run seed 1
 (6622 events, 413 attack), independent test run seed 2 (7275 events,
 458 attack, 36 attack episodes of 6 types). An event is "flagged" when its score
 is >= 40 (MEDIUM). FPR = share of normal events wrongly flagged. Episode = one complete attack; it counts as

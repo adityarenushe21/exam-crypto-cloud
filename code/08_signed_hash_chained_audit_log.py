@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Hash-chained, ML-DSA-signed audit log
 # =====================================
-# Implemented in: aditya/examcrypto/events.py
+# Implemented in: core_crypto/examcrypto/events.py
 # Novelty link : N2 - verify first, then score
 #
 # How it works:
@@ -14,7 +15,7 @@
 # ExamVault capstone project | Aditya Renushe | MIT World Peace University, Pune
 # Module: secure upload, post-quantum encryption and cloud storage
 # SPDX-License-Identifier: MIT
-"""Audit/security events (for Ansh's AI module, Nayan's dashboard and Harsh's AuditAnchor).
+"""Audit/security events (for the AI module, the dashboard and the AuditAnchor contract).
 
 * Built from a WHITELIST of fields, so plaintext, keys, passphrases, tokens and
   KEM/HKDF/GCM parameters can never end up in an event by accident.
@@ -22,9 +23,9 @@
       event_hash = SHA3-256(canonical_json(body without event_hash/signature_b64))
   and is signed with a dedicated ML-DSA-65 AUDIT key (separate from the paper
   signing key). Editing, deleting or reordering a line breaks the chain.
-* Batches of event_hash values are anchored on-chain by Harsh's AuditAnchor
+* Batches of event_hash values are anchored on-chain by the AuditAnchor contract
   contract (contiguous seq ranges), so history cannot be rewritten later.
-Format v2 - PROPOSED, awaiting confirmation from Ansh and Nayan.
+Format v2.
 """
 
 import json

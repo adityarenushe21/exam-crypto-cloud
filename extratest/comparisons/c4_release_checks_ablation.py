@@ -1,8 +1,9 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 4: ablation of the six release checks - what happens if a check is removed?
 
 "Ablation" = switch off one part and measure what breaks. Uses the seal/release model from
-extra/crypto/07_hybrid_seal_and_release.py (same order of checks as aditya/examcrypto/pipeline.py),
+extra/crypto/07_hybrid_seal_and_release.py (same order of checks as core_crypto/examcrypto/pipeline.py),
 with real ML-KEM-768, HKDF, AES-256-GCM, SHA3-256 and ML-DSA-65.
     python extratest/comparisons/c4_release_checks_ablation.py
 """

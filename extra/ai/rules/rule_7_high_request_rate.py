@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 7: HIGH_REQUEST_RATE  (45 points -> MEDIUM)
 # Fires when: 15 or more requests (any kind) in the last 10 minutes
-# Real code: ansh/threatdetect/rules.py, features.py (events_10m)
+# Real code: ai_detection/threatdetect/rules.py, features.py (events_10m)
 # Run: python extra/ai/rules/rule_7_high_request_rate.py
 
 from rule_helpers import event, recent, replay

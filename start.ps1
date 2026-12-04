@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault - start the whole system with ONE command (Windows PowerShell).
 #
 #   .\start.ps1                 demo: simulated blockchain, local disk storage
@@ -34,7 +35,7 @@ if (-not (Test-Path $Py)) {
 if ($LASTEXITCODE -ne 0) {
   Say "    installing Python packages (first run only, 1-3 minutes)..."
   & $Py -m pip install -q --upgrade pip
-  & $Py -m pip install -q -r aditya\requirements.txt -r ansh\requirements.txt
+  & $Py -m pip install -q -r core_crypto\requirements.txt -r ai_detection\requirements.txt
   if ($LASTEXITCODE -ne 0) { Die "pip install failed" }
 }
 Ok ("packages ready (" + (& $Py --version) + ")")
@@ -42,7 +43,7 @@ Ok ("packages ready (" + (& $Py --version) + ")")
 # ------------------------------------------------------------ 2. keys + users
 Say "2/5 Keys and demo accounts"
 $PassFile = Join-Path $State "passphrase"
-$KeyFile = "aditya\keys\authority_mldsa65_private.pem"
+$KeyFile = "core_crypto\keys\authority_mldsa65_private.pem"
 if ($env:EXAM_KEY_PASSPHRASE) { $Pass = $env:EXAM_KEY_PASSPHRASE }
 elseif (Test-Path $PassFile) { $Pass = Get-Content -Raw $PassFile }
 elseif (Test-Path $KeyFile) {
@@ -55,24 +56,24 @@ elseif (Test-Path $KeyFile) {
 }
 $env:EXAM_KEY_PASSPHRASE = $Pass
 if (-not (Test-Path $KeyFile)) {
-  Push-Location aditya; & $Py -m examcrypto init-keys | Out-Null; $code = $LASTEXITCODE; Pop-Location
+  Push-Location core_crypto; & $Py -m examcrypto init-keys | Out-Null; $code = $LASTEXITCODE; Pop-Location
   if ($code -ne 0) { Die "creating keys failed" }
-  Ok "created post-quantum keys (ML-KEM-768, ML-DSA-65) in aditya\keys\"
+  Ok "created post-quantum keys (ML-KEM-768, ML-DSA-65) in core_crypto\keys\"
   Warn "DEMO: the key passphrase is saved in .examvault\passphrase. In production it is typed at start and never stored."
 } else {
-  Push-Location aditya
+  Push-Location core_crypto
   & $Py -c "from examcrypto.cli import KEYS_DIR; from examcrypto.keystore import KeyStore; import os; KeyStore(KEYS_DIR).signer_private(os.environ['EXAM_KEY_PASSPHRASE'].encode())" 2>$null
   $code = $LASTEXITCODE; Pop-Location
   if ($code -ne 0) { Remove-Item -Force $PassFile -ErrorAction SilentlyContinue; Die "wrong key passphrase - run .\start.ps1 again and retype it" }
   Ok "keys unlocked"
 }
-if (-not (Test-Path "aditya\keys\users.json")) {
-  Push-Location nayan; & $Py -m controlcenter demo-users | Out-File -Encoding utf8 (Join-Path $State "demo_accounts.txt"); Pop-Location
+if (-not (Test-Path "core_crypto\keys\users.json")) {
+  Push-Location control_center; & $Py -m controlcenter demo-users | Out-File -Encoding utf8 (Join-Path $State "demo_accounts.txt"); Pop-Location
   Ok "created demo accounts admin1, auditor1, authority1, officer1 (passwords in .examvault\demo_accounts.txt)"
 } else { Ok "accounts exist" }
 if ($Reset) {
   foreach ($d in "papers", "events", "alerts", "blockchain_mock") {
-    $p = Join-Path "aditya\local_storage" $d; if (Test-Path $p) { Remove-Item -Recurse -Force $p }
+    $p = Join-Path "core_crypto\local_storage" $d; if (Test-Path $p) { Remove-Item -Recurse -Force $p }
   }
   Ok "reset: old papers, audit log, alerts and simulated chain deleted"
 }
@@ -83,8 +84,8 @@ $env:EXAM_DEMO_MODE = "1"
 $Extra = @(); $Procs = @()
 if ($RealChain) {
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Die "Node.js 18+ is needed for -RealChain (nodejs.org, LTS)" }
-  $BC = Join-Path $Root "harsh\examvault\blockchain"
-  foreach ($d in (Join-Path $Root "harsh\examvault\packages\crypto"), $BC) {
+  $BC = Join-Path $Root "blockchain\examvault\blockchain"
+  foreach ($d in (Join-Path $Root "blockchain\examvault\packages\crypto"), $BC) {
     if (-not (Test-Path (Join-Path $d "node_modules"))) { Say "    npm install in $d (first run only)..."; Push-Location $d; npm ci --no-audit --no-fund --loglevel=error; Pop-Location }
   }
   $env:USE_SOLCJS = "1"; $env:HARDHAT_DISABLE_TELEMETRY_PROMPT = "true"
@@ -101,7 +102,7 @@ if ($RealChain) {
   if (-not (Wait-Port 8546 90)) { Die "gateway did not start (see .examvault\logs\gateway.log)" }
   Ok "chain gateway on 127.0.0.1:8546 (demo custodians on)"
   $env:EXAM_CHAIN = "gateway"; $Extra += "--flag-on-chain"
-  if (-not $Reset -and (Test-Path "aditya\local_storage\papers")) { Warn "papers sealed before this start are NOT on this new chain. Use -Reset for a clean demo." }
+  if (-not $Reset -and (Test-Path "core_crypto\local_storage\papers")) { Warn "papers sealed before this start are NOT on this new chain. Use -Reset for a clean demo." }
 } else {
   Remove-Item Env:\EXAM_CHAIN -ErrorAction SilentlyContinue
   Ok "simulated blockchain (same rules as the contract). Use -RealChain for a real Ethereum node."
@@ -109,13 +110,13 @@ if ($RealChain) {
 
 # ---------------------------------------------------------------- 4/5 server
 Say "4/5 Storage"
-Ok "local disk: aditya\local_storage\ (Amazon S3 is used on the AWS server: ./start.sh --s3 BUCKET)"
+Ok "local disk: core_crypto\local_storage\ (Amazon S3 is used on the AWS server: ./start.sh --s3 BUCKET)"
 Say "5/5 Dashboard"
 Write-Host ""
 Write-Host "    ExamVault is starting on http://127.0.0.1:$Port" -ForegroundColor Green
 Write-Host "    Open it in your browser and use the one-click demo sign-in buttons. Stop: Ctrl+C"
 Write-Host ""
-Push-Location nayan
+Push-Location control_center
 try { & $Py -m controlcenter serve --port $Port @Extra 2>&1 | Tee-Object -FilePath (Join-Path $Logs "server.log") }
 finally {
   Pop-Location

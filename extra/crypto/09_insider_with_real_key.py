@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Insider-proof: even someone with Aditya's REAL signing key cannot cheat
-# Real code in the project: aditya/examcrypto/pipeline.py (check_chain_authorization)
+# Real code in the project: core_crypto/examcrypto/pipeline.py (check_chain_authorization)
 # Run: python extra/crypto/09_insider_with_real_key.py
 # Uses the seal / release functions from file 07.
 

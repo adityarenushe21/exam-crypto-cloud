@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Small helpers shared by the 8 rule files in this folder.
 from datetime import datetime, timedelta, timezone
 

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # HKDF-SHA-256 per-paper key derivation (RFC 5869)
 # ================================================
-# Implemented in: aditya/examcrypto/kdf.py
+# Implemented in: core_crypto/examcrypto/kdf.py
 # Novelty link : N5
 #
 # How it works:

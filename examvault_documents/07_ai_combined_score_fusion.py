@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | Combined AI score - capped hybrid fusion and alerts =====
 # Description:
 #   1. score = max(rule score, 100 x Random Forest probability, 65 x Isolation Forest anomaly).
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # Putting the 3 detectors together, and grouping alerts so the admin is not flooded
-# Real code in the project: ansh/threatdetect/scoring.py, alerts.py, watcher.py
+# Real code in the project: ai_detection/threatdetect/scoring.py, alerts.py, watcher.py
 # Run: python extra/ai/05_score_fusion_and_alerts.py
 
 from datetime import datetime, timedelta, timezone

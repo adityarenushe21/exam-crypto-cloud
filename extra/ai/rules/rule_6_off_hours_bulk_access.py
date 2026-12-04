@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 6: OFF_HOURS_BULK_ACCESS  (65 points -> MEDIUM)
 # Fires when: it is night (before 08:00 or from 20:00 IST) AND 5 or more different papers in the last 1 hour
-# Real code: ansh/threatdetect/rules.py, features.py (off_hours, distinct_papers_1h)
+# Real code: ai_detection/threatdetect/rules.py, features.py (off_hours, distinct_papers_1h)
 # Run: python extra/ai/rules/rule_6_off_hours_bulk_access.py
 
 from datetime import datetime, timezone

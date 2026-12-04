@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | The eight AI rules and the rule score =====
 # Description:
 #   1. Each rule counts one kind of event for one person in a 10-minute or 1-hour window.
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # The 8 AI rules - simple "if this happens, add these points" checks
-# Real code in the project: ansh/threatdetect/rules.py
+# Real code in the project: ai_detection/threatdetect/rules.py
 # Run: python extra/ai/02_rule_engine.py
 
 FEATURES = ["hour_local", "off_hours", "weekend", "events_10m", "denied_10m", "failed_10m",

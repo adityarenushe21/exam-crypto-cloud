@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 1: post-quantum algorithms (what we use) vs classical algorithms (what most systems use).
 

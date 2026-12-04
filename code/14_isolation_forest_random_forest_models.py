@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Isolation Forest + Random Forest with exact tree-path explanations
 # ==================================================================
-# Implemented in: ansh/threatdetect/model.py
+# Implemented in: ai_detection/threatdetect/model.py
 # Novelty link : N3, N4
 #
 # How it works:

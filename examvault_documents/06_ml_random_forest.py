@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | Random Forest - supervised attack detection with exact reasons =====
 # Description:
 #   1. 200 trees, depth 8, balanced classes, trained on labelled normal + attack events.
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # Random Forest - learns attack patterns from examples, and says why
-# Real code in the project: ansh/threatdetect/model.py
+# Real code in the project: ai_detection/threatdetect/model.py
 # Run: python extra/ai/04_random_forest.py
 
 import numpy as np

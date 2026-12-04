@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Emergency votes by custodians: freeze needs 2 of 5, everything else needs 3 of 5
-# Real code in the project: harsh/examvault/blockchain/contracts/ExamVault.sol (propose, voteProposal)
+# Real code in the project: blockchain/examvault/blockchain/contracts/ExamVault.sol (propose, voteProposal)
 # Run: python extra/blockchain/04_emergency_proposals_freeze.py
 
 

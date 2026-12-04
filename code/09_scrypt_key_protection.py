@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # scrypt-stretched key-file protection
 # ====================================
-# Implemented in: aditya/examcrypto/keystore.py
+# Implemented in: core_crypto/examcrypto/keystore.py
 # Novelty link : Security finding from benchmarking
 #
 # How it works:

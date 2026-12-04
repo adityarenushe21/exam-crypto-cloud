@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 r"""Run every test suite in the project with one command.
 
     python run_all_tests.py              # Python suites + Node suites (if node_modules are installed)
@@ -18,18 +19,18 @@ NPX = shutil.which("npx") or shutil.which("npx.cmd")
 NODE = shutil.which("node")
 
 SUITES = [
-    ("aditya  - crypto, storage, API, chain rules", ROOT / "aditya", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
-    ("ansh    - AI threat detection", ROOT / "ansh", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
-    ("nayan   - access control + dashboard", ROOT / "nayan", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+    ("core_crypto    - crypto, storage, API, chain rules", ROOT / "core_crypto", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+    ("ai_detection   - AI threat detection", ROOT / "ai_detection", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
+    ("control_center - access control + dashboard", ROOT / "control_center", [sys.executable, "-m", "unittest", "discover", "-s", "tests"]),
 ]
 if NODE:
-    crypto = ROOT / "harsh" / "examvault" / "packages" / "crypto"
-    chain = ROOT / "harsh" / "examvault" / "blockchain"
+    crypto = ROOT / "blockchain" / "examvault" / "packages" / "crypto"
+    chain = ROOT / "blockchain" / "examvault" / "blockchain"
     if (crypto / "node_modules").is_dir():
-        SUITES.append(("harsh   - ChronoSeal crypto library", crypto, [NODE, "--test", "test/crypto.test.js"]))
-        SUITES.append(("harsh   - chain gateway (unit)", chain, [NODE, "--test", "gateway/test/core.test.js"]))
+        SUITES.append(("blockchain     - ChronoSeal crypto library", crypto, [NODE, "--test", "test/crypto.test.js"]))
+        SUITES.append(("blockchain     - chain gateway (unit)", chain, [NODE, "--test", "gateway/test/core.test.js"]))
     if "--hardhat" in sys.argv and NPX and (chain / "node_modules").is_dir():
-        SUITES.append(("harsh   - contracts + gateway (Hardhat)", chain, [NPX, "hardhat", "test"]))
+        SUITES.append(("blockchain     - contracts + gateway (Hardhat)", chain, [NPX, "hardhat", "test"]))
 
 
 def main() -> int:
@@ -49,8 +50,8 @@ def main() -> int:
     for name, status, secs, summary in results:
         print(f"{status:<8} {name:<44} {secs:5.1f}s  {summary}")
     skipped = [] if NODE else ["Node suites skipped: node not found"]
-    if NODE and not (ROOT / "harsh/examvault/packages/crypto/node_modules").is_dir():
-        skipped.append("Node suites skipped: run `npm install` in harsh/examvault/packages/crypto")
+    if NODE and not (ROOT / "blockchain/examvault/packages/crypto/node_modules").is_dir():
+        skipped.append("Node suites skipped: run `npm install` in blockchain/examvault/packages/crypto")
     for s in skipped:
         print("NOTE     " + s)
     print("=" * 78)

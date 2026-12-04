@@ -4,7 +4,7 @@ This page describes the AI module of ExamVault (Ansh Sahni's part) the way a res
 what goes in, what comes out, each step as pseudocode, the formulas, the time order of events,
 the cost, the settings, and the limits.
 
-Real code: `ansh/threatdetect/`. Simple runnable versions: `extra/ai/01` to `06` and `extra/ai/rules/`.
+Real code: `ai_detection/threatdetect/`. Simple runnable versions: `extra/ai/01` to `06` and `extra/ai/rules/`.
 
 ---
 

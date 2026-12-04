@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Audit log where every line is linked to the one before and signed
-# Real code in the project: aditya/examcrypto/events.py
+# Real code in the project: core_crypto/examcrypto/events.py
 # Run: python extra/crypto/08_hash_chained_audit_log.py
 
 import copy

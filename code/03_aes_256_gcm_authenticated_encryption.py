@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AES-256-GCM authenticated encryption (NIST SP 800-38D)
 # ======================================================
-# Implemented in: aditya/examcrypto/aead.py
+# Implemented in: core_crypto/examcrypto/aead.py
 # Novelty link : N1, N5
 #
 # How it works:

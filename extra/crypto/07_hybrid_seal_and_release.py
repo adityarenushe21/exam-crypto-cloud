@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # The full flow: seal a paper, then the six checks before release
-# Real code in the project: aditya/examcrypto/pipeline.py
+# Real code in the project: core_crypto/examcrypto/pipeline.py
 # Run: python extra/crypto/07_hybrid_seal_and_release.py
 # This file joins files 01 to 05 into one small working example.
 

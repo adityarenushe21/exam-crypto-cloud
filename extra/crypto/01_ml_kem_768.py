@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ML-KEM-768 - the post-quantum "key wrapper"
-# Real code in the project: aditya/examcrypto/kem.py
+# Real code in the project: core_crypto/examcrypto/kem.py
 # Run: python extra/crypto/01_ml_kem_768.py
 
 from cryptography.hazmat.primitives import serialization

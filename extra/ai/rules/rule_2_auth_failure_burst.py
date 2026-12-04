@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 2: AUTH_FAILURE_BURST  (75 points -> HIGH)
 # Fires when: 8 or more failed logins / requests without a valid login in the last 10 minutes
-# Real code: ansh/threatdetect/rules.py, features.py (auth_fail_10m)
+# Real code: ai_detection/threatdetect/rules.py, features.py (auth_fail_10m)
 # Run: python extra/ai/rules/rule_2_auth_failure_burst.py
 
 from rule_helpers import event, recent, replay

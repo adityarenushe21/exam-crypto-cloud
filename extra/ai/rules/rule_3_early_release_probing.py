@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 3: EARLY_RELEASE_PROBING  (75 points -> HIGH)
 # Fires when: 4 or more release tries before the paper was allowed to open, in the last 1 hour
-# Real code: ansh/threatdetect/rules.py, features.py (early_release_1h)
+# Real code: ai_detection/threatdetect/rules.py, features.py (early_release_1h)
 # Run: python extra/ai/rules/rule_3_early_release_probing.py
 
 from rule_helpers import event, recent, replay

@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Putting the 3 detectors together, and grouping alerts so the admin is not flooded
-# Real code in the project: ansh/threatdetect/scoring.py, alerts.py, watcher.py
+# Real code in the project: ai_detection/threatdetect/scoring.py, alerts.py, watcher.py
 # Run: python extra/ai/05_score_fusion_and_alerts.py
 
 from datetime import datetime, timedelta, timezone

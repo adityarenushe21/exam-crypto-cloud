@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Staying logged in (sessions) and who is allowed to do what (roles)
-# Real code in the project: nayan/controlcenter/sessions.py, aditya/examcrypto/authz.py
+# Real code in the project: control_center/controlcenter/sessions.py, core_crypto/examcrypto/authz.py
 # Run: python extra/access_control/03_sessions_and_roles.py
 
 import hashlib

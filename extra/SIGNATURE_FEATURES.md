@@ -19,7 +19,7 @@ Other exam-paper projects use blockchain. We combine 4 things in one working sys
 - Remember: "Sign, Sign, Print, Time, Chain, Team".
 
 Where:
-- Real code: `aditya/examcrypto/pipeline.py` (`release_paper`)
+- Real code: `core_crypto/examcrypto/pipeline.py` (`release_paper`)
 - Simple demo: `extra/crypto/07_hybrid_seal_and_release.py`
 - Proof: `extratest/results/c3_attack_matrix_real_code.md`, `c4_release_checks_ablation.md`
 
@@ -29,7 +29,7 @@ Where:
 - Reason: the blockchain keeps the original fingerprint and time, which cannot be changed.
 
 Where:
-- Real code: `aditya/examcrypto/pipeline.py` (`check_chain_authorization`)
+- Real code: `core_crypto/examcrypto/pipeline.py` (`check_chain_authorization`)
 - Simple demo: `extra/crypto/09_insider_with_real_key.py`
 - Proof: `extratest/results/c3_attack_matrix_real_code.md` (two "insider" rows)
 
@@ -40,9 +40,9 @@ Where:
 - Exam time can only be moved later, never earlier.
 
 Where:
-- Real code: `harsh/examvault/blockchain/contracts/ExamVault.sol` (`propose`, `voteProposal`)
+- Real code: `blockchain/examvault/blockchain/contracts/ExamVault.sol` (`propose`, `voteProposal`)
 - Simple demo: `extra/blockchain/04_emergency_proposals_freeze.py`
-- Proof: `harsh/examvault/blockchain/test/ExamVault.test.js`
+- Proof: `blockchain/examvault/blockchain/test/ExamVault.test.js`
 
 ## 4. Quantum-safe audit trail
 
@@ -51,7 +51,7 @@ Where:
 - Batches are saved on the blockchain as one Merkle root.
 
 Where:
-- Real code: `aditya/examcrypto/events.py`, `harsh/examvault/blockchain/contracts/AuditAnchor.sol`
+- Real code: `core_crypto/examcrypto/events.py`, `blockchain/examvault/blockchain/contracts/AuditAnchor.sol`
 - Simple demos: `extra/crypto/08_hash_chained_audit_log.py`, `extra/blockchain/01_merkle_tree_audit_anchoring.py`
 
 ## 5. Fair, explainable AI
@@ -62,7 +62,7 @@ Where:
 - AI only suggests. An admin decides.
 
 Where:
-- Real code: `ansh/threatdetect/` (`rules.py`, `model.py`, `scoring.py`, `alerts.py`)
+- Real code: `ai_detection/threatdetect/` (`rules.py`, `model.py`, `scoring.py`, `alerts.py`)
 - Simple demos: `extra/ai/02` to `05`
 - Proof: `extratest/results/c5_ai_detectors_and_fusion.md`
 
@@ -73,7 +73,7 @@ Where:
 - The university (has the salt) can still check during an investigation.
 
 Where:
-- Real code: `ansh/threatdetect/chainflag.py`, `AuditAnchor.sol` (`flagRisk`)
+- Real code: `ai_detection/threatdetect/chainflag.py`, `AuditAnchor.sol` (`flagRisk`)
 - Simple demo: `extra/ai/06_salted_risk_flags.py`
 
 ---

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 1: INTEGRITY_FAILURE  (80 points -> HIGH)
 # Fires when: 1 or more tampering errors in the last 1 hour
-# Real code: ansh/threatdetect/rules.py (rule list), features.py (integrity_fail_1h)
+# Real code: ai_detection/threatdetect/rules.py (rule list), features.py (integrity_fail_1h)
 # Run: python extra/ai/rules/rule_1_integrity_failure.py
 
 from rule_helpers import event, recent, replay

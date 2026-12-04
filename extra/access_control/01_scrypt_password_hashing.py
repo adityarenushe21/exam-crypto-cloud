@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Storing login passwords safely with scrypt, plus the password rules
-# Real code in the project: nayan/controlcenter/passwords.py
+# Real code in the project: control_center/controlcenter/passwords.py
 # Run: python extra/access_control/01_scrypt_password_hashing.py
 
 import base64

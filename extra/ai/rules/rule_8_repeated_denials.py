@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 8: REPEATED_DENIALS  (40 points -> MEDIUM)
 # Fires when: 3 or more denied requests (any reason) in the last 10 minutes
-# Real code: ansh/threatdetect/rules.py, features.py (denied_10m)
+# Real code: ai_detection/threatdetect/rules.py, features.py (denied_10m)
 # Run: python extra/ai/rules/rule_8_repeated_denials.py
 
 from rule_helpers import event, recent, replay

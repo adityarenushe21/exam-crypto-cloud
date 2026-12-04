@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 6: (A) who must agree to release - 1 key holder vs k-of-n custodians, exact maths checked by a
 Monte Carlo simulation; (B) writing every audit event on-chain vs one Merkle root per batch.
@@ -86,7 +87,7 @@ The simulated columns agree with the exact formula to within the expected random
 number, time) whatever the batch size, so the gas of one batch is about the gas of one single-event anchor. Batching
 N events therefore saves about (1 - 1/N) of the transactions and gas, while any single event can still be proved
 with only log2(N) hashes. Measured gas figures for 10 to 10,000 events can be produced on a Hardhat chain with
-`npx hardhat run scripts/benchmark-anchoring.js` (in `harsh/examvault/blockchain`). For reference, sealing one
+`npx hardhat run scripts/benchmark-anchoring.js` (in `blockchain/examvault/blockchain`). For reference, sealing one
 paper with `sealPaper` was measured at **280,418 gas**. (Tree-building time here uses the pure-Python Keccak from
 `extra/`; the project's JavaScript library is much faster.)
 """

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Release service: ordered checks with the blockchain
 # ===================================================
-# Implemented in: aditya/examcrypto/service.py
+# Implemented in: core_crypto/examcrypto/service.py
 # Novelty link : N1
 #
 # How it works:

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Capped hybrid score fusion and severity
 # =======================================
-# Implemented in: ansh/threatdetect/scoring.py
+# Implemented in: ai_detection/threatdetect/scoring.py
 # Novelty link : N3 - capped hybrid score with exact reasons
 #
 # How it works:

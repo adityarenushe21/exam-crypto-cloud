@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 # Runs every extra algorithm file one after another and reports which ones passed.
 #   python extra/run_all.py

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # SHA3-256 fingerprint and canonical hashing (FIPS 202)
 # =====================================================
-# Implemented in: aditya/examcrypto/hashing.py
+# Implemented in: core_crypto/examcrypto/hashing.py
 # Novelty link : N1, N2
 #
 # How it works:

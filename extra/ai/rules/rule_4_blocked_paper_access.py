@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # AI Rule 4: BLOCKED_PAPER_ACCESS  (70 points -> HIGH)
 # Fires when: 2 or more tries on a frozen paper, or by a restricted account, in the last 1 hour
-# Real code: ansh/threatdetect/rules.py, features.py (blocked_paper_1h)
+# Real code: ai_detection/threatdetect/rules.py, features.py (blocked_paper_1h)
 # Run: python extra/ai/rules/rule_4_blocked_paper_access.py
 
 from rule_helpers import event, recent, replay

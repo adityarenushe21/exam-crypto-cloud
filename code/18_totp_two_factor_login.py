@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # TOTP two-factor codes with replay protection (RFC 6238)
 # =======================================================
-# Implemented in: nayan/controlcenter/totp.py
+# Implemented in: control_center/controlcenter/totp.py
 # Novelty link : Access control
 #
 # How it works:

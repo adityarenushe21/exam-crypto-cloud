@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Small fake (synthetic) data for the AI demo files in this folder.
-# The real project makes its own synthetic logs in ansh/threatdetect/synthetic.py
+# The real project makes its own synthetic logs in ai_detection/threatdetect/synthetic.py
 import numpy as np
 
 FEATURES = ["hour_local", "off_hours", "weekend", "events_10m", "denied_10m", "failed_10m",

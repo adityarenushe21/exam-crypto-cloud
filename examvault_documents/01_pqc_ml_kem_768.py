@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ===== ExamVault | ML-KEM-768 - quantum-safe key sharing (NIST FIPS 203) =====
 # Description:
 #   1. Creates a fresh 32-byte secret and locks it with the release public key (encapsulate).
@@ -8,7 +9,7 @@
 # (A detailed step-by-step explanation is also at the bottom of this file.)
 
 # ML-KEM-768 - the post-quantum "key wrapper"
-# Real code in the project: aditya/examcrypto/kem.py
+# Real code in the project: core_crypto/examcrypto/kem.py
 # Run: python extra/crypto/01_ml_kem_768.py
 
 from cryptography.hazmat.primitives import serialization

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ML-KEM-768 key encapsulation (NIST FIPS 203)
 # ============================================
-# Implemented in: aditya/examcrypto/kem.py
+# Implemented in: core_crypto/examcrypto/kem.py
 # Novelty link : N5 - quantum-safe exam papers
 #
 # How it works:

@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Account lockout: 5 wrong tries in 15 minutes locks the account for 15 minutes
-# Real code in the project: nayan/controlcenter/users.py, auth.py, restrictions.py
+# Real code in the project: control_center/controlcenter/users.py, auth.py, restrictions.py
 # Run: python extra/access_control/04_account_lockout.py
 
 from datetime import datetime, timedelta, timezone

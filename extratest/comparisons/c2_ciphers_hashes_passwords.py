@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 2: symmetric ciphers, hash functions and password hashing - why we chose what we chose.
 

@@ -1,7 +1,8 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 """Comparison 3: every attack against the REAL ExamVault code - which defence stops it.
 
-Uses the real modules (aditya/examcrypto: PaperService, pipeline, LocalStorage, signed audit log,
+Uses the real modules (core_crypto/examcrypto: PaperService, pipeline, LocalStorage, signed audit log,
 MockBlockchain with the same rules as the ExamVault contract) in a temporary folder with throw-away keys.
 For each attack it records: the reason code, whether any plaintext came out, and whether the attempt
 was written to the signed audit log.
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from common import ROOT, save, table
 
-sys.path.insert(0, str(ROOT / "aditya"))
+sys.path.insert(0, str(ROOT / "core_crypto"))
 from cryptography.hazmat.primitives.asymmetric.mldsa import MLDSA65PrivateKey  # noqa: E402
 
 from examcrypto import manifest as mf  # noqa: E402
@@ -204,7 +205,7 @@ def main():
         rows.append([name, f"`{result}`", "**yes (correct)**" if is_control and out else ("**LEAKED**" if out else "no"),
                      defence, logged])
     body = f"""
-Every row is a separate, fresh run of the **real** `aditya/examcrypto` code: `PaperService.release` with real
+Every row is a separate, fresh run of the **real** `core_crypto/examcrypto` code: `PaperService.release` with real
 ML-KEM-768 / ML-DSA-65 keys, write-once storage, the signed audit log, and `MockBlockchain` (which follows the
 same rules as Harsh's `ExamVault.sol`: time lock, 3-of-5 approvals, freeze). Paper CS301 opens at 10:00 IST.
 

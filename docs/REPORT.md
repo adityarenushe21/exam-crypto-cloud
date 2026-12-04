@@ -123,7 +123,7 @@ flowchart LR
   AI --> GW
 ```
 
-### 5.2 Secure upload, encryption and storage (Aditya, `aditya/examcrypto`)
+### 5.2 Secure upload, encryption and storage (Aditya, `core_crypto/examcrypto`)
 
 **Seal.** The steps are:
 
@@ -171,7 +171,7 @@ alert review. Each event carries:
 - `event_hash`, the SHA3-256 of the canonical JSON;
 - an ML-DSA-65 signature made with the audit key.
 
-### 5.3 Blockchain integrity (Harsh, `harsh/examvault`)
+### 5.3 Blockchain integrity (Harsh, `blockchain/examvault`)
 
 **Contracts** (Solidity 0.8.24):
 
@@ -201,7 +201,7 @@ time.
 trees, RSA-OAEP, ECDSA, a signed audit log) was the first design. It is kept as a tested alternative.
 The integrated system uses Option A (§6).
 
-### 5.4 AI threat detection (`ansh/threatdetect`)
+### 5.4 AI threat detection (`ai_detection/threatdetect`)
 
 **Input.** The watcher tails `events.jsonl`. It **verifies the hash chain and signatures before
 scoring**, so forged events cannot poison the detector or hide an attack.
@@ -256,7 +256,7 @@ sequenceDiagram
 An attacker who edits one event breaks the chain. An attacker who rewrites the whole file, even an
 administrator with the audit key, is caught by comparing it with the on-chain Merkle roots.
 
-### 5.6 Access control and dashboard (`nayan/controlcenter`)
+### 5.6 Access control and dashboard (`control_center/controlcenter`)
 
 **Accounts.**
 
@@ -334,13 +334,13 @@ Why each part:
 
 | Suite | Tests | Result | Where |
 |---|---|---|---|
-| aditya (examcrypto) | 121 | PASS | sandbox (Python 3.13); earlier versions also on Aditya's PC (105, Python 3.14.7) and on AWS EC2 (111, Python 3.12) |
-| ansh (threatdetect) | 31 | PASS | sandbox |
-| nayan (controlcenter) | 35 | PASS | sandbox |
-| harsh Hardhat (contracts + gateway on real contracts) | 19 + 7 | PASS (26) | Aditya's PC (Node 24) |
-| harsh Hardhat risk-flag test | +1 | **pending** | to run on Aditya's PC |
-| harsh gateway unit | 12 | PASS | sandbox (10 earlier also on Aditya's PC) |
-| harsh ChronoSeal | 7 | PASS | sandbox and Aditya's PC |
+| core_crypto (examcrypto) | 121 | PASS | sandbox (Python 3.13); earlier versions also on Aditya's PC (105, Python 3.14.7) and on AWS EC2 (111, Python 3.12) |
+| ai_detection (threatdetect) | 31 | PASS | sandbox |
+| control_center (controlcenter) | 35 | PASS | sandbox |
+| blockchain Hardhat (contracts + gateway on real contracts) | 19 + 7 | PASS (26) | Aditya's PC (Node 24) |
+| blockchain Hardhat risk-flag test | +1 | **pending** | to run on Aditya's PC |
+| blockchain gateway unit | 12 | PASS | sandbox (10 earlier also on Aditya's PC) |
+| blockchain ChronoSeal | 7 | PASS | sandbox and Aditya's PC |
 | **Total** | **233** (incl. the pending one) | | |
 
 The tests cover:
@@ -362,7 +362,7 @@ in the password, MFA, lockout, session, restriction and admin-API code. The test
 14. This was a one-off manual exercise; the mutation script is not part of the repository. One bug ("a restricted user keeps working
 with an existing session") survived at first. We added a defence-in-depth test, and it is now caught.
 
-**Browser walkthrough.** `nayan/scripts/browser_check.py` drives real Chromium (Playwright) through
+**Browser walkthrough.** `control_center/scripts/browser_check.py` drives real Chromium (Playwright) through
 the whole demo with 25 checks: sealing, early release (refused), custodian approval refused before
 and accepted after the release time, release with the decrypted PDF checked, simulated tampering
 (refused), exactly two AI alerts, audit verification, phone width and no JavaScript errors. The first
@@ -374,7 +374,7 @@ version (16 steps) found 5 real bugs, which were fixed:
 - the mobile navigation layout;
 - a badge colour.
 
-Screenshots are in `nayan/docs/screenshots/`.
+Screenshots are in `control_center/docs/screenshots/`.
 
 ### 7.3 Real blockchain run (Aditya's PC, 28 Oct 2026)
 
@@ -396,7 +396,7 @@ The run also found a bug: `/health` always reported the mock chain. It was fixed
 
 ### 7.4 Performance (sandbox)
 
-Measured with `aditya/scripts/benchmark.py`: the median of 15 runs. Environment: Linux x86-64
+Measured with `core_crypto/scripts/benchmark.py`: the median of 15 runs. Environment: Linux x86-64
 container, Python 3.13, `cryptography` 50.0.1 with OpenSSL 4.0.2. These are **sandbox numbers**. Run
 the script on the target PC for local figures.
 
@@ -567,9 +567,9 @@ verification steps (full release on the chain, real S3, real-world AI data) are 
 ```powershell
 ./start.sh                                           # whole system, one command (.\start.ps1 on Windows)
 python run_all_tests.py                              # all suites
-python aditya\scripts\benchmark.py                   # performance table (add --quick for a fast run)
-python -m threatdetect evaluate                      # AI evaluation (from ansh/)
-# browser walkthrough: see the header of nayan\scripts\browser_check.py (needs Playwright + a fresh demo server)
+python core_crypto\scripts\benchmark.py                   # performance table (add --quick for a fast run)
+python -m threatdetect evaluate                      # AI evaluation (from ai_detection/)
+# browser walkthrough: see the header of control_center\scripts\browser_check.py (needs Playwright + a fresh demo server)
 ```
 
 The real-chain steps are in the [README, section 14.4](../README.md#144-real-blockchain).

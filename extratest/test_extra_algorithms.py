@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ExamVault capstone project | MIT World Peace University, Pune
 r"""Tests for the extra/ algorithm files: every claim the explanations make is checked here.
 
@@ -333,7 +334,7 @@ class TestAI:
         assert s == score and (reason is None and reasons == [] or reasons[0] == reason)
 
     def test_rules_match_the_real_project(self):
-        sys.path.insert(0, str(EXTRA.parent / "ansh"))
+        sys.path.insert(0, str(EXTRA.parent / "ai_detection"))
         from threatdetect import rules as real
         m = load("ai/02_rule_engine.py")
         assert [(c, p) for c, p, _ in m.RULES] == [(c, p) for c, p, _, _ in real.RULES]

@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # ML-DSA-65 signatures with a pinned signer (FIPS 204)
 # ====================================================
-# Implemented in: aditya/examcrypto/signatures.py
+# Implemented in: core_crypto/examcrypto/signatures.py
 # Novelty link : N1, N5
 #
 # How it works:

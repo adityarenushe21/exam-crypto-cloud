@@ -99,7 +99,7 @@ rows is what matters.)
 
 ## Comparison 3: attack matrix against the real ExamVault code
 
-Every row is a separate, fresh run of the **real** `aditya/examcrypto` code: `PaperService.release` with real
+Every row is a separate, fresh run of the **real** `core_crypto/examcrypto` code: `PaperService.release` with real
 ML-KEM-768 / ML-DSA-65 keys, write-once storage, the signed audit log, and `MockBlockchain` (which follows the
 same rules as Harsh's `ExamVault.sol`: time lock, 3-of-5 approvals, freeze). Paper CS301 opens at 10:00 IST.
 
@@ -207,7 +207,7 @@ lets an attack through.
 
 ## Comparison 5: AI detectors, fusion methods, thresholds, fairness
 
-Data: **labelled synthetic** audit events (`ansh/threatdetect/synthetic.py`): training run seed 1
+Data: **labelled synthetic** audit events (`ai_detection/threatdetect/synthetic.py`): training run seed 1
 (6622 events, 413 attack), independent test run seed 2 (7275 events,
 458 attack, 36 attack episodes of 6 types). An event is "flagged" when its score
 is >= 40 (MEDIUM). FPR = share of normal events wrongly flagged. Episode = one complete attack; it counts as
@@ -327,6 +327,6 @@ The simulated columns agree with the exact formula to within the expected random
 number, time) whatever the batch size, so the gas of one batch is about the gas of one single-event anchor. Batching
 N events therefore saves about (1 - 1/N) of the transactions and gas, while any single event can still be proved
 with only log2(N) hashes. Measured gas figures for 10 to 10,000 events can be produced on a Hardhat chain with
-`npx hardhat run scripts/benchmark-anchoring.js` (in `harsh/examvault/blockchain`). For reference, sealing one
+`npx hardhat run scripts/benchmark-anchoring.js` (in `blockchain/examvault/blockchain`). For reference, sealing one
 paper with `sealPaper` was measured at **280,418 gas**. (Tree-building time here uses the pure-Python Keccak from
 `extra/`; the project's JavaScript library is much faster.)

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
+// Copyright (c) 2026 Harsh Kapile and Aditya Renushe. ExamVault. MIT License (see LICENSE).
 // AuditAnchor contract: Merkle roots and salted risk flags
 // ========================================================
-// Implemented in: harsh/examvault/blockchain/contracts/AuditAnchor.sol
+// Implemented in: blockchain/examvault/blockchain/contracts/AuditAnchor.sol
 // Novelty link : N2
 //
 // How it works:

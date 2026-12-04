@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # The 8 AI rules - simple "if this happens, add these points" checks
-# Real code in the project: ansh/threatdetect/rules.py
+# Real code in the project: ai_detection/threatdetect/rules.py
 # Run: python extra/ai/02_rule_engine.py
 
 FEATURES = ["hour_local", "off_hours", "weekend", "events_10m", "denied_10m", "failed_10m",

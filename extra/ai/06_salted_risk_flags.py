@@ -1,5 +1,6 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Saving HIGH alerts on the blockchain without putting anyone's name there
-# Real code in the project: ansh/threatdetect/chainflag.py (+ AuditAnchor.flagRisk by Harsh)
+# Real code in the project: ai_detection/threatdetect/chainflag.py (+ AuditAnchor.flagRisk by Harsh)
 # Run: python extra/ai/06_salted_risk_flags.py
 
 import hashlib

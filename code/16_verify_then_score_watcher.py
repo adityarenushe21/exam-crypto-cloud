@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Watcher: verify the signed log, then score and alert
 # ====================================================
-# Implemented in: ansh/threatdetect/watcher.py
+# Implemented in: ai_detection/threatdetect/watcher.py
 # Novelty link : N2 - verify first, then score
 #
 # How it works:
@@ -17,7 +18,7 @@
   "AUDIT_LOG_TAMPERED" system alert and stops scoring (never trust a tampered log).
 * Restart-safe: a state file remembers the last processed seq; on start, earlier events
   are replayed silently to rebuild the 10-minute / 1-hour windows.
-* Optional on-chain flagging of HIGH alerts (Harsh's AuditAnchor.flagRisk via the gateway).
+* Optional on-chain flagging of HIGH alerts (the AuditAnchor contract.flagRisk via the gateway).
 """
 
 import json

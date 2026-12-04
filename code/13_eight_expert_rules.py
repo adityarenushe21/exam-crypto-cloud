@@ -1,6 +1,7 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Eight expert rules and the rule score
 # =====================================
-# Implemented in: ansh/threatdetect/rules.py
+# Implemented in: ai_detection/threatdetect/rules.py
 # Novelty link : N3
 #
 # How it works:

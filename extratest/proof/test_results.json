@@ -14,7 +14,7 @@
   },
   "suites": [
     {
-      "key": "aditya",
+      "key": "core_crypto",
       "title": "Post-quantum crypto, S3 storage, release service, API",
       "owner": "Aditya Renushe",
       "exit_code": 0,
@@ -869,12 +869,12 @@
         }
       ],
       "status": "PASS",
-      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/aditya.xml"
+      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/core_crypto.xml"
     },
     {
-      "key": "ansh",
+      "key": "ai_detection",
       "title": "AI threat detection",
-      "owner": "Ansh Sahni",
+      "owner": "Aditya Renushe",
       "exit_code": 0,
       "seconds": 26.5,
       "cases": [
@@ -1097,12 +1097,12 @@
         }
       ],
       "status": "PASS",
-      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/ansh.xml"
+      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/ai_detection.xml"
     },
     {
-      "key": "nayan",
+      "key": "control_center",
       "title": "Access control and dashboard",
-      "owner": "Nayan D. Padghan",
+      "owner": "Aditya Renushe",
       "exit_code": 0,
       "seconds": 10.25,
       "cases": [
@@ -1353,12 +1353,12 @@
         }
       ],
       "status": "PASS",
-      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/nayan.xml"
+      "cmd_display": "python -m pytest tests -v -p no:cacheprovider --junitxml=./extratest/proof/raw/control_center.xml"
     },
     {
-      "key": "harsh_gateway",
+      "key": "blockchain_gateway",
       "title": "Chain gateway (unit)",
-      "owner": "Harsh Kapile",
+      "owner": "Aditya Renushe, Harsh Kapile",
       "exit_code": 0,
       "seconds": 0.41,
       "cases": [
@@ -1451,9 +1451,9 @@
       "cmd_display": "/opt/node22/bin/node --test --test-reporter=tap gateway/test/core.test.js"
     },
     {
-      "key": "harsh_chronoseal",
+      "key": "blockchain_chronoseal",
       "title": "ChronoSeal crypto library",
-      "owner": "Harsh Kapile",
+      "owner": "Aditya Renushe, Harsh Kapile",
       "exit_code": 0,
       "seconds": 0.71,
       "cases": [
@@ -1513,7 +1513,7 @@
     {
       "key": "extra",
       "title": "extra/ algorithm files (this folder's own tests)",
-      "owner": "Team",
+      "owner": "Aditya Renushe",
       "exit_code": 0,
       "seconds": 3.5,
       "cases": [

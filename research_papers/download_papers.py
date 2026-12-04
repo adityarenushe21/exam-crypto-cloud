@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Aditya Renushe. ExamVault. MIT License (see LICENSE).
 # Downloads the freely available PDFs listed in papers.json into research_papers/pdf/
 # Run from the project folder:  python research_papers/download_papers.py
 # The pdf/ folder is in .gitignore, so the PDFs stay on your computer only.
