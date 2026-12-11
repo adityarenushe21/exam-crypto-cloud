@@ -1,0 +1,112 @@
+{
+  "data": "LABELLED SYNTHETIC (threatdetect.synthetic)",
+  "train": {
+    "seed": 1,
+    "events": 6622,
+    "attack_events": 413
+  },
+  "test": {
+    "seed": 2,
+    "events": 7275,
+    "attack_events": 458
+  },
+  "threshold": "alert if score >= 40 (MEDIUM)",
+  "event_level": {
+    "rules": {
+      "precision": 0.9873,
+      "recall": 0.8493,
+      "f1": 0.9131,
+      "false_positive_rate": 0.0007,
+      "confusion": {
+        "tp": 389,
+        "fp": 5,
+        "fn": 69,
+        "tn": 6812
+      }
+    },
+    "isolation_forest": {
+      "precision": 0.7964,
+      "recall": 0.4782,
+      "f1": 0.5975,
+      "false_positive_rate": 0.0082,
+      "confusion": {
+        "tp": 219,
+        "fp": 56,
+        "fn": 239,
+        "tn": 6761
+      }
+    },
+    "random_forest": {
+      "precision": 0.7865,
+      "recall": 0.941,
+      "f1": 0.8569,
+      "false_positive_rate": 0.0172,
+      "confusion": {
+        "tp": 431,
+        "fp": 117,
+        "fn": 27,
+        "tn": 6700
+      }
+    },
+    "combined": {
+      "precision": 0.7548,
+      "recall": 0.941,
+      "f1": 0.8377,
+      "false_positive_rate": 0.0205,
+      "confusion": {
+        "tp": 431,
+        "fp": 140,
+        "fn": 27,
+        "tn": 6677
+      }
+    }
+  },
+  "episode_level": {
+    "early_release_probing": {
+      "rules": "6/6",
+      "isolation_forest": "6/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    },
+    "credential_stuffing": {
+      "rules": "6/6",
+      "isolation_forest": "4/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    },
+    "role_probing": {
+      "rules": "6/6",
+      "isolation_forest": "6/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    },
+    "tampering": {
+      "rules": "6/6",
+      "isolation_forest": "0/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    },
+    "off_hours_bulk_access": {
+      "rules": "6/6",
+      "isolation_forest": "0/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    },
+    "blocked_paper_access": {
+      "rules": "6/6",
+      "isolation_forest": "6/6",
+      "random_forest": "6/6",
+      "combined": "6/6"
+    }
+  },
+  "unseen_attack": {
+    "held_out_type": "off_hours_bulk_access",
+    "episodes_detected": {
+      "rules": "6/6",
+      "isolation_forest": "0/6",
+      "random_forest": "0/6",
+      "combined": "6/6"
+    },
+    "false_positive_rate_combined": 0.0109
+  }
+}

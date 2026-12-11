@@ -1,0 +1,43 @@
+# ---- secrets: never commit ----
+keys/
+*.pem
+*.key
+.env
+*.env
+!.env.example
+**/pseudonym_salt.bin
+**/users.json
+**/sessions.json
+
+# ---- generated data ----
+local_storage/
+output/
+alerts/
+models/
+**/deployments/localhost.json
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- Node / Hardhat ----
+node_modules/
+**/artifacts/
+**/cache/
+typechain-types/
+
+# ---- editors / OS ----
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+benchmark_results.json
+
+# ---- one-command start (passphrase for demo restarts, logs) ----
+.examvault/
+
+# downloaded research paper PDFs (copyrighted, keep local)
+research_papers/pdf/
